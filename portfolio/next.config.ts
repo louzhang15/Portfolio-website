@@ -21,6 +21,7 @@ const isDev = process.env.NODE_ENV === "development";
 // every script/style/font/media/connect origin is pinned. Vercel Analytics and
 // Speed Insights are same-origin on Vercel (/_vercel/*); va.vercel-scripts.com
 // is their off-Vercel/debug fallback. The /classic hero video is on CloudFront.
+// Project videos play in an overlay from youtube-nocookie.com.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://va.vercel-scripts.com`,
@@ -30,7 +31,7 @@ const contentSecurityPolicy = [
   "media-src 'self' blob: https://d8j0ntlcm91z4.cloudfront.net",
   `connect-src 'self' blob: data: https://va.vercel-scripts.com${isDev ? " ws: wss:" : ""}`,
   "worker-src 'self' blob:",
-  "frame-src 'self'",
+  "frame-src 'self' https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -52,7 +53,17 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // the portfolio PDF is framed by the site's own overlay; every page route keeps 'none' / DENY (last rule wins per key)
+        source: "/media/portfolio-pages/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+        ],
+      },
+    ];
   },
   async redirects() {
     return [
