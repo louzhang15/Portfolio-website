@@ -1,10 +1,10 @@
 "use client";
 
 import { useMotionValueEvent, useTransform } from "framer-motion";
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES } from "@/lib/portfolio";
 import BookDeck, { PH, PW, SPREADS } from "./BookDeck";
-import PageViewer from "./PageViewer";
+import { openPortfolioPdf } from "@/components/PdfOverlay";
 import { btnGhostLight, btnPrimaryLight, useSmoothProgress, useReducedMotionSafe, stopsAttr } from "./stage";
 
 /** Pages flip inside this window of the chapter's own scroll track. */
@@ -161,14 +161,17 @@ function PinnedDeck({ id }: { id: string }) {
   useMotionValueEvent(flip, "change", (f) => setSpread(Math.min(SPREADS, Math.floor(f + 0.15))));
   const visible = pagesOn(spread);
 
-  const [reading, setReading] = useState<number | null>(null);
-  const closeReader = useCallback(() => setReading(null), []);
   // the spine sits at the centre of the book's box once it is open: left half = left page, right half = right page
   const readAt = (e: MouseEvent<HTMLDivElement>) => {
-    if (!visible.length) return setReading(0);
+    // the book's own "Open the full PDF" link opens the overlay itself
+    if ((e.target as Element).closest("a")) return;
+    // on phones the 3D page layer sits over the end page's link: pass the tap to the link under the finger
+    const link = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.closest("a")).find(Boolean);
+    if (link) return void link.click();
+    if (!visible.length) return openPortfolioPdf(1);
     const r = e.currentTarget.getBoundingClientRect();
     const right = e.clientX > r.left + r.width / 2;
-    setReading(right && visible[1] !== undefined ? visible[1] : visible[0]);
+    openPortfolioPdf((right && visible[1] !== undefined ? visible[1] : visible[0]) + 1);
   };
 
   const pick = (i: number) => {
@@ -192,12 +195,13 @@ function PinnedDeck({ id }: { id: string }) {
             <p className="phone-roomy-only mt-4 text-sm text-[var(--text-on-light-secondary)] lg:hidden">
               {caption(visible)}
             </p>
-            <button
-              onClick={() => setReading(visible[0] ?? 0)}
+            {/* a link to the page, so the global PDF overlay opens it there (and no-JS opens the file at that page) */}
+            <a
+              href={`${fullPortfolioDocument.href}#page=${(visible[0] ?? 0) + 1}`}
               className="link mt-1 inline-flex min-h-11 items-center text-sm font-medium lg:mt-3"
             >
               Read {visible.length > 1 ? "these pages" : "this page"} full size
-            </button>
+            </a>
           </div>
           <div
             ref={bookRef}
@@ -214,7 +218,6 @@ function PinnedDeck({ id }: { id: string }) {
           </div>
         </div>
       </div>
-      <PageViewer page={reading} titles={PAGE_TITLES} onClose={closeReader} onPage={setReading} />
     </section>
   );
 }

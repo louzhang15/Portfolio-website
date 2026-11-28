@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
+import VideoOverlay from "@/components/MediaOverlay";
+import PdfOverlay from "@/components/PdfOverlay";
 import "./globals.css";
 
 // self-hosted and preloaded, with a metric-matched fallback, so headings do not re-wrap when the webfont arrives
@@ -70,6 +72,8 @@ export default function RootLayout({
       </head>
       <body className="font-body bg-[var(--color-background)]">
         {children}
+        <VideoOverlay />
+        <PdfOverlay />
         <Analytics />
         <SpeedInsights />
       </body>

@@ -36,6 +36,9 @@ const sentenceCase = (line: string) => {
   return head.charAt(0).toUpperCase() + head.slice(1) + rest;
 };
 
+// videos and the portfolio PDF open in the in-page overlay (MediaOverlay, PdfOverlay); other links open a new tab
+const opensIn = (href: string) => (/youtube\.com|youtu\.be|portfolio-pages\/portfolio\.pdf/.test(href) ? "(opens in a viewer)" : "(opens in a new tab)");
+
 function parseDetails(details: string): Block[] {
   const blocks: Block[] = [];
   for (const raw of details.split("\n")) {
@@ -174,7 +177,7 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
               <LinkIcon kind={link.kind} />
               {link.label}
               <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
-              <span className="sr-only">(opens in a new tab)</span>
+              <span className="sr-only">{opensIn(link.href)}</span>
             </a>
           ))}
         </div>
@@ -239,7 +242,7 @@ function Gallery({ item, src }: { item: PortfolioItem; src: string[] }) {
           {pages && item.documents[0] && (
             <a href={item.documents[0].href} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
               Full PDF
-              <span className="sr-only"> (opens in a new tab)</span>
+              <span className="sr-only"> {opensIn(item.documents[0].href)}</span>
             </a>
           )}
         </div>
@@ -411,7 +414,7 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
                       <FileText aria-hidden className="h-4 w-4 text-[var(--text-tertiary)]" />
                       <span className="flex-1">{d.label}</span>
                       <ArrowUpRight aria-hidden className="h-4 w-4 text-[var(--accent-on-light)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      <span className="sr-only">(opens in a new tab)</span>
+                      <span className="sr-only">{opensIn(d.href)}</span>
                     </a>
                   </li>
                 ))}
