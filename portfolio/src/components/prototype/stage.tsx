@@ -283,15 +283,40 @@ const hasWebGL = () => {
       const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const lowEnd = !ios && (navigator.hardwareConcurrency ?? 8) <= 2;
       const c = document.createElement("canvas");
-      webgl = !lowEnd && !!(c.getContext("webgl2") || c.getContext("webgl"));
+      const gl = c.getContext("webgl2") || c.getContext("webgl");
+      webgl = !lowEnd && !!gl;
+      // release the probe right away: iOS caps live contexts and memory, and a leaked probe counts against both
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
     } catch {
       webgl = false;
     }
   }
   return webgl;
 };
+/**
+ * Where the reader was when the page swapped layouts: the chapter under the middle of the screen and how far into it.
+ * The static layouts are thousands of pixels shorter than the scroll-driven ones, so without this an iPhone that
+ * drops its WebGL context mid-scroll throws the reader back up the page. DeviceEcosystem restores it after the swap.
+ */
+export let swapAnchor: { id: string; at: number } | null = null;
+export const takeSwapAnchor = () => {
+  const a = swapAnchor;
+  swapAnchor = null;
+  return a;
+};
+const captureAnchor = () => {
+  const mid = window.innerHeight / 2;
+  for (const el of document.querySelectorAll<HTMLElement>("main.proto > section[id]")) {
+    const r = el.getBoundingClientRect();
+    if (r.top <= mid && r.bottom > mid) {
+      swapAnchor = { id: el.id, at: Math.min(1, Math.max(0, (mid - r.top) / r.height)) };
+      return;
+    }
+  }
+};
 const subscribeWebGL = (notify: () => void) => {
   const onLost = () => {
+    if (!lost) captureAnchor();
     lost = true;
     notify();
   };

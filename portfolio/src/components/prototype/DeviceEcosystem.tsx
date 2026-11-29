@@ -2,7 +2,7 @@
 
 import { CarFront } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./prototype.css";
 import DeckChapter from "./DeckChapter";
 import ExperienceChapter from "./ExperienceChapter";
@@ -14,7 +14,7 @@ import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
 import StepNav from "./StepNav";
-import { CONTACT, OpenTo, useWebGL, useReducedMotionSafe } from "./stage";
+import { CONTACT, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
@@ -332,6 +332,14 @@ export default function DeviceEcosystem() {
   // reduced motion or no WebGL: static layouts with the CSS device drawings
   const webgl = useWebGL();
   const reduced = useReducedMotionSafe() || !webgl;
+  // after a mid-scroll swap to the static layouts, put the reader back in the same chapter at the same depth
+  useLayoutEffect(() => {
+    const a = takeSwapAnchor();
+    const el = a && document.getElementById(a.id);
+    if (!a || !el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top + a.at * el.offsetHeight - window.innerHeight / 2), behavior: "instant" });
+  }, [reduced]);
   return (
     <main className="proto min-h-screen overflow-x-clip">
       <span data-token-source className="on-dark hidden" />
