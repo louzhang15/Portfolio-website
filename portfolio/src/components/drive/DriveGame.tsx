@@ -365,7 +365,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         {/* phones: left of the minimap, wrapping if long */}
         <p
           key={district ?? "none"}
-          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[12px] font-semibold uppercase leading-snug tracking-[0.16em] sm:max-w-none text-[#1d2321] transition-opacity duration-300 ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
+          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[13px] font-semibold leading-snug tracking-[0.02em] sm:max-w-none text-[#1d2321] transition-opacity duration-300 ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
         >
           {district ?? ""}
         </p>

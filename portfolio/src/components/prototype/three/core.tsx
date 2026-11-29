@@ -215,8 +215,15 @@ export function Layer3D({
     const s = m.spread.get();
     const local = easeInOut(clamp01((s - order * STAGGER) / (1 - (total - 1) * STAGGER)));
     const passed = clamp01(m.dive.get() - order);
-    g.position.set(local * drift[0], local * drift[1], (index - (total - 1) / 2) * local * gap);
-    g.scale.setScalar(1 + passed * 0.3);
+    // a hovered callout pulls its part out of the stack toward the viewer (eased, so it glides in and settles back)
+    let hot = 0;
+    if (label) {
+      label.hotS += (label.hot - label.hotS) * 0.16;
+      if (Math.abs(label.hot - label.hotS) < 0.001) label.hotS = label.hot;
+      hot = label.hotS * local;
+    }
+    g.position.set(local * drift[0] + hot * gap * 0.9, local * drift[1], (index - (total - 1) / 2) * local * gap + hot * gap * 0.6);
+    g.scale.setScalar(1 + passed * 0.3 + hot * 0.04);
     const op = m.fade.get() * (1 - clamp01((passed - 0.35) / 0.4)); // short dissolve: half-faded parts read as grey slabs
     for (const mat of mats.current) {
       mat.opacity = (mat.userData.base as number) * op;
@@ -243,11 +250,14 @@ export type CalloutRef = {
   ax: number;
   ay: number;
   on: number;
+  /** 1 while the pointer is on this callout; `hotS` follows it smoothly and drives the part's lift */
+  hot: number;
+  hotS: number;
   label: RefObject<HTMLDivElement | null>;
   line: RefObject<SVGPolylineElement | null>;
 };
 export const makeCallouts = (n: number): CalloutRef[] =>
-  Array.from({ length: n }, () => ({ ax: 0, ay: 0, on: 0, label: { current: null }, line: { current: null } }));
+  Array.from({ length: n }, () => ({ ax: 0, ay: 0, on: 0, hot: 0, hotS: 0, label: { current: null }, line: { current: null } }));
 
 /** Label text + its leader line. Positioned by CalloutLayout. */
 export function Callout({ part, c }: { part: Part; c: CalloutRef }) {
@@ -256,16 +266,27 @@ export function Callout({ part, c }: { part: Part; c: CalloutRef }) {
       <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible max-lg:hidden">
         <polyline ref={(el) => void (c.line.current = el)} fill="none" stroke="var(--text-tertiary)" strokeWidth="1" opacity="0" />
       </svg>
+      {/* a hotspot: hovering the label lifts its part out of the stack (Layer3D) and darkens the label into a spec card.
+          Pointer only and purely visual; the same text is always on screen, so nothing hides behind the hover. */}
       <div
         ref={(el) => void (c.label.current = el)}
-        className="pointer-events-none absolute left-0 top-0 flex items-center gap-2 whitespace-nowrap opacity-0 max-lg:hidden"
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "mouse") return;
+          c.hot = 1;
+          e.currentTarget.dataset.hot = "true";
+        }}
+        onPointerLeave={(e) => {
+          c.hot = 0;
+          e.currentTarget.dataset.hot = "false";
+        }}
+        className="callout-hot pointer-events-none absolute left-0 top-0 flex cursor-default items-center gap-2 whitespace-nowrap opacity-0 max-lg:hidden"
       >
         <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--accent)]" />
         <span className="leading-tight">
-          <span className="block font-mono text-[12px] uppercase tracking-[0.1em] text-[var(--text)]">
-            <span className="text-[var(--text-secondary)]">{part.code}</span> {part.name}
+          <span className="callout-name block font-mono text-[12px] uppercase tracking-[0.1em] text-[var(--text)]">
+            <span className="callout-dim text-[var(--text-secondary)]">{part.code}</span> {part.name}
           </span>
-          <span className="block font-mono text-[12px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">{part.spec}</span>
+          <span className="callout-dim block font-mono text-[12px] uppercase tracking-[0.06em] text-[var(--text-secondary)]">{part.spec}</span>
         </span>
       </div>
     </>
@@ -301,11 +322,18 @@ export function CalloutLayout({
   const box = useMemo(() => new THREE.Box3(), []);
   const corner = useMemo(() => new THREE.Vector3(), []);
   const captionOp = useRef("");
+  const lastCol = useRef(0);
+  const lastY = useRef(new Map<CalloutRef, number>());
   useFrame(() => {
     const live = callouts.filter((c) => c.on > 0.01 && c.label.current);
     for (const c of callouts) {
       if (c.on > 0.01) continue;
-      if (c.label.current) c.label.current.style.opacity = "0";
+      if (c.label.current) {
+        c.label.current.style.opacity = "0";
+        c.label.current.style.pointerEvents = "none";
+        c.label.current.dataset.hot = "false";
+      }
+      c.hot = 0;
       c.line.current?.setAttribute("opacity", "0");
     }
     // the disclaimer shows exactly while labels do, so specs never read as the candidate's own hardware
@@ -325,21 +353,38 @@ export function CalloutLayout({
         right = Math.max(right, ((corner.x + 1) / 2) * size.width);
       }
     }
-    const colX = Math.min(right + 28, size.width - 200);
+    // while a label is hovered the column holds still, so the lifted part never slides the label out from under the pointer
+    const colX = live.some((c) => c.hot) && lastCol.current ? lastCol.current : Math.min(right + 28, size.width - 200);
+    lastCol.current = colX;
     const sorted = [...live].sort((a, b) => callouts.indexOf(b) - callouts.indexOf(a));
     const ys = sorted.map((c) => c.ay);
     for (let i = 1; i < ys.length; i++) ys[i] = Math.max(ys[i], ys[i - 1] + ROW);
     // if the column overflows the bottom, slide it up (never above the top margin)
     const overflow = ys[ys.length - 1] - (size.height - 24);
     if (overflow > 0) for (let i = 0; i < ys.length; i++) ys[i] = Math.max(24 + i * ROW, ys[i] - overflow);
+    // held labels keep their row while hovered (see colX)
+    const holding = live.some((c) => c.hot);
+    sorted.forEach((c, i) => {
+      const kept = lastY.current.get(c);
+      if (holding && kept !== undefined) ys[i] = kept;
+      else lastY.current.set(c, ys[i]);
+    });
     sorted.forEach((c, i) => {
       const el = c.label.current!;
       el.style.opacity = String(c.on);
+      // only a settled, readable label takes the pointer; while the stack is moving it stays click-through
+      el.style.pointerEvents = c.on > 0.9 ? "auto" : "none";
+      // scrolling away drops the hover even if the pointer has not moved (pointerleave would wait for a move)
+      if (c.on <= 0.9 && c.hot) {
+        c.hot = 0;
+        el.dataset.hot = "false";
+      }
       el.style.transform = `translate(${colX}px, ${ys[i] - 12}px)`;
       const line = c.line.current;
       if (line) {
         line.setAttribute("points", `${c.ax},${c.ay} ${colX - 18},${ys[i]} ${colX - 4},${ys[i]}`);
-        line.setAttribute("opacity", String(c.on * 0.8));
+        line.setAttribute("opacity", String(c.on * (0.8 + c.hotS * 0.2)));
+        line.setAttribute("stroke", c.hotS > 0.5 ? "var(--accent)" : "var(--text-tertiary)");
       }
     });
   });

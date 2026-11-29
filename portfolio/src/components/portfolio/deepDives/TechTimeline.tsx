@@ -93,9 +93,9 @@ function Figure({ m, compact = false }: { m: Media; compact?: boolean }) {
           className={`w-full ${aspect} ${whole ? "object-contain p-2" : natural ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-[1.02]`}
         />
         {m.kind && KIND[m.kind] && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-black/70 px-2 py-0.5 text-[11px] font-medium text-white">{KIND[m.kind]}</span>
+          <span className="absolute left-2.5 top-2.5 rounded-[6px] bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">{KIND[m.kind]}</span>
         )}
-        <span className="absolute bottom-2.5 right-2.5 rounded-full border border-[var(--border-light)] bg-white/95 px-2 py-0.5 text-[12px] text-[var(--text)] transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
+        <span className="absolute bottom-2.5 right-2.5 rounded-[6px] border border-[var(--border-light)] bg-white/95 px-2 py-0.5 text-[12px] text-[var(--text)] transition-opacity md:opacity-0 md:group-hover:opacity-100 md:group-focus-visible:opacity-100">
           Open full size ↗
         </span>
         <span className="sr-only">(opens full size in a new tab)</span>
@@ -109,7 +109,6 @@ function CalcCard({ c }: { c: Calc }) {
   return (
     <div className="overflow-hidden rounded-[16px] border border-[var(--border-light)] bg-white">
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-light)] bg-[var(--surface-light)] px-5 py-3">
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--accent-on-light)]">Worked calculation</span>
         <span className="text-[12px] text-[var(--text-tertiary)]">{c.source}</span>
       </div>
       <div className={`grid gap-5 p-5 ${c.proof ? "md:grid-cols-[minmax(0,1fr)_220px]" : ""}`}>
@@ -132,7 +131,7 @@ function CalcCard({ c }: { c: Calc }) {
               </li>
             ))}
           </ol>
-          <p className="mt-4 rounded-[10px] border-l-[3px] border-[var(--accent)] bg-[var(--surface-light)] px-4 py-2.5 text-[15px] font-medium text-[var(--text)]">{c.result}</p>
+          <p className="mt-4 rounded-[10px] border border-[rgba(var(--accent-rgb),0.35)] bg-[rgba(var(--accent-rgb),0.07)] px-4 py-2.5 text-[15px] font-medium text-[var(--text)]">{c.result}</p>
         </div>
         {c.proof && <Figure m={c.proof} compact />}
       </div>
@@ -147,7 +146,7 @@ function IterationCard({ it }: { it: Iteration }) {
       {it.media && <Figure m={it.media} compact />}
       <div className={`flex items-start justify-between gap-3 ${it.media ? "mt-3" : ""}`}>
         <span className="text-[16px] font-semibold leading-snug text-[var(--text)]">{it.name}</span>
-        <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${v.cls}`}>{v.label}</span>
+        <span className={`shrink-0 rounded-[6px] border px-2 py-0.5 text-[12px] font-semibold ${v.cls}`}>{v.label}</span>
       </div>
       <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--text-secondary)]">{it.summary}</p>
       <p className="mt-2 text-[14px] leading-relaxed text-[var(--text)]">
@@ -196,7 +195,7 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
     <li id={`stage-${i + 1}`} className="relative grid scroll-mt-24 gap-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-10">
       {/* the rail: a numbered dot per stage joined by one line, dates read down the left edge */}
       <div className="relative flex items-start gap-3 md:block md:pt-1 md:text-right">
-        <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--text-tertiary)] md:block">{s.date}</span>
+        <span className="text-[13px] tabular-nums text-[var(--text-tertiary)] md:block">{s.date}</span>
         <span className="text-[13px] font-medium text-[var(--accent-on-light)] md:mt-1 md:block">{s.phase}</span>
         <span
           aria-hidden
@@ -228,7 +227,7 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
             {s.stats.map((x) => (
               <div key={x.label} className="flex flex-col-reverse bg-white px-4 py-3">
                 <dt className="text-xs text-[var(--text-tertiary)]">{x.label}</dt>
-                <dd className="font-mono text-xl tabular-nums text-[var(--text)]">{x.value}</dd>
+                <dd className="wide text-xl font-semibold tabular-nums text-[var(--text)]">{x.value}</dd>
               </div>
             ))}
           </dl>
@@ -282,7 +281,7 @@ function ArchitectureDiagram({ a }: { a: Architecture }) {
               </span>
             )}
             <div className="grid gap-2 md:grid-cols-[148px_minmax(0,1fr)] md:gap-3">
-              <span className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--accent-on-light)] md:pt-3 md:text-right">{l.name}</span>
+              <span className="text-[14px] font-semibold text-[var(--accent-on-light)] md:pt-3 md:text-right">{l.name}</span>
               <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {l.blocks.map((b) => (
                   <li key={b.name} className="min-w-0 rounded-[14px] border border-[var(--border-light)] bg-white px-4 py-3">
@@ -336,8 +335,7 @@ export default function TechTimeline({ dive, anchor, collapsed }: { dive: TechDi
         <ol className="flex gap-2 pb-2">
           {dive.stages.map((s, i) => (
             <li key={s.title} className="shrink-0">
-              <a href={`#stage-${i + 1}`} className="flex min-h-[44px] items-center gap-2 rounded-full border border-[var(--border-light)] bg-white px-3.5 text-[13px] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]">
-                <span className="font-mono tabular-nums text-[var(--accent-on-light)]">{String(i + 1).padStart(2, "0")}</span>
+              <a href={`#stage-${i + 1}`} className="flex min-h-[44px] items-center border-b-2 border-transparent px-2 text-[14px] text-[var(--text-secondary)] underline-offset-4 transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]">
                 {s.phase}
               </a>
             </li>

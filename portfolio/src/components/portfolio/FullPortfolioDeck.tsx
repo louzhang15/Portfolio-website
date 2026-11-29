@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, FileText } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles } from "@/lib/portfolio";
 
 export default function FullPortfolioDeck() {
@@ -16,10 +16,6 @@ export default function FullPortfolioDeck() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="mb-3 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--color-primary)]">
-              <FileText className="h-4 w-4" />
-              Full Portfolio
-            </div>
             <h2 className="font-headline text-3xl font-extrabold leading-tight text-[var(--color-on-surface)] sm:text-4xl">
               The complete {fullPortfolioPages.length}-page deck
             </h2>

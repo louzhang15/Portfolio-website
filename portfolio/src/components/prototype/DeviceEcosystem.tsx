@@ -275,7 +275,9 @@ function ContactFooter() {
     <footer id={CONTACT_ID} data-theme="light" className="white relative border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
       <div className="mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <div>
-          <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">Let&apos;s build the next one.</h2>
+          <h2 className="reveal-heading max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">
+<span className="block">Let&apos;s build the next one.</span>
+</h2>
           <p className="mt-5 max-w-xl text-lg text-[var(--text-secondary)]">
             Mechanical design, manufacturing engineering, mechatronics and robotics, from consumer hardware to batteries and aerospace.
           </p>
