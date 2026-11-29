@@ -5,7 +5,7 @@ const title = "Louis Zhang · Mechanical engineering portfolio";
 const description =
   "Louis Zhang, Mechanical Engineering Student at Polytechnique Montréal. Hardware, software and internships at Tesla, Lockheed Martin and the City of Montréal. Open to 2027 internship opportunities.";
 
-const shareImage = "/og-engineering-portfolio.jpg";
+const shareImage = "/og-engineering-portfolio.jpg?v=2026";
 
 export const metadata: Metadata = {
   // absolute: skip the root layout's title template
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
         url: shareImage,
         width: 1200,
         height: 627,
-        alt: "Louis Zhang's mechanical engineering portfolio alongside a 3D watch render",
+        alt: "Louis Zhang's mechanical engineering portfolio alongside a 3D watch displaying 2026",
       },
     ],
   },
