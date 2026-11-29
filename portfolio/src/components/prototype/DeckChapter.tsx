@@ -103,7 +103,9 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
 function Intro() {
   return (
     <>
-      <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">Engineering portfolio</h2>
+      <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">
+<span className="block">Engineering portfolio</span>
+</h2>
       <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
         Lunar Transport System, Nursie, and the Autonomous Reforestation Robot, with extra pages on design trade-offs, calculations, and hardware testing.
       </p>

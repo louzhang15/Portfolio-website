@@ -208,7 +208,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {r.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
-              <p className="mt-4 border-l-2 border-[var(--accent-on-light)] pl-3 text-[15px] leading-relaxed text-[var(--text)]">{r.next}</p>
+              <p className="mt-4 rounded-[10px] bg-[rgba(var(--accent-rgb),0.07)] px-3 py-2 text-[15px] leading-relaxed text-[var(--text)]">{r.next}</p>
             </li>
           ))}
         </ol>

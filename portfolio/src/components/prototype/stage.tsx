@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useMap } from "./devices";
@@ -107,6 +107,11 @@ export function BeatCopy({ progress, beat, hero }: { progress: MotionValue<numbe
   const last = beat.end === 1;
   const opacity = useMap(progress, range, [first ? 1 : 0, 1, 1, last ? 1 : 0]);
   const y = useMap(progress, range, [first ? 0 : 24, 0, 0, last ? 0 : -24]);
+  // the heading rises out of a mask line on the way in and lifts out of it on the way out, scrubbed by the scroll
+  // (a clip-path reveal: the type moves, the window it shows through stays put)
+  const still = useReducedMotionSafe();
+  const rise = useMap(progress, range, [first || still ? 0 : 120, 0, 0, last || still ? 0 : -120]);
+  const riseY = useMotionTemplate`${rise}%`;
   // faded-out beats still sit in the DOM: keep them out of the tab order and the accessibility tree
   const hidden = useHiddenBelow(opacity);
   return (
@@ -119,7 +124,11 @@ export function BeatCopy({ progress, beat, hero }: { progress: MotionValue<numbe
       {hero ? (
         <HeroName text={beat.title} />
       ) : (
-        <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text)]">{beat.title}</h2>
+        <h2 className="reveal-mask text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text)]">
+          <motion.span className="block" style={{ y: riseY }}>
+            {beat.title}
+          </motion.span>
+        </h2>
       )}
       <p className="mt-3 max-w-[34rem] text-base leading-[1.55] sm:mt-5 text-[var(--text-secondary)] sm:text-lg 2xl:max-w-[40rem] 2xl:text-xl">{beat.body}</p>
       {beat.tools && (
@@ -173,11 +182,14 @@ export function DeviceStage({
   copy,
   device,
   overlay,
+  backdrop,
   shadow,
 }: {
   copy: ReactNode;
   device: ReactNode;
   overlay?: ReactNode;
+  /** drawn over the studio wash and under the copy and device */
+  backdrop?: ReactNode;
   shadow?: MotionValue<number>;
 }) {
   return (
@@ -190,6 +202,7 @@ export function DeviceStage({
             "radial-gradient(55% 60% at 75% 10%,rgba(var(--accent-rgb),0.09),transparent 70%),radial-gradient(45% 55% at 10% 90%,rgba(96,120,160,0.08),transparent 70%)",
         }}
       />
+      {backdrop}
       <div className="device-stage-layout relative mx-auto grid h-full max-w-[1480px] grid-rows-[minmax(0,1fr)_auto] items-center gap-2 px-6 pb-5 pt-16 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-1 md:gap-8 md:pb-6">
         <div className="device-stage-copy relative order-2 h-[min(390px,56svh)] md:order-1 md:h-[400px] 2xl:h-[480px]">{copy}</div>
         <div className="device-stage-visual relative order-1 flex h-full min-h-0 items-center justify-center md:order-2 md:-mb-6">
@@ -314,3 +327,59 @@ export const CONTACT = {
   github: "https://github.com/louzhang15",
   linkedin: "https://www.linkedin.com/in/louis-zhang-ba2a17284/",
 };
+
+/**
+ * The hero's cursor reveal: a blueprint grid that shows only in a soft pool around the pointer, which trails it with
+ * a little lag so the pool feels liquid. Mouse-type pointers only, off under reduced motion, gone once the page
+ * scrolls past the hero. The loop writes CSS variables (no React state) and stops as soon as the pool settles.
+ */
+export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const still = useReducedMotionSafe();
+  const fade = useMap(progress, [0, 0.08], [1, 0]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || still || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const at = { x: 0, y: 0 };
+    const to = { x: 0, y: 0 };
+    let raf = 0;
+    let shown = false;
+    const tick = () => {
+      at.x += (to.x - at.x) * 0.14;
+      at.y += (to.y - at.y) * 0.14;
+      el.style.setProperty("--bx", `${at.x.toFixed(1)}px`);
+      el.style.setProperty("--by", `${at.y.toFixed(1)}px`);
+      raf = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.5 ? requestAnimationFrame(tick) : 0;
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      to.x = e.clientX - r.left;
+      to.y = e.clientY - r.top;
+      if (!shown) {
+        // first contact: start the pool under the pointer instead of sliding in from the corner
+        at.x = to.x;
+        at.y = to.y;
+        shown = true;
+        el.style.setProperty("--bo", "1");
+      }
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const leave = () => {
+      shown = false;
+      el.style.setProperty("--bo", "0");
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
+    };
+  }, [still]);
+  return (
+    <motion.div aria-hidden="true" style={{ opacity: fade }} className="pointer-events-none absolute inset-0">
+      <div ref={ref} className="hero-blueprint absolute inset-0" />
+    </motion.div>
+  );
+}

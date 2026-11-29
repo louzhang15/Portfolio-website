@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type KeyboardEvent, useLayoutEffect, useMemo, useRef } from "react";
+import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Stop, WorldData } from "./driveData";
 import { car, SCREEN_RIGHT, SCREEN_UP, WORLD_RADIUS } from "./driveStore";
 import { PALETTE } from "./palette";
@@ -36,7 +36,10 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
     jumped.current = true;
     onClose();
   };
+  // the stop under the pointer or keyboard focus, in the list or on the map: its pin grows and gets a name card
+  const [hot, setHot] = useState<string | null>(null);
   const R = WORLD_RADIUS + 6;
+  const hotStop = hot ? world.stops.find((s) => s.id === hot) : undefined;
   const [cx, cy] = project(car.x, car.z);
 
   useLayoutEffect(() => {
@@ -112,10 +115,27 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
             {world.stops.map((s) => {
               const [x, y] = project(s.x, s.z);
               const seen = visited.has(s.id);
+              const on = hot === s.id;
               return (
-                <g key={s.id} transform={`translate(${x} ${y})`} className="cursor-pointer" onClick={() => jump(s)}>
+                <g
+                  key={s.id}
+                  transform={`translate(${x} ${y})`}
+                  className="cursor-pointer"
+                  style={{ opacity: hot && !on ? 0.45 : 1, transition: "opacity 160ms ease-out" }}
+                  onClick={() => jump(s)}
+                  onPointerEnter={() => setHot(s.id)}
+                  onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
+                >
+                  {/* a larger invisible hit area: the pins are small on a phone */}
+                  <circle r={7} fill="transparent" />
                   {s.id === featured?.id && <circle r={5.7} fill="none" stroke={s.accent} strokeWidth={1} />}
-                  <circle r={3.2} fill={seen ? s.accent : PALETTE.paper} stroke={s.accent} strokeWidth={1.4} />
+                  <circle
+                    r={3.2}
+                    fill={seen ? s.accent : PALETTE.paper}
+                    stroke={s.accent}
+                    strokeWidth={1.4}
+                    style={{ transform: `scale(${on ? 1.45 : 1})`, transition: "transform 180ms cubic-bezier(0.16, 1, 0.3, 1)" }}
+                  />
                   <title>{s.title}</title>
                 </g>
               );
@@ -124,6 +144,7 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               <circle r={2.4} fill={PALETTE.ink} />
               <circle r={4.6} fill="none" stroke={PALETTE.ink} strokeOpacity={0.35} strokeWidth={0.8} />
             </g>
+            {hotStop && <PinCard stop={hotStop} r={R} />}
           </svg>
           <p className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-1.5 font-label text-[11px] font-semibold text-[#3d4441]">
             <span className="h-2 w-2 rounded-full bg-[#1d2321] ring-2 ring-[#1d2321]/25" aria-hidden />
@@ -141,8 +162,8 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
           <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
             {featured?.href && (
               <section className="mx-1 mt-3 rounded-[5px] border border-[#1d2321]/20 bg-white p-3" aria-label="Featured engineering project">
-                <p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b625e]">{featured.kicker}</p>
-                <h2 className="mt-1 font-label text-base font-bold">{featured.title}</h2>
+                <h2 className="font-label text-base font-bold">{featured.title}</h2>
+                <p className="mt-0.5 font-label text-[12px] font-semibold text-[#5b625e]">{featured.kicker}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <button type="button" onClick={() => jump(featured)} className="min-h-11 rounded-[4px] border border-[#1d2321]/20 px-3 font-label text-xs font-bold hover:bg-[#1d2321]/5" aria-label={`Drive to ${featured.title}`}>
                     Drive here
@@ -158,13 +179,17 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               if (!items.length) return null;
               return (
                 <section key={g.kind} className="pt-3">
-                  <h3 className="px-2 pb-1 font-label text-[10px] font-bold uppercase tracking-[0.16em] text-[#5b625e]">{g.title}</h3>
+                  <h3 className="px-2 pb-1 font-label text-[13px] font-bold text-[#3d4441]">{g.title}</h3>
                   <ul>
                     {items.map((s) => (
                       <li key={s.id} className="flex items-center gap-1">
                         <button
                           type="button"
                           onClick={() => jump(s)}
+                          onPointerEnter={() => setHot(s.id)}
+                          onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
+                          onFocus={() => setHot(s.id)}
+                          onBlur={() => setHot((h) => (h === s.id ? null : h))}
                           className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[4px] px-2 py-1.5 text-left hover:bg-[#1d2321]/[0.05]"
                           aria-label={`Drive to ${s.title} (${KIND_LABEL[s.kind]})`}
                         >
@@ -192,5 +217,23 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
         </div>
       </div>
     </dialog>
+  );
+}
+
+/** The hovered pin's name card: a small dark label beside the pin, flipped to stay inside the map. */
+function PinCard({ stop, r }: { stop: Stop; r: number }) {
+  const [x, y] = project(stop.x, stop.z);
+  const w = 11 + stop.title.length * 2.45;
+  const left = x + 6 + w > r - 2;
+  const tx = left ? x - 6 - w : x + 6;
+  const ty = Math.max(-r + 2, Math.min(r - 12, y - 5));
+  return (
+    <g pointerEvents="none" transform={`translate(${tx} ${ty})`}>
+      <rect width={w} height={10} rx={2} fill={PALETTE.ink} />
+      <rect x={2.5} y={3.5} width={3} height={3} rx={0.8} fill={stop.accent} />
+      <text x={8} y={6.9} fontSize={4.4} fontWeight={600} fill="#fbfaf6" className="font-label">
+        {stop.title}
+      </text>
+    </g>
   );
 }

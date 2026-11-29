@@ -123,18 +123,18 @@ function TopBar({ title }: { title: string }) {
 function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: string | null; hasHardwareDetails: boolean }) {
   const isLunar = item.slug === "lunar-transport-system";
   // every hero reads: category, title, meta row, buttons, then the media frame. The subtitle often carries the date already; say it once
-  const meta = [...item.subtitle.split(" · "), item.date && !item.subtitle.includes(item.date) ? item.date : ""].filter(Boolean);
+  // the sector reads as the first fact under the title (no label above a heading)
+  const meta = [item.displaySector, ...item.subtitle.split(" · "), item.date && !item.subtitle.includes(item.date) ? item.date : ""].filter(
+    (m, i, all) => Boolean(m) && all.indexOf(m) === i,
+  );
   const words = item.title.split(" ");
   return (
     <section className={`${WRAP} pb-10 pt-28 md:pt-36`}>
-      <div className="flex items-center gap-4">
-        {logo && (
-          // logos come with their own ground (red Tesla, navy Lockheed), so the tile is the logo itself
-          <img src={logo} alt={`${item.title} logo`} width={88} height={56} className="h-14 w-[88px] rounded-[var(--radius-md)] border border-[var(--border)] object-cover" />
-        )}
-        <p className="text-[15px] text-[var(--text-tertiary)]">{item.displaySector}</p>
-      </div>
-      <h1 className="mt-4 max-w-[14ch] text-balance text-[clamp(2.75rem,7vw,5.75rem)] text-[var(--text)]">
+      {logo && (
+        // logos come with their own ground (red Tesla, navy Lockheed), so the tile is the logo itself
+        <img src={logo} alt={`${item.title} logo`} width={88} height={56} className="mb-4 h-14 w-[88px] rounded-[var(--radius-md)] border border-[var(--border)] object-cover" />
+      )}
+      <h1 className="max-w-[14ch] text-balance text-[clamp(2.75rem,7vw,5.75rem)] text-[var(--text)]">
         {words.map((w, i) => (
           <Fragment key={i}>
             <span className="word-mask">
@@ -159,10 +159,11 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
           </dl>
         </>
       ) : (
-        <ul className="mt-6 flex max-w-3xl flex-wrap gap-x-3 gap-y-1 text-[17px] leading-[1.5] text-[var(--text-secondary)]">
+        <ul className="mt-6 flex max-w-3xl flex-col gap-y-1 text-[17px] leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-3">
           {meta.map((m, i) => (
             <li key={m} className="flex items-center gap-3">
-              {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-[var(--border-hover)]" />}
+              {/* phones stack the facts one per line, so the separators only show in the single-row layout */}
+              {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-[var(--border-hover)] sm:block" />}
               {m}
             </li>
           ))}

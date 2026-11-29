@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Gauge, Map, Monitor, Radio, Waves } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Gauge, Map, Monitor, Waves } from "lucide-react";
 
 const telemetry = [
   { label: "Mode", value: "Portfolio Quest" },
-  { label: "World", value: "Island Map" },
+  { label: "World", value: "City drive" },
   { label: "Data", value: "Same project backend" },
   { label: "Status", value: "Playable" },
 ];
@@ -27,16 +27,12 @@ export default function GamePortalDashboard() {
 
       <div className="relative mx-auto grid max-w-6xl gap-12 lg:grid-cols-[0.86fr_1.14fr] lg:items-center">
         <div>
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-cyan-100/18 bg-cyan-100/8 px-3 py-1 text-xs font-bold uppercase tracking-widest text-cyan-100/76">
-            <Radio className="h-3.5 w-3.5" />
-            Game dashboard
-          </div>
           <h2 className="font-headline text-4xl font-extrabold leading-tight sm:text-6xl">
             Peek into the game version of the portfolio.
           </h2>
           <p className="mt-5 max-w-xl text-sm leading-7 text-white/62">
-            The website explains the work directly. The game turns the same portfolio data into an explorable island
-            map, with missions, project encounters, and a ship-based interface.
+            The website explains the work directly. The game turns the same portfolio data into a small 3D city:
+            drive to each stop and press Enter to open its case study.
           </p>
 
           <div className="mt-8 grid grid-cols-2 gap-3">

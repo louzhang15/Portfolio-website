@@ -25,8 +25,8 @@ const WordsPullUp = ({ text, className = "", showAsterisk = false, style }: Word
         return (
           <motion.span
             key={word}
-            initial={{ y: 20, opacity: 0 }}
-            animate={isInView ? { y: 0, opacity: 1 } : {}}
+            initial={{ y: 20 }}
+            animate={isInView ? { y: 0 } : {}}
             transition={{ duration: 0.6, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="relative inline-block"
             style={{ marginRight: isLast ? 0 : "0.25em" }}
@@ -120,7 +120,6 @@ export default function PortfolioHero() {
             />
             <WordsPullUp
               text="Zhang"
-              showAsterisk
               className="block"
               style={{ fontSize: "clamp(4.5rem, 16vw, 13rem)" }}
             />
@@ -131,8 +130,8 @@ export default function PortfolioHero() {
         <div className="absolute bottom-0 right-0 left-0 px-4 pb-4 sm:px-6 md:px-10 lg:left-auto lg:max-w-lg lg:pb-8">
           <div className="relative z-10 flex flex-col gap-5">
             <motion.p
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
+              initial={{ y: 20 }}
+              animate={{ y: 0 }}
               transition={{ duration: 0.8, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
               className="max-w-md text-xs leading-[1.5] text-[#e1e0cc]/80 sm:text-sm md:text-base"
             >
@@ -143,8 +142,8 @@ export default function PortfolioHero() {
             <div className="flex flex-wrap gap-3">
               <motion.a
                 href="#projects"
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
+                initial={{ y: 20 }}
+                animate={{ y: 0 }}
                 transition={{ duration: 0.8, delay: 0.7, ease: [0.16, 1, 0.3, 1] }}
                 className="group inline-flex items-center gap-2 self-start rounded-full bg-[#e1e0cc] py-1 pl-5 pr-1 text-sm font-medium text-black transition-all hover:gap-3 sm:text-base"
               >
@@ -155,8 +154,8 @@ export default function PortfolioHero() {
               </motion.a>
 
               <motion.div
-                initial={{ y: 20, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
+                initial={{ y: 20 }}
+                animate={{ y: 0 }}
                 transition={{ duration: 0.8, delay: 0.82, ease: [0.16, 1, 0.3, 1] }}
               >
                 <Link
@@ -173,9 +172,6 @@ export default function PortfolioHero() {
           </div>
         </div>
 
-        <div className="absolute bottom-4 left-6 hidden text-[10px] font-bold uppercase tracking-[0.35em] text-[#e1e0cc]/38 md:block">
-          * playable engineering archive
-        </div>
       </div>
     </section>
   );

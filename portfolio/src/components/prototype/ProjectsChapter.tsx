@@ -24,7 +24,9 @@ function StaticProjects({ id, groups, title, intro }: Props) {
   return (
     <section id={id} data-theme="light" className="light border-t border-[var(--border-light)] px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto max-w-[1352px]">
-        <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)]">{title}</h2>
+        <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+<span className="block">{title}</span>
+</h2>
         <p className="mt-3 max-w-[34rem] text-[1.0625rem] text-[var(--text-on-light-secondary)]">{intro}</p>
         {groups.map((g) => (
           <div key={g} className="mt-16">
@@ -101,7 +103,9 @@ function PinnedProjects({ id, groups, title, intro }: Props) {
       <div className="sticky top-0 flex h-[100svh] flex-col justify-start overflow-hidden pb-4 pt-[72px] md:justify-center">
         <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-end justify-between gap-x-3 gap-y-2 px-6 md:px-10 xl:px-16">
           <div>
-            <h2 className="text-[clamp(2rem,4.5vw,3.75rem)]">{title}</h2>
+            <h2 className="reveal-heading text-[clamp(2rem,4.5vw,3.75rem)]">
+<span className="block">{title}</span>
+</h2>
             <p className="xtall-only mt-1 hidden max-w-[34rem] text-[15px] text-[var(--text-on-light-secondary)] sm:block">{intro}</p>
           </div>
           {groups.length > 1 && <Filters options={groups} value={filter} onChange={changeFilter} />}

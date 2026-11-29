@@ -17,12 +17,10 @@ export default function LunarChapter({ id }: { id: string }) {
     >
       <div className="mx-auto grid max-w-[1352px] items-center gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-14">
         <div>
-          <p className="font-mono text-xs font-medium tracking-wide text-[var(--accent-on-light)]">
-            CSA LEAP OASIS · Structure team lead
-          </p>
-          <h2 id="lunar-chapter-title" className="mt-4 text-[clamp(2rem,10vw,3.75rem)] md:text-[clamp(2.25rem,4.4vw,4rem)]">
-            {project.title}
+          <h2 id="lunar-chapter-title" className="reveal-heading text-[clamp(2rem,10vw,3.75rem)] md:text-[clamp(2.25rem,4.4vw,4rem)]">
+            <span className="block">{project.title}</span>
           </h2>
+          <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">CSA LEAP OASIS · Structure team lead</p>
           <p className="mt-5 max-w-[41ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
             I led the seven-person team that designed the structure and interfaces of a telescoping tube carrying a rail-guided wagon between a lunar greenhouse and a habitat.
           </p>

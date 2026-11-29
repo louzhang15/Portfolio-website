@@ -15,7 +15,6 @@ export function Tradeoffs({ id, min = 1 }: { id: string; min?: number }) {
         {list.map((t, i) => (
           // three cards sit in three columns; any other odd last item spans the row instead of leaving an empty grey cell
           <li key={t.choice} className={`flex gap-5 bg-white p-6 md:p-8 ${i === list.length - 1 && list.length % 2 ? `md:col-span-2 ${list.length === 3 ? "lg:col-span-1" : ""}` : ""}`}>
-            <span className="font-mono text-sm tabular-nums text-[var(--accent-on-light)]">{String(i + 1).padStart(2, "0")}</span>
             <span>
               <span className="block text-[1.15rem] font-semibold leading-snug text-[var(--text)]">{t.choice}</span>
               <span className="mt-2 block text-[16px] leading-relaxed text-[var(--text-secondary)]">{t.why}</span>
@@ -67,10 +66,8 @@ export function DeepDive({ id, anchor }: { id: string; anchor?: string }) {
             return (
             <article key={p.kicker} className={`grid gap-10 lg:gap-16 ${figs.length ? "lg:grid-cols-2" : ""}`}>
               <div className={i % 2 && figs.length ? "lg:order-2 max-w-[68ch]" : "max-w-[68ch]"}>
-                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--accent-on-light)]">
-                  {String(i + 1).padStart(2, "0")} · {p.kicker}
-                </p>
-                <h3 className="mt-3 text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.1] text-[var(--text)]">{p.title}</h3>
+                <h3 className="text-[clamp(1.6rem,2.6vw,2.25rem)] leading-[1.1] text-[var(--text)]">{p.title}</h3>
+                <p className="mt-2 text-[15px] font-medium text-[var(--accent-on-light)]">{p.kicker}</p>
                 <ul className="mt-6 space-y-3 text-[16px] leading-relaxed text-[var(--text-secondary)]">
                   {p.points.map((x) => (
                     <li key={x} className="flex gap-3">
@@ -84,7 +81,7 @@ export function DeepDive({ id, anchor }: { id: string; anchor?: string }) {
                     {p.stats.map((s) => (
                       <div key={s.label} className="flex flex-col-reverse bg-white px-4 py-3">
                         <dt className="text-xs text-[var(--text-tertiary)]">{s.label}</dt>
-                        <dd className="font-mono text-xl tabular-nums text-[var(--text)]">{s.value}</dd>
+                        <dd className="wide text-xl tabular-nums text-[var(--text)]">{s.value}</dd>
                       </div>
                     ))}
                   </dl>

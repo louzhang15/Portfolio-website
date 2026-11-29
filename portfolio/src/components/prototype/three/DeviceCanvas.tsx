@@ -42,8 +42,10 @@ function ReadySignal() {
  * so at most one or two contexts exist at a time.
  */
 export default function DeviceCanvas({ live, children }: { live: boolean; children: ReactNode }) {
-  // R3F clamps to the device ratio; the box is small, so 2x stays affordable and keeps screen text crisp
-  const [dpr] = useState<[number, number]>(() => [1, (navigator.hardwareConcurrency ?? 8) <= 4 ? 1.75 : 2]);
+  // DPR capped at 1.5 (AGENTS.md): 2x quadrupled the fill on Retina phones and made iPhone scrolling stutter.
+  // Touch screens also skip MSAA; at 1.5x the edges stay clean and the GPU has headroom while the page scrolls.
+  const [coarse] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [dpr] = useState<[number, number]>(() => [1, coarse || (navigator.hardwareConcurrency ?? 8) <= 4 ? 1.25 : 1.5]);
   // unmounting (scrolled far away) makes R3F release the context on purpose, which also fires webglcontextlost:
   // only a loss while still mounted is a real failure worth swapping the page to its static layouts
   const alive = useRef(true);
@@ -58,7 +60,7 @@ export default function DeviceCanvas({ live, children }: { live: boolean; childr
       <Canvas
         dpr={dpr}
         frameloop={live ? "always" : "never"}
-        gl={{ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
+        gl={{ antialias: !coarse, powerPreference: "high-performance", alpha: true, toneMapping: THREE.ACESFilmicToneMapping, outputColorSpace: THREE.SRGBColorSpace }}
         style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
         onCreated={({ gl }) =>
           gl.domElement.addEventListener("webglcontextlost", () => alive.current && reportLost(), { once: true })

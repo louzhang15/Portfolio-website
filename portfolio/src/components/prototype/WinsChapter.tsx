@@ -127,7 +127,9 @@ export default function WinsChapter({ id }: { id: string }) {
     <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 pb-28 pt-28">
       <div className="mx-auto max-w-[1352px]">
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 className="max-w-3xl text-[clamp(2.25rem,4.5vw,3.75rem)]">Three hackathon wins.</h2>
+          <h2 className="reveal-heading max-w-3xl text-[clamp(2.25rem,4.5vw,3.75rem)]">
+<span className="block">Three hackathon wins.</span>
+</h2>
           <p className="max-w-[26rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
             Each one built over a hackathon weekend, with a full write-up in the projects below.
           </p>

@@ -33,9 +33,6 @@ export default function ProjectOrbitGallery({ projects }: { projects: PortfolioI
 
       <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-20">
           <div className="z-10 max-w-3xl text-center">
-            <div className="mb-4 text-xs font-label uppercase tracking-widest text-cyan-100/70">
-              Project Orbit
-            </div>
             <h2 className="font-headline text-4xl font-extrabold leading-tight sm:text-6xl">
               Scroll through the build archive.
             </h2>

@@ -164,7 +164,7 @@ export function Detail({ item }: { item: ProjectItem }) {
         </dl>
       )}
       {tradeoff && (
-        <p className="tall-only mt-3 hidden max-w-[34rem] border-l-2 border-[var(--accent)] pl-3 text-[14px] leading-[1.5] text-[var(--text-on-light-secondary)] sm:block">
+        <p className="tall-only mt-3 hidden max-w-[34rem] rounded-[10px] bg-[rgba(var(--accent-rgb),0.08)] px-3 py-2 text-[14px] leading-[1.5] text-[var(--text-secondary)] sm:block">
           <span className="font-semibold text-[var(--text-on-light)]">Tradeoff: </span>
           {tradeoff.choice} {tradeoff.why}
         </p>
@@ -440,7 +440,7 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
               >
                 <span
                   className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[10px] border bg-[var(--surface-light)] transition-[border-color,opacity] duration-300"
-                  style={{ borderColor: on ? "var(--accent)" : "var(--border-light)", opacity: on ? 1 : 0.6 }}
+                  style={{ borderColor: on ? "var(--accent)" : "var(--border-light)", opacity: on ? 1 : 0.72 }}
                 >
                   {item.image && FRAMING[item.id] ? (
                     <img

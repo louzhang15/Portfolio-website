@@ -318,3 +318,88 @@ body:has(.proto) {
 
 .proto .hero-glass-action:focus-visible,
 .proto .chapter-glass-nav :focus-visible { outline-color: var(--accent-on-light); }
+
+/* ---------------------------------------------------------------- browser surfaces, themed from the palette */
+html:has(.proto) {
+  scrollbar-color: var(--mat-alu-mid, #9a9aa0) transparent;
+  accent-color: #d4842f;
+}
+html:has(.proto)::-webkit-scrollbar { width: 10px; }
+html:has(.proto)::-webkit-scrollbar-track { background: transparent; }
+html:has(.proto)::-webkit-scrollbar-thumb {
+  background: #b8b8bd;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
+.proto ::selection { background: rgba(var(--accent-rgb), 0.28); color: var(--text); }
+.proto input,
+.proto textarea { caret-color: var(--accent-on-light); }
+
+/* ---------------------------------------------------------------- heading mask reveal
+   Chapter headings rise out of a fixed mask line as they scroll into view (a clip-path reveal). The window stays
+   put and the type moves through it. Scroll-driven CSS where supported; everywhere else the heading just shows. */
+.proto .reveal-mask,
+.proto .reveal-heading {
+  /* room for descenders and the italic overhang, so a resting heading is never cropped */
+  clip-path: inset(-0.1em -0.25em -0.22em -0.25em);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .proto .reveal-heading { view-timeline: --heading block; }
+    .proto .reveal-heading > span {
+      animation: heading-rise linear both;
+      animation-timeline: --heading;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes heading-rise {
+  from { translate: 0 115%; }
+  to { translate: 0 0; }
+}
+
+/* ---------------------------------------------------------------- exploded-view hotspots
+   Hovering a callout lifts its layer out of the stack (core.tsx) and turns the label into a dark spec card. */
+.proto .callout-hot {
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms, box-shadow 180ms;
+  border-radius: 10px;
+  padding: 6px 10px 6px 8px;
+  margin: -6px -10px -6px -8px;
+}
+.proto .callout-hot[data-hot="true"] {
+  background: var(--mat-graphite);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+}
+.proto .callout-hot[data-hot="true"] .callout-name { color: #f5f5f7; }
+.proto .callout-hot[data-hot="true"] .callout-dim { color: #a1a1a6; }
+
+/* ---------------------------------------------------------------- hero blueprint, revealed under the pointer */
+.proto .hero-blueprint {
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.34) 1px, transparent 1px),
+    linear-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(240px 240px at var(--bx, -999px) var(--by, -999px), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(240px 240px at var(--bx, -999px) var(--by, -999px), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  opacity: var(--bo, 0);
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- phones: cheaper compositing while scrolling
+   iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
+   Touch screens keep the bar's 90% fill without the blur; the look is the same at a glance and scrolling stays at 60 fps. */
+@media (pointer: coarse) {
+  .proto .chapter-glass-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .proto .hero-glass-secondary {
+    backdrop-filter: none;
+    background-color: rgba(var(--bg-rgb), 0.92);
+  }
+}
