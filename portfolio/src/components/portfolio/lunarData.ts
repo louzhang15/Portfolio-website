@@ -52,7 +52,7 @@ export const months = [
 
 export const concepts = [
   {
-    name: "Cableway", score: 197,
+    name: "Zipline", score: 197,
     file: "concept-cableway.webp", width: 814, height: 522,
     alt: "Sketch of a cable strung from the greenhouse dome to the habitat, with a gondola carrying the produce compartment.",
     tradeoff: "Fast and mechanically simple. The cable needs holes through the airlocks, and dust builds up on it.",

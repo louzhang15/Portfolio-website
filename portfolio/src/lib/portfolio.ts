@@ -98,7 +98,7 @@ const mediaById: Record<
         kind: "demo",
       },
     ],
-    metrics: ["7 engineering students led", "251 vs 206 vs 197 concept score", "42% less volume stowed for launch", "1.90\u00a0mm largest wheel clearance, target under 2\u00a0mm"],
+    metrics: ["Led a team of 7 engineering students", "Concept scores: tube 251, rover 206, zipline 197", "42% smaller when packed for launch", "Prototype wheel gap 1.90\u00a0mm, inside the 2\u00a0mm target"],
     accent: "#1b6fff",
     emoji: "Moon",
   },

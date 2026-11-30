@@ -15,22 +15,31 @@ const TOP_SPEED = 19;
 const BOOST_SPEED = 28;
 const TURN_RATE = 2.7;
 const STICK_MIN_TURN_FACTOR = 0.9;
+/** stick input below this share of the knob's travel is ignored (resting thumb jitter) */
+const STICK_DEADZONE = 0.08;
+/** share of travel past the dead zone that already means full throttle */
+const STICK_FULL = 0.6;
+/** a stick turns quicker than the keys: it asks for a heading, and lag there reads as an unresponsive car */
+const STICK_TURN_BOOST = 1.3;
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 /** controls resolved for this frame (keyboard or stick) */
 function resolveControls() {
   if (input.stickActive) {
-    const mag = Math.min(1, Math.hypot(input.stickX, input.stickY));
-    if (mag < 0.12) return { throttle: 0, steer: 0 };
+    const raw = Math.min(1, Math.hypot(input.stickX, input.stickY));
+    if (raw < STICK_DEADZONE) return { throttle: 0, steer: 0 };
+    // full speed from about two-thirds of the knob's travel, so a thumb never has to stretch to the rim
+    const mag = Math.min(1, (raw - STICK_DEADZONE) / STICK_FULL);
     // the stick points where the car should go, in screen space
     const wx = SCREEN_RIGHT.x * input.stickX + SCREEN_UP.x * input.stickY;
     const wz = SCREEN_RIGHT.z * input.stickX + SCREEN_UP.z * input.stickY;
     const target = Math.atan2(-wx, -wz);
     const diff = wrap(target - car.heading);
-    const steer = mag * Math.max(-1, Math.min(1, diff * 2.2));
-    // Turn toward the stick before accelerating, especially after a head-on hit.
-    const throttle = mag * Math.max(0, Math.cos(diff));
+    // the direction is the intent: steer hard toward it however far the knob is pushed
+    const steer = Math.max(-1, Math.min(1, diff * 3));
+    // Turn toward the stick before accelerating, especially after a head-on hit, but start pulling away early.
+    const throttle = mag * Math.max(0, Math.min(1, Math.cos(diff) * 1.4 + 0.2));
     return { throttle, steer };
   }
   return { throttle: input.throttle, steer: input.steer };
@@ -87,7 +96,7 @@ export function stepCar(dt: number, colliders: Circle[]): StepResult {
   const signedSpeed = Math.max(-1, Math.min(1, fwd / 5));
   const speedFactor = input.stickActive ? Math.max(STICK_MIN_TURN_FACTOR, Math.abs(signedSpeed)) : signedSpeed;
   const highSpeedEase = 1 - 0.3 * Math.min(1, Math.abs(fwd) / BOOST_SPEED);
-  const yaw = steer * TURN_RATE * speedFactor * highSpeedEase * (input.handbrake ? 1.35 : 1);
+  const yaw = steer * TURN_RATE * speedFactor * highSpeedEase * (input.handbrake ? 1.35 : 1) * (input.stickActive ? STICK_TURN_BOOST : 1);
   car.heading = wrap(car.heading + yaw * dt);
 
   // grip: sideways velocity dies quickly unless the handbrake is on

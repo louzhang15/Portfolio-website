@@ -332,7 +332,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drag toward where you want to go. Tap Map to jump to a stop or Reset to return to the start.</p>
+          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Steer with the stick in the bottom-left corner: push it the way you want to go. Tap Map to jump to a stop or Reset to return to the start.</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button
@@ -398,7 +398,8 @@ export default function DriveGame({ world }: { world: WorldData }) {
       )}
 
       {/* proximity card */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:pb-6">
+      {/* on touch screens the card sits above the fixed stick (bottom-left), so neither covers the other */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pointer-coarse:pb-[calc(env(safe-area-inset-bottom)+8.5rem)] sm:pb-6">
         {shown && <StopCard stop={shown} visible={Boolean(nearby)} />}
       </div>
 
@@ -412,9 +413,9 @@ export default function DriveGame({ world }: { world: WorldData }) {
         </p>
       </div>
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden pb-[calc(env(safe-area-inset-bottom)+3.4rem)] pl-[calc(env(safe-area-inset-left)+8.25rem)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
       >
-        <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Drag anywhere to drive</p>
+        <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Push the stick to drive</p>
       </div>
 
       {/* light loading state: no assets to wait for, only the 3D chunk and a first frame */}
