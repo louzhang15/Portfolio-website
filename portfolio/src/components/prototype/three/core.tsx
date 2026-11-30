@@ -78,7 +78,7 @@ export function roundedPlane(w: number, h: number, r: number) {
 
 /* ---------------------------------------------------------------- canvas textures */
 
-export { canvasTexture, useScreen } from "./canvas";
+export { canvasTexture, useLayeredScreen, useScreen } from "./canvas";
 
 export function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
   const words = text.split(" ");
@@ -198,6 +198,11 @@ export function Layer3D({
     group.current?.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
+      // layered screens (useLayeredScreen) drive their own opacity: keep them shared and hand them the fade instead
+      if (!Array.isArray(mesh.material) && mesh.material.userData.layered) {
+        found.push(mesh.material);
+        return;
+      }
       const cloned = Array.isArray(mesh.material) ? mesh.material.map((x) => x.clone()) : mesh.material.clone();
       mesh.material = cloned;
       (Array.isArray(cloned) ? cloned : [cloned]).forEach((mat) => {
@@ -226,6 +231,10 @@ export function Layer3D({
     g.scale.setScalar(1 + passed * 0.3 + hot * 0.04);
     const op = m.fade.get() * (1 - clamp01((passed - 0.35) / 0.4)); // short dissolve: half-faded parts read as grey slabs
     for (const mat of mats.current) {
+      if (mat.userData.layered) {
+        mat.userData.layerFade = op;
+        continue;
+      }
       mat.opacity = (mat.userData.base as number) * op;
       mat.visible = op > 0.01;
     }

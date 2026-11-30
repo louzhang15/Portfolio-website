@@ -15,13 +15,12 @@ import {
   FitCamera,
   Layer3D,
   makeCallouts,
-  quantize,
   Studio,
   canvasTexture,
   roundedPlane,
   slab,
   useMaterials,
-  useScreen,
+  useLayeredScreen,
   type CalloutRef,
   type DeviceMotion,
   type Part,
@@ -121,11 +120,15 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
     return s;
   }, [mat, strapTex]);
   const cellLabel = useMemo(() => canvasTexture(256, 256, (ctx) => drawCellLabel(ctx, ["Li-ion", "3.85 V", "308 mAh"])).tex, []);
-  const screen = useScreen(
+  // two fixed states (face, notification) crossfaded on the GPU: no redraws while the page scrolls
+  const screens = useLayeredScreen(
     360,
     440,
-    (ctx) => drawWatch(ctx, quantize(notif.get(), 1 / 40)),
-    () => quantize(notif.get(), 1 / 40).toFixed(3) + new Date().getMinutes(),
+    [
+      // the face dims away before the card gets opaque, so they never print over each other
+      { draw: (ctx) => drawWatch(ctx, 0), opacity: () => 1, tint: () => Math.max(0, 1 - notif.get() / 0.15) },
+      { draw: (ctx) => drawWatch(ctx, 1), opacity: () => notif.get(), slide: () => -(1 - notif.get()) * 24 },
+    ],
     3 // shown ~450px wide in the hero: supersample for 2-3x screens
   );
 
@@ -208,14 +211,14 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
       <Layer3D {...L} index={5} anchor={anchor(5)} label={labels[5]}>
         <group position-z={zAt(5) + 0.03}>
           <mesh geometry={geo.bezel} material={mat.ink} />
-          <mesh geometry={geo.screen} position-z={0.0035}>
-            <meshBasicMaterial map={screen} toneMapped={false} />
-          </mesh>
+          <mesh geometry={geo.screen} position-z={0.0035} material={screens[0]} />
+          <mesh geometry={geo.screen} position-z={0.004} material={screens[1]} renderOrder={1} />
         </group>
       </Layer3D>
 
       <Layer3D {...L} index={6} anchor={anchor(6)} label={labels[6]}>
-        <mesh geometry={geo.glass} material={mat.glass} position-z={zAt(6) + 0.04} />
+        {/* drawn after the screen layers (renderOrder 0-1) so its sheen stays on top */}
+        <mesh geometry={geo.glass} material={mat.glass} position-z={zAt(6) + 0.04} renderOrder={10} />
       </Layer3D>
     </group>
   );
