@@ -20,9 +20,9 @@ export default function LunarChapter({ id }: { id: string }) {
           <h2 id="lunar-chapter-title" className="reveal-heading text-[clamp(2rem,10vw,3.75rem)] md:text-[clamp(2.25rem,4.4vw,4rem)]">
             <span className="block">{project.title}</span>
           </h2>
-          <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">CSA LEAP OASIS · Structure team lead</p>
+          <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">Canadian Space Agency LEAP OASIS · Structure team lead</p>
           <p className="mt-5 max-w-[41ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
-            I led the seven-person team that designed the structure and interfaces of a telescoping tube carrying a rail-guided wagon between a lunar greenhouse and a habitat.
+            A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. I led the seven-person team that designed the tube and joined other teams’ parts to it.
           </p>
           <ul className="mt-6 grid gap-x-5 gap-y-2 border-y border-[var(--border-light)] py-4 text-sm font-medium text-[var(--text)] sm:grid-cols-2">
             {project.metrics.map((metric) => <li key={metric}>{metric}</li>)}

@@ -112,7 +112,7 @@ export function buildWorld(): WorldData {
         kind: "project",
         kicker: lunar ? "CSA LEAP OASIS · Structure team lead" : sector,
         title: p.title,
-        line: lunar ? "Structural design and integration for a telescoping tube with a rail-guided wagon to move produce on the Moon." : p.subtitle,
+        line: lunar ? "Led the structure team for a 3 m telescoping tube where a wagon on rails carries fresh produce from a lunar greenhouse to a habitat." : p.subtitle,
         href: `/portfolio/${p.slug}`,
         links: [],
         accent: p.accent,

@@ -181,10 +181,10 @@ export const SCHOLARSHIPS: Recognition[] = [
 export type Tradeoff = { choice: string; why: string };
 export const TRADEOFFS: Record<string, Tradeoff[]> = {
   "P-1": [
-    { choice: "A telescopic tube over a zipline or a rover.", why: "It scored 251 of 350 across all five team matrices (rover 206, zipline 197): a fixed path that shields the produce from regolith." },
+    { choice: "A telescoping tube instead of a rover or a zipline.", why: "All five teams scored the concepts, and the tube won: 251 of 350 points (rover 206, zipline 197). Its fixed, enclosed path keeps lunar dust off the produce." },
     { choice: "Two sliding sections: 3 m deployed, 1.6 m stowed.", why: "Launch volume drops from 0.65 to 0.38 m³, at the cost of a sliding joint that needs special machining." },
     { choice: "Aluminium 6061 instead of the titanium shown at the critical design review.", why: "Cheaper and easier to weld, and it takes 210 MJ/kg to make against 690 MJ/kg for titanium." },
-    { choice: "A 1 cm aluminium wall with 1 cm of MLI.", why: "It met the thermal team's request but brought the total to 185 kg; the report proposes a 0.5 cm wall for about 95 kg." },
+    { choice: "A 1 cm aluminium wall with 1 cm of multilayer insulation.", why: "It met the thermal team's request but brought the total to 185 kg; the report proposes a 0.5 cm wall for about 95 kg." },
     { choice: "A wood and PLA bench prototype.", why: "It tested rail clearance and load for $216.64; wood is about 5 times weaker than aluminium, so passing on wood is conservative." },
   ],
   "P-2": [
@@ -240,7 +240,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
  * Shown in place of the auto summary on the homepage.
  */
 export const HOOKS: Record<string, string> = {
-  "P-1": "A 3 m telescopic tube that carries produce from a lunar greenhouse to a habitat. It beat a rover and a zipline 251 to 206 and 197.",
+  "P-1": "A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. Concept scores: tube 251, rover 206, zipline 197.",
   "P-5": "Spots a fall in a care-home room with no camera, using mmWave radar and a floor vibration sensor. In a scripted test, the detector flagged a simulated fall 0.3 s after it began.",
   "P-3": "A robot built in 24 hours from cardboard and bottles that follows a black line and plants seeds. A colour reading stops the motors and turns a folded-paper dispenser.",
   "P-4": "A $1.50 triage bracelet with no battery: its NFC chip runs on the reader's own field. A SmartTriage dashboard maps every tagged patient.",

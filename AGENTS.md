@@ -52,7 +52,7 @@ The homepage and the game state the same facts. When you change one, change the 
 
 - The welcome card: Enter, Space or Esc closes it; W/A/S/D or the arrow keys start driving and close it.
 - Enter at a stop opens its case study. M opens the map, Esc or M closes it, focus returns to the button.
-- Phones: drag anywhere to drive; Map, List and Reset buttons are at least 44px.
+- Phones: a fixed stick in the bottom-left corner drives the car; Map, List and Reset buttons are at least 44px.
 - Reduced motion still gets the game (no camera shake); the list view is one tap away; no WebGL falls back to the list.
 
 ## Finish checklist (run all of it before saying "done")
