@@ -63,6 +63,9 @@ export const FOCUS: Record<string, string> = {
 /** Technical drawings: shown whole on white, never cropped like a photo. */
 export const DRAWINGS = new Set(["P-2", "P-4"]);
 
+/** Preserve the full frame of prototypes, screenshots, and workflow diagrams. */
+export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-9", "P-11", "P-12", "P-13", "P-14"]);
+
 /** Within each group: strongest engineering first, wins ahead of the rest, then newest first. */
 const order = ["P-1", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
 
@@ -86,10 +89,10 @@ export const WINS = [
 
 /** Other hackathon builds (the CRM tool is listed under Accenture instead). Logos from each event's own site, or from Louis. */
 /** `logoBg`: the tile colour behind the logo (dark for light logos, light for dark ones); `bleed`: the logo fills the tile */
-export const ALSO_COMPETED: { event: string; project: string; slug: string; date: string; logo?: string; logoBg?: string; bleed?: boolean }[] = [
+export const ALSO_COMPETED: { event: string; project: string; slug: string; date: string; thumbnail?: string; logo?: string; logoBg?: string; bleed?: boolean }[] = [
   { event: "McHacks 13", project: "MechPrep", slug: "mechprep", date: "Jan. 2026", logo: "/logo/mchacks.png" },
   { event: "UpStart 2026", project: "ResQ-Link", slug: "resq-link", date: "Feb. 2026", logo: "/logo/upstart.png", logoBg: "#19223f", bleed: true },
-  { event: "UdeMHacks", project: "LazyCare", slug: "lazycare", date: "Mar. 2025", logo: "/logo/udemhacks.png", logoBg: "#000000", bleed: true },
+  { event: "UdeMHacks", project: "LazyCare", slug: "lazycare", date: "Mar. 2025", thumbnail: "/logo/lazycare.png", logo: "/logo/udemhacks.png", logoBg: "#000000", bleed: true },
   { event: "BrébeufHx", project: "Interview Assistant", slug: "interview-assistant", date: "Jan. 2024", logo: "/logo/brebeufhx.png" },
 ];
 
@@ -105,9 +108,8 @@ export type Recognition = {
   meta?: string;
   /** one short sentence on the role */
   detail?: string;
-  logo?: string;
-  /** 16:10 picture card, shared with the /game screens */
-  image?: string;
+  logo: string;
+  logoBg?: string;
   href?: string;
 };
 
@@ -119,7 +121,7 @@ export const COMMUNITY: Recognition[] = [
     meta: "Nov. 2026",
     detail: "A hackathon for CEGEP and high school students.",
     logo: "/logo/hackconcordia.png",
-    image: "/media/drive/hack-decouverte.webp",
+    logoBg: "#151515",
   },
   {
     title: "Guest speaker",
@@ -127,7 +129,6 @@ export const COMMUNITY: Recognition[] = [
     meta: "Oct. 2026",
     detail: "Spoke to 100 students about landing tech internships.",
     logo: "/logo/scs-concordia.png",
-    image: "/media/drive/scs-concordia.webp",
   },
   {
     title: "Hackathon judge",
@@ -135,15 +136,13 @@ export const COMMUNITY: Recognition[] = [
     meta: "May 2026",
     detail: "Evaluated student teams' projects and demos.",
     logo: "/logo/mpc-hacks.png",
-    image: "/media/drive/mpc-hacks.webp",
   },
   {
     title: "Apprentice, Accent on the Community",
     org: "Accenture",
     meta: "Jan.–Apr. 2026",
     detail: "Pro-bono consulting under NDA. Our student team identified key market segments, scored nine revenue ideas and built a CRM outreach tool for a community of agriculture startups.",
-    logo: "/logo/accenture-mark.png",
-    image: "/media/drive/accenture.webp",
+    logo: "/logo/accenture.png",
     href: "/portfolio/crm-outreach-tool",
   },
   {
@@ -152,7 +151,6 @@ export const COMMUNITY: Recognition[] = [
     meta: "Jan.–Apr. 2026",
     detail: "I planned and ran the chapter's events for students.",
     logo: "/logo/gdg.png",
-    image: "/media/drive/gdg.webp",
   },
 ];
 
@@ -162,15 +160,13 @@ export const SCHOLARSHIPS: Recognition[] = [
     org: "Government of Québec",
     meta: "$20,000",
     detail: "For students in engineering and other priority fields.",
-    logo: "/logo/quebec-mark.png",
-    image: "/media/drive/perspective-quebec.webp",
+    logo: "/logo/quebec.png",
   },
   {
     title: "Lina & Jean-Guy Gaudreault Perseverance Scholarship",
     org: "Polytechnique Montréal",
     meta: "$2,500",
-    logo: "/logo/polytechnique-mark.png",
-    image: "/media/drive/scholarship.webp",
+    logo: "/logo/polytechnique.png",
   },
 ];
 
