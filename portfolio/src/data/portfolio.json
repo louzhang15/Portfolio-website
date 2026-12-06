@@ -266,7 +266,7 @@
     {
       "id": "P-12",
       "title": "LazyCare",
-      "subtitle": "UdemHacks · Mar. 2025 · AI Health Assistant",
+      "subtitle": "UdeMHacks · Mar. 2025 · AI Health Assistant",
       "sector": "Code Cove",
       "status": "active",
       "emoji": "💊",
@@ -288,7 +288,7 @@
     {
       "id": "P-13",
       "title": "Interview Assistant",
-      "subtitle": "Brebeuf Hacks · Jan. 2024 · Voice AI",
+      "subtitle": "BrébeufHx · Jan. 2024 · Voice AI",
       "sector": "Code Cove",
       "status": "active",
       "emoji": "🎤",
@@ -299,7 +299,7 @@
         "API Integration",
         "Natural Language Processing"
       ],
-      "details": "Voice-based virtual interviewing assistant designed to help computer science students prepare for technical interviews, built at Brebeuf Hacks (Jan. 2024) in a team of 3.\n\nThe assistant presents personalized interview questions verbally, listens to the response, and evaluates it using NLP algorithms. Built with Python and an AI/NLP API.\n\nFeatures a realistic spoken-word interface so students can practice verbal answers, not just type them.",
+      "details": "Voice-based virtual interviewing assistant designed to help computer science students prepare for technical interviews, built at BrébeufHx (Jan. 2024) in a team of 3.\n\nThe assistant presents personalized interview questions verbally, listens to the response, and evaluates it using NLP algorithms. Built with Python and an AI/NLP API.\n\nFeatures a realistic spoken-word interface so students can practice verbal answers, not just type them.",
       "github": "https://github.com/louzhang15/Virtual_interviewing_assistant",
       "demo": null,
       "image": null

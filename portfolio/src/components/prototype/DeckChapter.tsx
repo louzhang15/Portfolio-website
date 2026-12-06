@@ -103,7 +103,7 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
 function Intro() {
   return (
     <>
-      <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">
+      <h2 className="reveal-heading text-[clamp(1.75rem,14cqi,3.75rem)] text-[var(--text-on-light)]">
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
@@ -129,7 +129,7 @@ export default function DeckChapter({ id }: { id: string }) {
 function StaticDeck({ id }: { id: string }) {
   return (
     <section id={id} data-theme="light" className="light px-6 md:px-10 xl:px-16 py-28">
-      <div className="mx-auto max-w-[1352px]">
+      <div className="@container mx-auto max-w-[1352px]">
         <Intro />
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {fullPortfolioPages.map((src, i) => (
@@ -189,7 +189,7 @@ function PinnedDeck({ id }: { id: string }) {
     <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative" style={{ height: `${100 + SPREADS * 45}svh` }}>
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14">
         <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-10 lg:grid-cols-[minmax(20rem,0.5fr)_minmax(0,1.5fr)] lg:gap-12">
-          <div className="order-2 md:order-1">
+          <div className="@container order-2 md:order-1">
             <Intro />
             <div className="tall-only hidden lg:block">
               <PageList active={visible} onPick={pick} />
