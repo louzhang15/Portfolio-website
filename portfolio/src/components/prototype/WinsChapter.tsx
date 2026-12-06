@@ -1,31 +1,19 @@
 import Link from "next/link";
 
-import { ALSO_COMPETED, COMMUNITY, DRAWINGS, FOCUS, FRAMING, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
+import { ALSO_COMPETED, COMMUNITY, DRAWINGS, FOCUS, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
 
-/** The winning project's own image, aimed like the Projects chapter (named region or focal point). */
+/** A photo or screenshot from the winning project. */
 function WinImage({ slug, alt }: { slug: string; alt: string }) {
   const item = allProjects.find((p) => p.slug === slug);
   if (!item?.image) return null;
-  const crop = FRAMING[item.id];
-  if (crop) {
-    return (
-      <img
-        src={item.image}
-        alt={alt}
-        loading="lazy"
-        decoding="async"
-        className="absolute left-0 top-0 h-auto max-w-none"
-        style={{ width: `${100 / crop.w}%`, transform: `translate(-${crop.x * 100}%, -${crop.y * 100}%)` }}
-      />
-    );
-  }
+  const isNursie = slug === "nursie";
   return (
     <img
       src={item.image}
       alt={alt}
       loading="lazy"
       decoding="async"
-      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"
+      className={`h-full w-full ${isNursie ? "object-contain" : "object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"}`}
       style={{ objectPosition: slug === "trace" ? "center top" : FOCUS[item.id] ?? "center" }}
     />
   );
