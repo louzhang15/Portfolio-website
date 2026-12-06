@@ -94,7 +94,7 @@ const nursie: DeepDive = {
       title: "From a floor impact to a nurse's phone",
       points: [
         "Sensors: radar, vibration mat, door and PIR, smartwatch.",
-        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWRT LAN.",
+        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWrt LAN.",
         "AI triage: Gemini sets intent and priority. ElevenLabs gives residents a voice interface for questions and reminders.",
         "Persistence: MongoDB keeps each resident's profile, behaviour history, anomaly flags and triage logs.",
         "Escalation: a phone call to staff and a push to the nurse dashboard for critical events.",

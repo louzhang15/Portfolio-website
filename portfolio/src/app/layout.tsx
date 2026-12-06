@@ -24,12 +24,12 @@ export const metadata: Metadata = {
     template: "%s | Louis Zhang",
   },
   description:
-    "Mechanical & software engineering portfolio — projects spanning aerospace, robotics & electronics, and full-stack software. Internships at City of Montreal, Lockheed Martin, and Tesla. Includes a playable driving game version.",
+    "Mechanical & software engineering portfolio — projects spanning aerospace, robotics & electronics, and full-stack software. Internships at City of Montréal, Lockheed Martin, and Tesla. Includes a playable driving game version.",
   openGraph: {
     siteName: "Louis Zhang",
     title: "Louis Zhang — Engineering Portfolio",
     description:
-      "Aerospace, robotics, and software projects from an engineering student. Internships at Tesla, Lockheed Martin, and City of Montreal. Also a playable game.",
+      "Aerospace, robotics, and software projects from an engineering student. Internships at Tesla, Lockheed Martin, and City of Montréal. Also a playable game.",
     type: "website",
     url: "/",
     locale: "en_US",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Louis Zhang — Engineering Portfolio",
     description:
-      "Aerospace, robotics, and software projects. Internships at Tesla, Lockheed Martin, and City of Montreal.",
+      "Aerospace, robotics, and software projects. Internships at Tesla, Lockheed Martin, and City of Montréal.",
     images: ["/og-home.png"],
   },
 };

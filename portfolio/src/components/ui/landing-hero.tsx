@@ -61,7 +61,7 @@ const credibilitySignals = [
     accent: "#60a5fa",
   },
   {
-    label: "City of Montreal",
+    label: "City of Montréal",
     detail: "Water Testing",
     logo: "/logo/city-of-montreal.gif",
     tone: "text-[#89f5ff]",
