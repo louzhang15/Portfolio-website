@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { ALSO_COMPETED, COMMUNITY, FOCUS, FRAMING, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
+import { ALSO_COMPETED, COMMUNITY, DRAWINGS, FOCUS, FRAMING, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
 
 /** The winning project's own image, aimed like the Projects chapter (named region or focal point). */
 function WinImage({ slug, alt }: { slug: string; alt: string }) {
@@ -32,26 +32,16 @@ function WinImage({ slug, alt }: { slug: string; alt: string }) {
 }
 
 /**
- * One entry as a picture card, like the wins: the 16:10 card from /game, then the role, organisation,
- * date (or amount) and one sentence. The whole card links when there is a case study.
+ * The organisation mark sits above the recognition and its details. The full card links to a case study when available.
  */
 function RecordCard({ r, money, className }: { r: Recognition; money?: boolean; className?: string }) {
   const body = (
     <>
-      <span className="relative block aspect-[16/10] overflow-hidden rounded-[18px] border border-[var(--border-light)] bg-white shadow-[0_24px_48px_-30px_rgba(0,0,0,0.35)]">
-        {r.image ? (
-          <img
-            src={r.image}
-            alt={r.org}
-            width={640}
-            height={400}
-            loading="lazy"
-            decoding="async"
-            className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"
-          />
-        ) : (
-          r.logo && <img src={r.logo} alt={r.org} loading="lazy" decoding="async" className="h-full w-full object-contain p-10" />
-        )}
+      <span
+        className="flex aspect-[16/10] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-[var(--border-light)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.35)]"
+        style={{ backgroundColor: r.logoBg ?? "#fff" }}
+      >
+        <img src={r.logo} alt="" loading="lazy" decoding="async" className="h-[54%] w-[62%] object-contain" />
       </span>
       <span className="mt-5 flex items-baseline justify-between gap-4">
         <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
@@ -102,18 +92,18 @@ function Panel({ title, items, money, pair }: { title: string; items: Recognitio
   );
 }
 
-/** A project's image filling a wide card. */
-function ProjectThumb({ slug }: { slug: string }) {
+function ProjectThumb({ slug, thumbnail }: { slug: string; thumbnail?: string }) {
   const item = allProjects.find((p) => p.slug === slug);
-  if (!item?.image) return null;
+  const src = thumbnail ?? item?.image;
+  if (!src) return null;
+  const contain = item && DRAWINGS.has(item.id);
   return (
     <img
-      src={item.image}
+      src={src}
       alt=""
       loading="lazy"
       decoding="async"
-      className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"
-      style={{ objectPosition: FOCUS[item.id] ?? "center" }}
+      className={`h-full w-full object-contain ${thumbnail ? "bg-black" : contain ? "bg-white p-2" : ""}`}
     />
   );
 }
@@ -171,7 +161,7 @@ export default function WinsChapter({ id }: { id: string }) {
               <li key={c.event}>
                 <Link href={`/portfolio/${c.slug}`} className="group block">
                   <span className="relative block aspect-[16/10] overflow-hidden rounded-[16px] bg-[var(--mat-ink)] shadow-[0_18px_36px_-26px_rgba(0,0,0,0.5)]">
-                    <ProjectThumb slug={c.slug} />
+                    <ProjectThumb slug={c.slug} thumbnail={c.thumbnail} />
                   </span>
                   <span className="mt-3 flex items-start gap-2.5 sm:mt-4 sm:items-center sm:gap-3">
                     <span
