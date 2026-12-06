@@ -130,10 +130,10 @@ export function Detail({ item }: { item: ProjectItem }) {
   const tradeoff = TRADEOFFS[item.id]?.[0];
   return (
     <div>
-      {/* one line: a long award label truncates instead of wrapping and pushing the rail down */}
-      <div className="flex min-w-0 items-center gap-2">
+      {/* a long award label wraps: a truncated prize name read as a typo */}
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="tag shrink-0">{item.group}</span>
-        {award && <span className="badge-award min-w-0 truncate">{award}</span>}
+        {award && <span className="badge-award min-w-0">{award}</span>}
       </div>
       <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.5rem)] text-[var(--text-on-light)]">{item.title}</h3>
       <p className="mt-1 text-[15px] text-[var(--text-on-light-secondary)]">{context(item.subtitle)}</p>
@@ -411,7 +411,8 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
     go(move);
   };
   return (
-    <div ref={box} className="relative overflow-hidden" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+    // overflow-clip: focusing a thumb cannot scroll the box (overflow-hidden did, doubling the translateX shift)
+    <div ref={box} className="relative overflow-clip" style={{ maskImage: mask, WebkitMaskImage: mask }}>
       <ol
         aria-label="Projects"
         onKeyDown={onKey}
