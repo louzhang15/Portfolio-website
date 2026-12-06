@@ -34,19 +34,10 @@ const thumbnailById: Record<string, string> = {
   "P-1": "/media/csa/prototype-overview.jpg",
   "P-3": "/media/robohacks/robot-held.jpg",
   "P-4": "/media/resq-link/cutaway.jpg", // CAD cutaway from the drawings PDF, not the generated mock-up
-  "P-5": "/media/nursie/dashboard.png",
 };
 
 /** A real photo of the project, when one exists (case study pages lead with it). */
 export const photoFor = (id: string): string | undefined => thumbnailById[id];
-
-/**
- * Wide screenshots shown as a region instead of a centre crop: x, y = top-left as a fraction of the image,
- * w = fraction of the image width that fills the frame. Nursie: rooms 104-105 and the live fall alert.
- */
-export const FRAMING: Record<string, { x: number; y: number; w: number }> = {
-  "P-5": { x: 0.482, y: 0, w: 0.515 },
-};
 
 /**
  * Focal point (CSS object-position) for photos and renders cropped to the 16/10 frame; anything not listed is centred.
@@ -64,7 +55,7 @@ export const FOCUS: Record<string, string> = {
 export const DRAWINGS = new Set(["P-2", "P-4"]);
 
 /** Preserve the full frame of prototypes, screenshots, and workflow diagrams. */
-export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-9", "P-11", "P-12", "P-13", "P-14"]);
+export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-5", "P-9", "P-11", "P-12", "P-13", "P-14"]);
 
 /** Within each group: strongest engineering first, wins ahead of the rest, then newest first. */
 const order = ["P-1", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
@@ -181,7 +172,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
     { choice: "Two sliding sections: 3 m deployed, 1.6 m stowed.", why: "Launch volume drops from 0.65 to 0.38 m³, at the cost of a sliding joint that needs special machining." },
     { choice: "Aluminium 6061 instead of the titanium shown at the critical design review.", why: "Cheaper and easier to weld, and it takes 210 MJ/kg to make against 690 MJ/kg for titanium." },
     { choice: "A 1 cm aluminium wall with 1 cm of multilayer insulation.", why: "It met the thermal team's request but brought the total to 185 kg; the report proposes a 0.5 cm wall for about 95 kg." },
-    { choice: "A wood and PLA bench prototype.", why: "It tested rail clearance and load for $216.64; wood is about 5 times weaker than aluminium, so passing on wood is conservative." },
+    { choice: "A wood and PLA bench prototype.", why: "The $216.64 mock-up checked wheel clearance and held the bench loads with no visible deformation." },
   ],
   "P-2": [
     { choice: "9 piston assemblies held by one retaining plate and centred by a spherical nut.", why: "The pistons and slipper pads stay aligned with a single retaining part." },
@@ -194,15 +185,15 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
   ],
   "P-4": [
     { choice: "Passive NFC with an inductive copper coil, no battery.", why: "The bracelet never needs charging; a reader must be close to read it." },
-    { choice: "Offline mesh data sync.", why: "Patient data reaches the hospital even when cellular service fails." },
-    { choice: "Medical-grade silicone band with an overmolded seal, designed for IP68.", why: "The tag is sealed against water and dust." },
-    { choice: "3D-printed pilot units with hand-assembled PCBs, injection molding later.", why: "A pilot unit costs about $125 with no tooling; molding brings the unit cost to the $0.30 target." },
+    { choice: "Proposed offline mesh sync.", why: "The goal was to pass triage records to the hospital when cellular service fails." },
+    { choice: "Medical-grade silicone band with an overmolded seal, designed for IP68.", why: "The seal targets resistance to water and dust." },
+    { choice: "3D-printed pilot units with hand-assembled PCBs, injection molding later.", why: "The pitch estimated about $125 per pilot unit and set a $0.30 manufacturing cost target after molding." },
   ],
   "P-5": [
     { choice: "mmWave radar and a floor vibration sensor, no cameras.", why: "Falls are detected without filming residents." },
-    { choice: "An alert fires on the radar or the floor sensor.", why: "Either sensor can raise an alert, which favours fast detection; requiring both to agree is the next step to cut false alarms." },
+    { choice: "Either sensor can raise the confidence of a submitted fall event.", why: "The demo could score events from either signal. Connecting radar detections directly to staff alerts was unfinished." },
     { choice: "Raw values from the ESP32s, logic in the backend.", why: "The boards stay simple and thresholds change without reflashing firmware." },
-    { choice: "Confidence scoring on every event.", why: "Each event gets a score before it pages staff." },
+    { choice: "Confidence scoring on every event.", why: "The backend uses a confidence score to decide how to handle submitted fall events." },
   ],
   "P-14": [
     { choice: "Warnings address by address instead of whole evacuation zones.", why: "Each home gets its own hours-until-arrival estimate from distance, wind and local sensitivity." },
@@ -239,7 +230,7 @@ export const HOOKS: Record<string, string> = {
   "P-1": "A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. Concept scores: tube 251, rover 206, zipline 197.",
   "P-5": "Spots a fall in a care-home room with no camera, using mmWave radar and a floor vibration sensor. In a scripted test, the detector flagged a simulated fall 0.3 s after it began.",
   "P-3": "A robot built in 24 hours from cardboard and bottles that follows a black line and plants seeds. A colour reading stops the motors and turns a folded-paper dispenser.",
-  "P-4": "A $1.50 triage bracelet with no battery: its NFC chip runs on the reader's own field. A SmartTriage dashboard maps every tagged patient.",
+  "P-4": "A battery-free triage bracelet concept with a $1.50 target price. The SmartTriage mockup shows how staff could map and update triage tags.",
   "P-2": "An axial piston pump modelled part by part in CATIA: 9 pistons with slipper pads, one retaining plate and a spherical nut, in a 21-part exploded drawing.",
   "P-14": "Warns each home before a wildfire or storm surge reaches it, instead of whole zones. Replays of the Eaton and Palisades fires warned every destroyed home a median of 8.7 hours ahead.",
   "P-9": "Runs outreach for a community of agriculture startups: Gemini drafts each email, bookings land in a Google Sheet, and it runs on free tiers for about $0 a month.",

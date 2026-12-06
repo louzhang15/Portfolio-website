@@ -4,12 +4,12 @@ const M = "/media/resq-link/deep/";
 
 /** Built from the UpStart 2026 decks, the Portfolio.pdf drawings and dashboard screens, and the business model canvas. */
 const dive: TechDive = {
-  heading: "How ResQ-Link was built at UpStart 2026",
+  heading: "How ResQ-Link was designed and pitched at UpStart 2026",
   intro:
-    "ResQ-Link is a triage bracelet with no battery plus a web dashboard called SmartTriage. It was designed, costed and pitched at the UpStart 2026 pitching competition in Feb. 2026. The bracelet holds a passive NFC chip and a copper coil sealed in silicone. The dashboard shows every tagged patient by category and on a map.",
+    "ResQ-Link pairs a battery-free triage bracelet design with a SmartTriage dashboard mockup. The team designed, costed and pitched it at UpStart in Feb. 2026. The CAD shows a passive NFC chip and copper coil sealed in silicone. The mockup shows how staff could view triage tags by category and location.",
   architecture: {
     flow:
-      "A reader's field powers the coil, so the chip answers with no battery. The phone field app concept scans the band, records vitals and syncs the patient to SmartTriage. The hospital sees every tag by category and on a map. The pitch names an offline mesh sync for when cellular service fails. The project files hold the CAD part, the deck and dashboard screens, with no app or server code.",
+      "The design uses the reader’s field to power the NFC chip. The proposed field app would scan the band, record vitals and sync triage tags to SmartTriage. The pitch proposed a mesh network for areas without cellular service. The project deliverables were CAD, pitch materials and interface mockups.",
     layers: [
       {
         name: "Bracelet",
@@ -46,42 +46,42 @@ const dive: TechDive = {
       phase: "Problem",
       title: "Paper triage tags lose information between the field and the hospital",
       summary:
-        "The pitch opened on three numbers for hospitals and first responders in Montreal. Paper tags have no digital sync, so the hospital has no real-time view of incoming patients.",
+        "The pitch focused on how first responders could share triage information with hospitals before patients arrive. The figures below are the estimates used in the pitch.",
       stats: [
         { value: "30%", label: "triage error rate" },
         { value: "$1.7B", label: "annual malpractice losses" },
         { value: "10.5 h", label: "Montreal ER wait times" },
       ],
       points: [
-        "Paramedics: the canvas targets the 30% error rate by replacing paper with a digital record that survives the field.",
-        "Hospitals: the canvas calls the 10.5 hours an information blackout. Real-time visibility of incoming patients ends it.",
-        "Health system: continuous, audited digital tracking aims at the $1.7B in malpractice losses.",
+        "Paramedics: keep a digital record of field assessments.",
+        "Hospitals: see incoming tags and their triage categories sooner.",
+        "Health system: make updates traceable by keeping a record of activity.",
       ],
       media: [{ src: `${M}problem.webp`, caption: "Pitch slide 2, The Hidden Crisis: 30% triage error rate, $1.7B losses, 10.5 h ER waits", kind: "document" }],
     },
     {
       date: "Feb. 2026",
       phase: "Concept",
-      title: "A $1.50 passive tag between $0.50 paper and $50+ active tags",
+      title: "A passive tag with a $1.50 target price",
       summary:
-        "The bracelet is sold as a consumable, so it has to be cheap and still sync digitally. A passive NFC tag takes its power from the reader, so it needs no battery and no charging.",
+        "The pitch proposed a disposable bracelet paired with a digital record. A passive NFC tag takes its power from the reader, so it needs no battery and no charging.",
       tables: [
         {
           caption: "Feature comparison from pitch slide 5",
           head: ["Feature", "ResQ-Link", "Paper tags", "High-tech Stryker"],
           rows: [
-            ["Unit cost", "$1.50", "$0.50", "$50.00+"],
+            ["Unit price", "$1.50 target", "$0.50", "$50.00+"],
             ["Power source", "Passive (no battery)", "None", "Active (needs charge)"],
-            ["Digital sync", "Yes (offline mesh)", "No", "Yes"],
-            ["Durability", "IP68 (silicone)", "None (paper)", "Mixed"],
+            ["Digital sync", "Proposed offline mesh", "No", "Yes"],
+            ["Durability", "IP68 design target", "None (paper)", "Mixed"],
           ],
         },
       ],
       points: [
-        "ResQ-Link costs 3 times a paper tag ($1.50 / $0.50) and at most 1/33 of an active tag ($1.50 / $50).",
-        "It is the only option in the table that syncs without a battery.",
+        "The $1.50 target price was three times the listed price of a paper tag and about 3% of the listed price of an active tag.",
+        "The passive bracelet would need a reader to capture its data, and the separate field app would handle syncing.",
         "The offline mesh sync is meant to move data to the hospital when cellular service fails.",
-        "Quebec public contracts to local businesses rose from 78% to 85% between 2017 and 2026. The pitch used this as a barrier against Stryker and Motorola.",
+        "The pitch identified Québec’s local procurement policy as a potential advantage.",
       ],
       media: [{ src: `${M}comparison.webp`, caption: "Pitch slide 5: feature comparison and the Buy Quebec argument", kind: "document" }],
     },
@@ -251,7 +251,7 @@ const dive: TechDive = {
       ],
       points: [
         "Amounts are the slide percentages applied to $750,000: 0.30 × 750,000 = $225,000 and 0.40 × 750,000 = $300,000.",
-        "The canvas names the field test site: the Royal Victoria Hospital at the MUHC, in a 6-month pilot.",
+        "The canvas proposed a six-month pilot at the Royal Victoria Hospital at the MUHC.",
       ],
       media: [{ src: `${M}roadmap.webp`, caption: "Pitch slide 7: phased go-to-market plan", kind: "document" }],
     },

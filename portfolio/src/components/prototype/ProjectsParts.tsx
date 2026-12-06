@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, FRAMING, GROUPS, HOOKS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
+import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, GROUPS, HOOKS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
 import { btnGhostLight, btnPrimaryLight } from "./stage";
 
 export const FILTERS = ["All", ...GROUPS] as const;
@@ -275,7 +275,6 @@ function LatexVisual() {
 /** `eager` only for the one image on screen; the static list's images load as they scroll in. */
 export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: boolean }) {
   const drawing = DRAWINGS.has(item.id);
-  const crop = FRAMING[item.id];
   const contain = CONTAINED_PREVIEWS.has(item.id);
   const load = { loading: eager ? ("eager" as const) : ("lazy" as const), decoding: eager ? ("auto" as const) : ("async" as const) };
   return (
@@ -288,15 +287,6 @@ export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: b
         <div className="flex h-full w-full items-center justify-center p-2 sm:p-3">
           <img src={item.image} alt={item.title} {...load} className="max-h-full max-w-full rounded-[6px] bg-white object-contain shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]" />
         </div>
-      ) : item.image && crop ? (
-        // a named region of a wide screenshot, filling the frame instead of a cropped strip of empty canvas
-        <img
-          src={item.image}
-          alt={item.title}
-          {...load}
-          className="absolute left-0 top-0 h-auto max-w-none"
-          style={{ width: `${100 / crop.w}%`, transform: `translate(-${crop.x * 100}%, -${crop.y * 100}%)` }}
-        />
       ) : item.image ? (
         <img src={item.image} alt={item.title} {...load} className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`} style={contain ? undefined : { objectPosition: FOCUS[item.id] ?? "center" }} />
       ) : item.visual === "lane" ? (
@@ -385,16 +375,7 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
                   className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[10px] border bg-[var(--surface-light)] transition-[border-color,opacity] duration-300"
                   style={{ borderColor: on ? "var(--accent)" : "var(--border-light)", opacity: on ? 1 : 0.72 }}
                 >
-                  {item.image && FRAMING[item.id] ? (
-                    <img
-                      src={item.image}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute left-0 top-0 h-auto max-w-none"
-                      style={{ width: `${100 / FRAMING[item.id].w}%`, transform: `translate(-${FRAMING[item.id].x * 100}%, -${FRAMING[item.id].y * 100}%)` }}
-                    />
-                  ) : item.image ? (
+                  {item.image ? (
                     <img
                       src={item.image}
                       alt=""

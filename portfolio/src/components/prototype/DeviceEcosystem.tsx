@@ -83,10 +83,17 @@ function ChapterNav() {
   const current = chapters[active]?.label ?? (atContact ? "Contact" : "");
   // phones: the current chapter name opens a small menu of every chapter
   const [menu, setMenu] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      close();
+      if (e.target instanceof Element && e.target.closest("#chapter-menu")) {
+        menuTrigger.current?.focus({ preventScroll: true });
+      }
+    };
     // tap outside the bar closes it (a fixed overlay can't be used: the bar's backdrop-filter contains it)
     const onTap = (e: PointerEvent) => !(e.target as Element).closest("header") && close();
     window.addEventListener("keydown", onKey);
@@ -143,6 +150,7 @@ function ChapterNav() {
         </nav>
         {/* phones: the bar names where you are; tapping it opens the chapter menu */}
         <button
+          ref={menuTrigger}
           type="button"
           onClick={() => setMenu((m) => !m)}
           aria-expanded={menu}

@@ -157,7 +157,7 @@
     {
       "id": "P-4",
       "title": "ResQ-Link",
-      "subtitle": "UpStart 2026 · Feb. 2026 · Digital System for Disaster Management",
+      "subtitle": "UpStart 2026 · Feb. 2026 · Triage system concept",
       "sector": "Robotics & IoT",
       "status": "active",
       "emoji": "🏥",
@@ -170,7 +170,7 @@
         "Medical Design",
         "Systems Architecture"
       ],
-      "details": "In Montréal, analog paper triage tags contribute to a 30% triage error rate, $1.7B in annual malpractice losses, and 10.5-hour average ER wait times. ResQ-Link replaces paper tags with a zero-power passive NFC bracelet.\n\n• Inductive copper coil (no battery required), passive NFC chip, medical-grade silicone band designed for IP68 with translucent overmolded seal\n• SmartTriage companion dashboard — real-time bracelet location maps, tag management (Morgue / Immediate / Delayed / Minor), registered staff tracking\n• Offline-mesh data sync so patient data reaches the hospital even when cellular fails\n• Business model: hardware 'Blade' at $1.50/unit + software 'Razor' SaaS at $10k–$50k/facility/year\n\nTargeting a $750k seed round for a MUHC 5,000-unit pilot, with Health Canada Class I/II certification and Québec 'Buy Local' procurement priority.",
+      "details": "A battery-free triage bracelet and companion dashboard concept designed and pitched at UpStart in Feb. 2026.\n\n• The bracelet CAD pairs a passive NFC chip and copper coil with a silicone band and an overmolded seal designed for IP68.\n• SmartTriage mockups show how staff could scan tags, map their locations and review triage categories.\n• The pitch proposed offline mesh sync for locations without cellular service.\n• The business model targeted $1.50 per bracelet and an annual dashboard subscription of $10,000 to $50,000 per facility.\n\nThe pitch proposed a $750,000 seed round for a pilot, regulatory work and manufacturing scale-up.",
       "github": null,
       "demo": null,
       "image": null
@@ -194,7 +194,7 @@
         "ElevenLabs",
         "Twilio"
       ],
-      "details": "On-premises AI nurse assistant prototype for Quebec long-term care facilities (CHSLDs), built at ConUHacks X (Jan. 2026): 38 commits in 16.5 hours.\n\nFalls among seniors (65+) have risen 47% between 2008 and 2019. Nursie targets the gap between an unwitnessed fall and the moment staff respond.\n\n• A TI IWR6843 mmWave radar tracks residents and detects falls with no camera in the room\n• A floor vibration sensor picks up impacts; an alert fires when the radar or the floor sensor reports a fall\n• Two ESP32 boards on FreeRTOS publish raw sensor values to ROS 2 over Wi-Fi with micro-ROS\n• A Flask backend runs the fall logic, scores each event's confidence, and escalates with a phone call (Twilio) and a dashboard alert\n• Gemini triages events, ElevenLabs gives residents a voice assistant, and MongoDB keeps each resident's history\n• An Apple Watch app posts vital signs every second\n\nNext steps: require two sensors to agree before an alert, keep all data on the facility network, and replace the simulated door sensor with real hardware. Won Best Use of ElevenLabs at ConUHacks X.",
+      "details": "A fall-detection prototype for long-term care facilities in Québec, built at ConUHacks X (Jan. 2026). The team made 38 commits in 16 h 36 min and won Best Use of ElevenLabs.\n\n• An mmWave radar tracked movement without a camera, while a floor vibration sensor picked up impacts.\n• Two ESP32 boards on FreeRTOS sent sensor readings to ROS 2 over Wi-Fi.\n• The Flask backend scored submitted events. The alert demo used ElevenLabs for a voice check, a staff dashboard and Twilio for escalation.\n\nThe radar detector marked falls on the room map in the demo. Automatically raising staff alerts from those detections and keeping the full alert workflow on the facility network were next steps.",
       "github": "https://github.com/louzhang15",
       "demo": "https://devpost.com/software/nursie",
       "image": null
@@ -280,7 +280,7 @@
         "TinyLlama",
         "AI"
       ],
-      "details": "AI health assistant that provides personalized health recommendations via text-based interactions.\n\nStack: Next.js frontend, Node.js/Express middleware, and a Python FastAPI service running TinyLlama 1.1B. A fine-tune on 100 health Q&A rows (3 epochs) was trialled alongside the served base model.\n\nFeatures: personalized profile management, AI chat interface, and full conversation history so the assistant learns your context over time.",
+      "details": "AI health assistant that provides personalized health recommendations via text-based interactions.\n\nStack: Next.js frontend, Node.js/Express middleware, and a Python FastAPI service running TinyLlama 1.1B. A fine-tune on 100 health Q&A rows (3 epochs) was trialled alongside the served base model.\n\nFeatures: personalized profile management, AI chat interface, and saved conversation history.",
       "github": "https://github.com/Karencheenn/LazyCare",
       "demo": null,
       "image": null

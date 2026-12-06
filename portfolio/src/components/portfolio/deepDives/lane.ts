@@ -4,7 +4,7 @@ import type { TechDive } from "./types";
 const dive: TechDive = {
   heading: "How Lane finds a job posting, tracks it and matches the reply email",
   intro:
-    "Lane is a Chrome extension that logs an application the moment it is submitted, then reads Gmail to move it to Rejected or Interview. It was built in 8 days, from 17 to 24 May 2026, in 10 commits. The extension source is about 4,700 lines of TypeScript and React.",
+    "Lane is a Chrome extension that logs an application when it is submitted and syncs labelled application and rejection emails from Gmail. It was built in 8 days, from 17 to 24 May 2026, in 10 commits. The extension source is about 4,700 lines of TypeScript and React.",
   stages: [
     {
       date: "May 2026",

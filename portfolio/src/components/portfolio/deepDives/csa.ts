@@ -414,7 +414,7 @@ const dive: TechDive = {
       points: [
         "Wheel to rail test: 3 runs, clearance 1.90, 1.90 and 1.85 mm against a target under 2 mm. The wagon stayed level and moved forward every time.",
         "Rail strength test, planned from NASA GEVS 2.4.1 (loads at 1.25 times the limit load): 4.80, 5.20, 5.60 and 6.00 kg held for 5 minutes each with no visible deformation. The test wagon weighs 4.0 kg.",
-        "The test rails are wood, about 5 times weaker than aluminium per the report, so the aluminium rails are expected to pass.",
+        "The bench test used a wooden mock-up. The aluminium rails still require direct validation.",
         "Final structure: 3 m deployed, 1.6 m stowed, 0.65 m³ deployed and 0.38 m³ stowed for launch. Handles let 2 astronauts carry it.",
         "Total mass with all subsystems: 185 kg. Stress in the tube at a 4 g launch: 0.47 MPa.",
         "Stage 3 took 329 team hours, billed $30,937.50 at the course's simulated rates against a $44,207.89 forecast. 76% of the hours were engineering.",

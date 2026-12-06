@@ -1,3 +1,4 @@
+import { GAME_CONTACT } from "@/data/gameContact";
 import data from "@/data/portfolio.json";
 
 const SECTOR_DISPLAY: Record<string, string> = {
@@ -125,12 +126,12 @@ const mediaById: Record<
       { label: "Drawings", href: "/media/resq-link/drawings-dashboard.pdf" },
       { label: "Business model", href: "/media/resq-link/business-model-canvas.pdf" },
     ],
-    metrics: ["Passive NFC", "IP68 design target", "$1.50 hardware target", "Offline mesh sync"],
+    metrics: ["Passive NFC", "IP68 design target", "$1.50 hardware target", "Proposed offline mesh sync"],
     accent: "#c73655",
     emoji: "Rescue",
   },
   "P-5": {
-    image: "/media/nursie/dashboard.png",
+    image: "/media/nursie/deep/dashboard-alert.webp",
     gallery: ["/media/nursie/mmwave-radar.webp", "/media/nursie/door-node.webp", "/media/nursie/vibration-node.webp"],
     documents: [fullPortfolioDocument],
     metrics: ["No cameras", "8.4 cm radar range resolution", "0.3 s detector trigger, scripted test", "Best Use of ElevenLabs"],
@@ -214,6 +215,11 @@ const hydrate = (item: RawPortfolioItem): PortfolioItem => {
   const media = mediaById[item.id] ?? {};
 
   const cleanSector = clean(item.sector);
+  const demoLabel = item.demo?.startsWith("https://devpost.com/")
+    ? "Devpost"
+    : item.demo?.startsWith("https://www.youtube.com/")
+      ? "Watch demo"
+      : "View demo";
   return {
     ...item,
     slug: slugById[item.id] ?? item.id.toLowerCase(),
@@ -229,8 +235,8 @@ const hydrate = (item: RawPortfolioItem): PortfolioItem => {
     documents: media.documents ?? [],
     links: [
       ...(media.links ?? []),
-      ...(item.demo ? [{ label: "Live demo", href: item.demo, kind: "demo" as const }] : []),
-      ...(item.github ? [{ label: "GitHub", href: item.github, kind: "github" as const }] : []),
+      ...(item.demo ? [{ label: demoLabel, href: item.demo, kind: "demo" as const }] : []),
+      ...(item.github ? [{ label: item.github === GAME_CONTACT.github ? "GitHub profile" : "GitHub", href: item.github, kind: "github" as const }] : []),
     ],
     metrics: media.metrics ?? [],
     accent: media.accent ?? "#00656f",
