@@ -8,9 +8,6 @@ function WinImage({ slug, alt }: { slug: string; alt: string }) {
   if (!item?.image) return null;
   const crop = FRAMING[item.id];
   if (crop) {
-    // the named region was framed for 16:10; this 4:3 frame is taller, so zoom into its centre until it fills
-    const zoom = 1.5;
-    const left = crop.x + (crop.w - crop.w / zoom) / 2;
     return (
       <img
         src={item.image}
@@ -18,7 +15,7 @@ function WinImage({ slug, alt }: { slug: string; alt: string }) {
         loading="lazy"
         decoding="async"
         className="absolute left-0 top-0 h-auto max-w-none"
-        style={{ width: `${(100 / crop.w) * zoom}%`, transform: `translate(-${left * 100}%, -${crop.y * 100}%)` }}
+        style={{ width: `${100 / crop.w}%`, transform: `translate(-${crop.x * 100}%, -${crop.y * 100}%)` }}
       />
     );
   }
@@ -29,7 +26,7 @@ function WinImage({ slug, alt }: { slug: string; alt: string }) {
       loading="lazy"
       decoding="async"
       className="h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"
-      style={{ objectPosition: FOCUS[item.id] ?? "center" }}
+      style={{ objectPosition: slug === "trace" ? "center top" : FOCUS[item.id] ?? "center" }}
     />
   );
 }
@@ -105,7 +102,7 @@ function Panel({ title, items, money, pair }: { title: string; items: Recognitio
   );
 }
 
-/** A project's image filling a wide card (the 4:3 framing above is tuned for the win cards, not this ratio). */
+/** A project's image filling a wide card. */
 function ProjectThumb({ slug }: { slug: string }) {
   const item = allProjects.find((p) => p.slug === slug);
   if (!item?.image) return null;
@@ -131,7 +128,7 @@ export default function WinsChapter({ id }: { id: string }) {
 <span className="block">Three hackathon wins.</span>
 </h2>
           <p className="max-w-[26rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
-            Each one built over a hackathon weekend, with a full write-up in the projects below.
+            Each project was built over a hackathon weekend and has a full case study.
           </p>
         </div>
 
@@ -140,7 +137,7 @@ export default function WinsChapter({ id }: { id: string }) {
           {WINS.map((w) => (
             <li key={w.event}>
               <Link href={`/portfolio/${w.slug}`} className="group flex h-full flex-col">
-                <span className="relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
+                <span className="relative block aspect-[3/2] shrink-0 overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
                   <WinImage slug={w.slug} alt={w.project} />
                 </span>
                 <span className="mt-5 text-sm text-[var(--text-on-light-secondary)]">

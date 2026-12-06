@@ -228,7 +228,7 @@ function ChapterNav() {
 /** Right column of the footer: a recap of facts already on the page, plus jump links back to each chapter. */
 const RECAP: [string, string][] = [
   ["Studying", "B.Eng. Mechanical Engineering, Polytechnique Montréal"],
-  ["Leadership", "VP Events, Google Developer Group Polytechnique"],
+  ["Leadership", "VP Events, Google Developer Group on Campus at Polytechnique Montréal"],
   ["Interned at", "Tesla, Lockheed Martin, City of Montréal"],
   ["Hackathon wins", "HackHarvard 2026, ConUHacks X, RoboHacks 2025"],
   ["Speaking and judging", "Guest speaker at SCS Concordia; judge at MPC Hacks and Hack Découverte"],

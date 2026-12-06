@@ -157,7 +157,7 @@ const dive: TechDive = {
     "LazyCare repo: README.md, backend/server.js, src/services/chatbot.service.js and db.service.js, tinyllama_api.py, frontend/library/firebase.ts",
     "LazyCare/backend/Bot_training_code: testing.py and prompt_testing.py",
     "lazycare-template1 repo git log (Mar. 4 to 8, 2025)",
-    "UdemHacks/Backend: Modelfile and Health_Model.py",
+    "UdeMHacks/Backend: Modelfile and Health_Model.py",
     "Bot_Training Tools: Bot_Trained/config.json, Database/icliniq_medical_qa_cleaned.csv, Training log/Test_1 to Test_9",
     "LazyCare git log (Mar. 8 to 9, 2025)",
   ],
