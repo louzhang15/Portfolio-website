@@ -5,6 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { CAR_RADIUS } from "./carPhysics";
 import { car } from "./driveStore";
+import { easeRise, RESTORE_SECONDS, RISE_SECONDS } from "./knockback";
 import { PALETTE } from "./palette";
 import { buildNameCubes, CUBE, NAME_Z } from "./worldLayout";
 
@@ -28,12 +29,13 @@ function createNameSim(cubes: NameCubes) {
     w: new Float32Array(n * 3),
     from: new Float32Array(n * 3),
     fromR: new Float32Array(n * 3),
-    rest: new Float32Array(n),
-    t: new Float32Array(n),
+    returnAt: new Float64Array(n),
+    elapsed: 0,
     active: 0,
   };
   return function step(m: THREE.InstancedMesh, delta: number) {
     const dt = Math.min(delta, 1 / 30);
+    sim.elapsed += delta;
     const carNear = Math.abs(car.z - NAME_Z) < 4 && Math.abs(car.x) < 22;
     if (!carNear && sim.active === 0) return;
     const { state, p, v, r, w } = sim;
@@ -44,7 +46,7 @@ function createNameSim(cubes: NameCubes) {
       if (state[i] !== HOME) return;
       state[i] = LOOSE;
       sim.active++;
-      sim.rest[i] = 0;
+      sim.returnAt[i] = sim.elapsed + RESTORE_SECONDS;
       const k = kick;
       v[i * 3] = car.vx * 0.75 * k + (Math.random() - 0.5) * 3 * k;
       v[i * 3 + 1] = 2 + Math.random() * 4 * k;
@@ -102,21 +104,15 @@ function createNameSim(cubes: NameCubes) {
           v[ix + 2] = car.vz * 1.1 + (dz / d) * 2;
           v[ix + 1] = Math.max(v[ix + 1], speed * 0.18);
           w[ix + 1] = (Math.random() - 0.5) * 8;
-          sim.rest[i] = 0;
         }
-        const moving = Math.abs(v[ix]) + Math.abs(v[ix + 1]) + Math.abs(v[ix + 2]) > 0.25;
-        sim.rest[i] = moving ? 0 : sim.rest[i] + dt;
-        const farAway = Math.hypot(car.x - cubes[i].hx, car.z - NAME_Z) > 16;
-        if (sim.rest[i] > 4 && farAway) {
+        if (sim.elapsed >= sim.returnAt[i] - RISE_SECONDS) {
           state[i] = RETURNING;
-          sim.t[i] = -cubes[i].hy * 0.12;
-          sim.from.set([p[ix], p[ix + 1], p[ix + 2]], ix);
-          sim.fromR.set([r[ix], r[ix + 1], r[ix + 2]], ix);
+          sim.from.set(p.subarray(ix, ix + 3), ix);
+          sim.fromR.set(r.subarray(ix, ix + 3), ix);
         }
-      } else if (s === RETURNING) {
-        sim.t[i] += dt / 1.1;
-        const t = Math.max(0, Math.min(1, sim.t[i]));
-        const e = t * t * (3 - 2 * t);
+      }
+      if (state[i] === RETURNING) {
+        const e = easeRise((sim.elapsed - (sim.returnAt[i] - RISE_SECONDS)) / RISE_SECONDS);
         const c = cubes[i];
         const lift = Math.sin(Math.PI * e) * 2.2;
         p[ix] = sim.from[ix] + (c.hx - sim.from[ix]) * e;
@@ -125,7 +121,7 @@ function createNameSim(cubes: NameCubes) {
         r[ix] = sim.fromR[ix] * (1 - e);
         r[ix + 1] = sim.fromR[ix + 1] * (1 - e);
         r[ix + 2] = sim.fromR[ix + 2] * (1 - e);
-        if (t >= 1) {
+        if (sim.elapsed >= sim.returnAt[i]) {
           state[i] = HOME;
           sim.active--;
           v.fill(0, ix, ix + 3);
@@ -144,7 +140,7 @@ function createNameSim(cubes: NameCubes) {
 
 /**
  * "LOUIS ZHANG" in voxel cubes, one instanced mesh. The car knocks cubes loose, the cubes
- * above follow, and once the car has driven away the letters quietly rebuild themselves.
+ * above follow, and each group of loose blocks rebuilds five seconds after impact.
  * Idle letters cost nothing: the loop exits early unless a cube is moving or the car is close.
  */
 export default function NameBlocks() {

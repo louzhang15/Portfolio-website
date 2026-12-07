@@ -146,6 +146,7 @@ export function stepBodies(list: Body[], dt: number, colliders: Circle[]) {
 
     for (let k = 0; k < colliders.length; k++) {
       const c = colliders[k];
+      if (c.prop?.fall) continue;
       const cx = b.x - c.x;
       const cz = b.z - c.z;
       const m = c.r + sp.r;

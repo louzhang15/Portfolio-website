@@ -116,18 +116,21 @@ export function stepCar(dt: number, colliders: Circle[]): StepResult {
   let impact = 0;
   for (let i = 0; i < colliders.length; i++) {
     const c = colliders[i];
+    if (c.prop?.fall) continue;
     const dx = car.x - c.x;
     const dz = car.z - c.z;
     const min = c.r + CAR_RADIUS;
     const d2 = dx * dx + dz * dz;
     if (d2 >= min * min) continue;
-    const d = Math.sqrt(d2) || 0.0001;
-    const nx = dx / d;
-    const nz = dz / d;
+    const d = Math.sqrt(d2);
+    const speed = d === 0 ? Math.hypot(car.vx, car.vz) : 0;
+    const nx = d > 0 ? dx / d : speed > 0 ? -car.vx / speed : -nfx;
+    const nz = d > 0 ? dz / d : speed > 0 ? -car.vz / speed : -nfz;
     car.x = c.x + nx * min;
     car.z = c.z + nz * min;
     const vn = car.vx * nx + car.vz * nz;
     if (vn < 0) {
+      if (c.prop) c.prop.fall = { x: -nx, z: -nz, elapsed: 0, clearance: min };
       // bounce a little, keep most of the tangential speed so the car slides along
       car.vx -= vn * nx * 1.35;
       car.vz -= vn * nz * 1.35;
