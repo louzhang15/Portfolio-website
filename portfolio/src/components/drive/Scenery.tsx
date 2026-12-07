@@ -1,9 +1,12 @@
 "use client";
 
+import { useFrame } from "@react-three/fiber";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ROAD_WIDTH, type Circle, type Prop, type Segment } from "./worldLayout";
+import { car } from "./driveStore";
+import { RESTORE_SECONDS, stepSceneryFall } from "./knockback";
 import { PALETTE } from "./palette";
 
 /** ground disc + every road and plaza merged into one mesh */
@@ -93,7 +96,27 @@ const tintRock = (p: Prop, c: THREE.Color) => {
   c.set(PALETTE.rock).offsetHSL(0, 0, (p.tint - 0.5) * 0.08);
 };
 
-/** trees and rocks: three instanced meshes for a few hundred props */
+const tiltAxis = new THREE.Vector3();
+const tilt = new THREE.Quaternion();
+
+function setPropMatrix(mesh: THREE.InstancedMesh, i: number, p: Prop, angle: number, place: (p: Prop, o: THREE.Object3D) => void) {
+  tmp.rotation.set(0, 0, 0);
+  place(p, tmp);
+  if (p.fall && angle > 0) {
+    const { x, z } = p.fall;
+    const sin = Math.sin(angle);
+    const offset = place === placeRock ? p.s * 1.1 : tmp.position.y;
+    tmp.position.x += x * sin * offset;
+    tmp.position.z += z * sin * offset;
+    if (place === placeCrown) tmp.position.y = Math.max(tmp.position.y * Math.cos(angle), p.s * 0.8);
+    if (place === placeTrunk) tmp.position.y *= Math.cos(angle);
+    tmp.quaternion.premultiply(tilt.setFromAxisAngle(tiltAxis.set(z, 0, -x), angle));
+  }
+  tmp.updateMatrix();
+  mesh.setMatrixAt(i, tmp.matrix);
+}
+
+/** Trees and rocks share three instanced meshes. Only props hit by the car update. */
 export function Props({ trees, rocks }: { trees: Prop[]; rocks: Prop[] }) {
   const trunks = useRef<THREE.InstancedMesh>(null);
   const crowns = useRef<THREE.InstancedMesh>(null);
@@ -101,6 +124,41 @@ export function Props({ trees, rocks }: { trees: Prop[]; rocks: Prop[] }) {
   useInstances(trunks, trees, placeTrunk);
   useInstances(crowns, trees, placeCrown, tintCrown);
   useInstances(stones, rocks, placeRock, tintRock);
+
+  useFrame((_, delta) => {
+    const trunkMesh = trunks.current;
+    const crownMesh = crowns.current;
+    const rockMesh = stones.current;
+    if (!trunkMesh || !crownMesh || !rockMesh) return;
+
+    let treesMoved = false;
+    for (let i = 0; i < trees.length; i++) {
+      const tree = trees[i];
+      if (!tree.fall) continue;
+      const moving = tree.fall.elapsed < RESTORE_SECONDS;
+      const angle = stepSceneryFall(tree, delta, car.x, car.z);
+      if (!moving) continue;
+      setPropMatrix(trunkMesh, i, tree, angle, placeTrunk);
+      setPropMatrix(crownMesh, i, tree, angle, placeCrown);
+      treesMoved = true;
+    }
+    if (treesMoved) {
+      trunkMesh.instanceMatrix.needsUpdate = true;
+      crownMesh.instanceMatrix.needsUpdate = true;
+    }
+
+    let rocksMoved = false;
+    for (let i = 0; i < rocks.length; i++) {
+      const rock = rocks[i];
+      if (!rock.fall) continue;
+      const moving = rock.fall.elapsed < RESTORE_SECONDS;
+      const angle = stepSceneryFall(rock, delta, car.x, car.z);
+      if (!moving) continue;
+      setPropMatrix(rockMesh, i, rock, angle, placeRock);
+      rocksMoved = true;
+    }
+    if (rocksMoved) rockMesh.instanceMatrix.needsUpdate = true;
+  });
 
   return (
     <group>
