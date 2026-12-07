@@ -7,8 +7,6 @@ import { car, SCREEN_RIGHT, SCREEN_UP, WORLD_RADIUS } from "./driveStore";
 import { PALETTE } from "./palette";
 import { buildRoads, ROAD_WIDTH, STOP_TRIGGER } from "./worldLayout";
 
-const KIND_LABEL: Record<Stop["kind"], string> = { internship: "Internship", project: "Project", win: "Hackathon win", community: "Community", contact: "Contact" };
-
 /** world -> map units, oriented like the 3D view (screen up = map up) */
 const project = (x: number, z: number) => [x * SCREEN_RIGHT.x + z * SCREEN_RIGHT.z, -(x * SCREEN_UP.x + z * SCREEN_UP.z)] as const;
 
@@ -91,17 +89,24 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
   return (
     <dialog
       ref={dialogRef}
-      aria-label="World map"
+      aria-labelledby="world-map-title"
       onKeyDown={handleKeyDown}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
-      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-stretch justify-center bg-[#1d2321]/35 p-3 text-[#1d2321] backdrop-blur-sm open:flex backdrop:bg-transparent sm:items-center sm:p-6"
+      className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-[#1d2321]/40 p-3 text-[#1d2321] backdrop-blur-sm open:flex backdrop:bg-transparent md:p-6"
     >
-      <div className="flex max-h-full w-full max-w-[980px] flex-col overflow-hidden rounded-[8px] border border-[#1d2321]/15 bg-[#fbfaf6] shadow-2xl sm:flex-row">
-        <div className="relative shrink-0 border-b border-[#1d2321]/10 bg-[#e7ecdf] sm:flex sm:w-[55%] sm:items-center sm:border-b-0 sm:border-r">
-          <svg viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`} className="mx-auto block aspect-square max-h-[42vh] w-full sm:max-h-none">
+      <div className="grid h-full w-full max-w-[1080px] grid-rows-[auto_clamp(150px,30dvh,260px)_minmax(0,1fr)] overflow-hidden rounded-[8px] border border-[#1d2321]/15 bg-[#fbfaf6] shadow-2xl md:h-[min(680px,100%)] md:grid-cols-[minmax(0,1.2fr)_minmax(320px,1fr)] md:grid-rows-[auto_minmax(0,1fr)]">
+        <header className="flex items-center justify-between gap-3 border-b border-[#1d2321]/15 px-4 py-2 md:col-span-2 md:px-6">
+          <h2 id="world-map-title" className="font-label text-xl font-bold tracking-tight">World map</h2>
+          <button ref={closeRef} type="button" onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[4px] px-3 font-label text-sm font-semibold text-[#3d4441] hover:bg-[#1d2321]/5 hover:text-[#1d2321] focus-visible:outline-[#1d2321]">
+            Close
+            <kbd aria-hidden className="hidden rounded-[3px] border border-[#1d2321]/20 px-1 font-sans text-[10px] font-medium leading-4 text-[#5b625e] pointer-fine:inline">Esc</kbd>
+          </button>
+        </header>
+        <div className="flex min-h-0 flex-col border-b border-[#1d2321]/15 bg-[#e7ecdf] p-2 md:border-r md:border-b-0 md:p-4">
+          <svg aria-hidden viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`} className="block min-h-0 w-full flex-1">
             <circle r={WORLD_RADIUS + 2} fill={PALETTE.ground} />
             {roads.segments.map((s, i) => {
               const [ax, ay] = project(s.ax, s.az);
@@ -120,8 +125,8 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
                 <g
                   key={s.id}
                   transform={`translate(${x} ${y})`}
-                  className="cursor-pointer"
-                  style={{ opacity: hot && !on ? 0.45 : 1, transition: "opacity 160ms ease-out" }}
+                  className="cursor-pointer motion-safe:transition-opacity motion-safe:duration-150"
+                  style={{ opacity: hot && !on ? 0.45 : 1 }}
                   onClick={() => jump(s)}
                   onPointerEnter={() => setHot(s.id)}
                   onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
@@ -134,7 +139,8 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
                     fill={seen ? s.accent : PALETTE.paper}
                     stroke={s.accent}
                     strokeWidth={1.4}
-                    style={{ transform: `scale(${on ? 1.45 : 1})`, transition: "transform 180ms cubic-bezier(0.16, 1, 0.3, 1)" }}
+                    className="motion-safe:transition-transform motion-safe:duration-150"
+                    style={{ transform: `scale(${on ? 1.45 : 1})` }}
                   />
                   <title>{s.title}</title>
                 </g>
@@ -146,29 +152,23 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
             </g>
             {hotStop && <PinCard stop={hotStop} r={R} />}
           </svg>
-          <p className="pointer-events-none absolute bottom-2 left-3 flex items-center gap-1.5 font-label text-[11px] font-semibold text-[#3d4441]">
+          <p className="ml-2 flex shrink-0 items-center gap-2 font-label text-xs font-semibold text-[#3d4441]">
             <span className="h-2 w-2 rounded-full bg-[#1d2321] ring-2 ring-[#1d2321]/25" aria-hidden />
             You are here
           </p>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center justify-between border-b border-[#1d2321]/10 px-4 py-3">
-            <p className="font-label text-sm font-bold">Jump to a stop</p>
-            <button ref={closeRef} type="button" onClick={onClose} className="inline-flex min-h-11 items-center rounded-[4px] px-3 font-label text-sm font-semibold text-[#3d4441] hover:bg-[#1d2321]/5 hover:text-[#1d2321] focus-visible:outline-[#1d2321]">
-              Close
-              <kbd className="ml-2 hidden rounded-[3px] border border-[#1d2321]/20 px-1 font-sans text-[10px] font-medium leading-4 text-[#5b625e] pointer-fine:inline">Esc</kbd>
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+        <section className="flex min-h-0 min-w-0 flex-col" aria-labelledby="map-locations-title">
+          <h3 id="map-locations-title" className="shrink-0 border-b border-[#1d2321]/10 px-4 py-3 font-label text-sm font-bold md:px-5">Locations</h3>
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 md:px-4">
             {featured?.href && (
               <section className="mx-1 mt-3 rounded-[5px] border border-[#1d2321]/20 bg-white p-3" aria-label="Featured engineering project">
-                <h2 className="font-label text-base font-bold">{featured.title}</h2>
+                <h4 className="font-label text-base font-bold">{featured.title}</h4>
                 <p className="mt-0.5 font-label text-[12px] font-semibold text-[#5b625e]">{featured.kicker}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => jump(featured)} className="min-h-11 rounded-[4px] border border-[#1d2321]/20 px-3 font-label text-xs font-bold hover:bg-[#1d2321]/5" aria-label={`Drive to ${featured.title}`}>
+                  <button type="button" onClick={() => jump(featured)} className="min-h-11 rounded-[4px] border border-[#1d2321]/20 px-3 font-label text-xs font-bold hover:bg-[#1d2321]/5" aria-label={`Drive here: ${featured.title}`}>
                     Drive here
                   </button>
-                  <Link href={featured.href} className="inline-flex min-h-11 items-center rounded-[4px] bg-[#1d2321] px-3 font-label text-xs font-bold text-[#fbfaf6] hover:bg-black" aria-label={`Open the ${featured.title} case study`}>
+                  <Link href={featured.href} className="inline-flex min-h-11 items-center rounded-[4px] bg-[#1d2321] px-3 font-label text-xs font-bold text-[#fbfaf6] hover:bg-black" aria-label={`Read case study: ${featured.title}`}>
                     Read case study
                   </Link>
                 </div>
@@ -178,43 +178,46 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               const items = world.stops.filter((s) => s.kind === g.kind && s.id !== featured?.id);
               if (!items.length) return null;
               return (
-                <section key={g.kind} className="pt-3">
-                  <h3 className="px-2 pb-1 font-label text-[13px] font-bold text-[#3d4441]">{g.title}</h3>
-                  <ul>
-                    {items.map((s) => (
-                      <li key={s.id} className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          onClick={() => jump(s)}
-                          onPointerEnter={() => setHot(s.id)}
-                          onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
-                          onFocus={() => setHot(s.id)}
-                          onBlur={() => setHot((h) => (h === s.id ? null : h))}
-                          className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[4px] px-2 py-1.5 text-left hover:bg-[#1d2321]/[0.05]"
-                          aria-label={`Drive to ${s.title} (${KIND_LABEL[s.kind]})`}
-                        >
-                          <span className="h-2.5 w-2.5 shrink-0 rounded-full border" style={{ borderColor: s.accent, background: visited.has(s.id) ? s.accent : "transparent" }} aria-hidden />
-                          <span className="min-w-0">
-                            <span className="block truncate font-label text-sm font-semibold text-[#1d2321]">{s.title}</span>
-                            <span className="block truncate text-xs text-[#5b625e]">{s.kind === "contact" ? s.line : s.kicker}</span>
-                          </span>
-                        </button>
-                        {s.href && (
-                          <Link href={s.href} className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-[4px] px-2 font-label text-xs font-semibold text-[#5b625e] hover:bg-[#1d2321]/[0.05] hover:text-[#1d2321]" aria-label={`Open the ${s.title} case study`}>
-                            Read
-                            <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                              <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
-                            </svg>
-                          </Link>
-                        )}
-                      </li>
-                    ))}
+                <section key={g.kind} className="pt-4">
+                  <h4 className="px-2 pb-1 font-label text-[13px] font-bold text-[#3d4441]">{g.title}</h4>
+                  <ul className="divide-y divide-[#1d2321]/10">
+                    {items.map((s) => {
+                      const detail = s.kind === "contact" ? s.line : s.kicker;
+                      return (
+                        <li key={s.id} className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => jump(s)}
+                            onPointerEnter={() => setHot(s.id)}
+                            onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
+                            onFocus={() => setHot(s.id)}
+                            onBlur={() => setHot((h) => (h === s.id ? null : h))}
+                            className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-[4px] px-2 py-1.5 text-left hover:bg-[#1d2321]/[0.05] focus-visible:outline-2 focus-visible:-outline-offset-2"
+                          >
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-full border" style={{ borderColor: s.accent, background: visited.has(s.id) ? s.accent : "transparent" }} aria-hidden />
+                            <span className="min-w-0">
+                              <span className="sr-only">Drive to </span>
+                              <span className="block wrap-break-word font-label text-sm font-semibold text-[#1d2321]">{s.title}</span>
+                              <span className="block wrap-break-word text-xs text-[#5b625e]">{detail}</span>
+                            </span>
+                          </button>
+                          {s.href && (
+                            <Link href={s.href} className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-[4px] px-2 font-label text-xs font-semibold text-[#5b625e] hover:bg-[#1d2321]/[0.05] hover:text-[#1d2321] focus-visible:outline-2 focus-visible:-outline-offset-2" aria-label={`Read the ${s.title} case study`}>
+                              Read
+                              <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                                <path d="M3 8h10M8.5 3.5 13 8l-4.5 4.5" />
+                              </svg>
+                            </Link>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </section>
               );
             })}
           </div>
-        </div>
+        </section>
       </div>
     </dialog>
   );
