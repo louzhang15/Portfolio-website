@@ -33,16 +33,16 @@ export type PortfolioItem = {
 type RawPortfolioItem = Omit<PortfolioItem, "slug" | "gallery" | "documents" | "metrics" | "accent" | "date" | "sortOrder">;
 
 export const fullPortfolioPageTitles = [
-  "Profile and skills",
+  "Contents and contact",
   "Lunar Transport System",
-  "Predictive simulation and analysis",
-  "Mechatronics and fabrication",
-  "Nursie, AI nurse assistant",
-  "Nursie, alert pipeline and outcomes",
-  "Autonomous reforestation robot",
-  "Lunar Transport System, concept decisions",
-  "Lunar Transport System, rail calculation and validation",
-  "Nursie and Reforestation Robot, hardware checks",
+  "Concept selection and rail interfaces",
+  "Design iterations and material trade-offs",
+  "Rail analysis and bench tests",
+  "Mechatronics and prototype integration",
+  "Nursie",
+  "Alert pipeline and proposed validation",
+  "Autonomous Reforestation Robot",
+  "Servo iteration and timing",
 ];
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
@@ -53,6 +53,8 @@ export const fullPortfolioDocument = {
   label: "Engineering portfolio PDF",
   href: "/media/portfolio-pages/portfolio.pdf",
 };
+
+export const portfolioPdfPage = (pageNumber: number) => `${fullPortfolioDocument.href}#page=${pageNumber}`;
 
 const slugById: Record<string, string> = {
   "I-4": "city-of-montreal",
@@ -86,7 +88,7 @@ const mediaById: Record<
   "I-1": { accent: "#d3222a", emoji: "Cell", date: "June – Aug. 2026", sortOrder: 1 },
   "P-1": {
     image: "/media/csa/prototype-overview.jpg",
-    documents: [fullPortfolioDocument],
+    documents: [{ label: "Lunar Transport System in the portfolio PDF", href: portfolioPdfPage(2) }],
     links: [
       {
         label: "Watch the transport demo",
@@ -111,10 +113,10 @@ const mediaById: Record<
     emoji: "CAD",
   },
   "P-3": {
-    image: fullPortfolioPages[6],
-    gallery: [fullPortfolioPages[6]],
-    documents: [fullPortfolioDocument],
-    metrics: ["24 hour build", "5th overall", "Autonomous line following"],
+    image: fullPortfolioPages[8],
+    gallery: fullPortfolioPages.slice(8, 10),
+    documents: [{ label: "Reforestation Robot in the portfolio PDF", href: portfolioPdfPage(9) }],
+    metrics: ["24-hour build", "5th overall", "Autonomous line following"],
     accent: "#4f9d32",
     emoji: "Robot",
   },
@@ -131,10 +133,10 @@ const mediaById: Record<
     emoji: "Rescue",
   },
   "P-5": {
-    image: fullPortfolioPages[4],
-    gallery: fullPortfolioPages.slice(4, 6),
-    documents: [fullPortfolioDocument],
-    metrics: ["3 room-sensing inputs", "No cameras", "Local OpenWRT LAN", "Best Use of ElevenLabs"],
+    image: fullPortfolioPages[6],
+    gallery: fullPortfolioPages.slice(6, 8),
+    documents: [{ label: "Nursie in the portfolio PDF", href: portfolioPdfPage(7) }],
+    metrics: ["3 room-sensing inputs", "No cameras", "Local OpenWrt LAN", "Best Use of ElevenLabs"],
     accent: "#7b4fd6",
     emoji: "Care",
   },
@@ -179,7 +181,7 @@ const mediaById: Record<
       { label: "Devpost", href: "https://devpost.com/software/trace-ory60i", kind: "demo" },
       { label: "Eaton Fire simulation", href: "https://youtu.be/hJ-Hdr_mjXo", kind: "media" },
     ],
-    metrics: ["1st place, Chalk Prize", "8.7h median warning", "92% flood-free routes", "85% burn-area match"],
+    metrics: ["1st place, Chalk Prize", "8.7 h median warning", "92% flood-free routes", "85% burn-area match"],
     accent: "#e8590c",
     emoji: "Fire",
   },

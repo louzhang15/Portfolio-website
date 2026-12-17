@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { fullPortfolioDocument, fullPortfolioPages } from "@/lib/portfolio";
+import { fullPortfolioPages, portfolioPdfPage } from "@/lib/portfolio";
 
 /**
  * Full-screen reader for one portfolio page. The book is a scroll animation, too small to read a dense page;
@@ -70,10 +70,10 @@ export default function PageViewer({
         </p>
         <div className="flex shrink-0 items-center gap-2">
           <a
-            href={fullPortfolioDocument.href}
+            href={portfolioPdfPage(page + 1)}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden h-9 items-center rounded-full bg-white px-4 text-[13px] font-medium text-[#1d1d1f] sm:inline-flex"
+            className="inline-flex h-11 items-center rounded-full bg-white px-4 text-[13px] font-medium text-[#1d1d1f]"
           >
             Open the PDF
           </a>

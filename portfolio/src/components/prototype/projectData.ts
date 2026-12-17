@@ -171,7 +171,7 @@ export const COMMUNITY: Recognition[] = [
     title: "Guest speaker",
     org: "SCS Concordia",
     meta: "Oct. 2026",
-    detail: "A talk on landing tech internships, to 100 students.",
+    detail: "Spoke to 100 students about landing tech internships.",
     logo: "/logo/scs-concordia.png",
     image: "/media/drive/scs-concordia.webp",
   },
@@ -196,7 +196,7 @@ export const COMMUNITY: Recognition[] = [
     title: "VP Events",
     org: "Google Developer Group on Campus · Polytechnique Montréal",
     meta: "Jan.–Apr. 2026",
-    detail: "I plan and run the chapter's events for students.",
+    detail: "I planned and ran the chapter's events for students.",
     logo: "/logo/gdg.png",
     image: "/media/drive/gdg.webp",
   },
@@ -251,7 +251,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
   "P-5": [
     { choice: "mmWave radar and a floor vibration mat, no cameras.", why: "Falls are detected without filming residents." },
     { choice: "3× sensor redundancy.", why: "Radar, floor mat and room sensors confirm each other to cut false alarms." },
-    { choice: "Everything on the facility's local OpenWRT LAN, no cloud.", why: "Resident data never leaves the building." },
+    { choice: "Everything on the facility's local OpenWrt LAN, no cloud.", why: "Resident data never leaves the building." },
     { choice: "Confidence scoring gates every alert.", why: "One noisy sensor cannot page a nurse on its own." },
   ],
   "P-14": [
@@ -268,7 +268,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
   ],
   "P-12": [
     { choice: "Fine-tuned TinyLlama instead of a general LLM.", why: "A small model trained on health data gives more accurate, context-aware answers." },
-    { choice: "Model in its own Python FastAPI service behind a Node.js middleware.", why: "The Python model and the web app run as separate services." },
+    { choice: "Model in its own Python FastAPI service behind Node.js middleware.", why: "The Python model and the web app run as separate services." },
   ],
   "P-13": [
     { choice: "Spoken questions and spoken answers.", why: "Students practise answering out loud, as in a real interview, instead of typing." },

@@ -1,6 +1,6 @@
 /**
  * Subsystem deep dives for the hardware case studies, from Louis's own material: the portfolio PDF
- * (pages 2-4 CSA, 5-6 Nursie, 7 Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
+ * (pages 2–6 Lunar Transport System, 7–8 Nursie, 9–10 Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
  */
 export type Figure = { src: string; caption: string; shape?: "wide" | "tall"; fit?: "cover" | "contain" };
 export type Part = { kicker: string; title: string; points: string[]; stats?: { value: string; label: string }[]; figures?: Figure[] };
@@ -94,7 +94,7 @@ const nursie: DeepDive = {
       title: "From a floor impact to a nurse's phone",
       points: [
         "Sensors: radar, vibration mat, door and PIR, smartwatch.",
-        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWRT LAN.",
+        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWrt LAN.",
         "AI triage: Gemini sets intent and priority. ElevenLabs gives residents a voice interface for questions and reminders.",
         "Persistence: MongoDB keeps each resident's profile, behaviour history, anomaly flags and triage logs.",
         "Escalation: a phone call to staff and a push to the nurse dashboard for critical events.",
