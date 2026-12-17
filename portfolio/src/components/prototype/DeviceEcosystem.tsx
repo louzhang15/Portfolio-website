@@ -19,11 +19,11 @@ import { CONTACT, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
   { label: "Intro", id: "chapter-intro" },
+  { label: "Experience", id: "chapter-experience" },
+  { label: "Wins", id: "chapter-wins" },
   { label: "Lunar Transport", id: "chapter-lunar" },
   { label: "Portfolio", id: "chapter-deck" },
   { label: "Skills", id: "chapter-skills" },
-  { label: "Experience", id: "chapter-experience" },
-  { label: "Wins", id: "chapter-wins" },
   { label: "Hardware", id: "chapter-projects" },
   { label: "Software", id: "chapter-software" },
 ];
@@ -329,7 +329,7 @@ function ContactFooter() {
         </div>
         <FooterRecap />
         <p className="mt-10 border-t border-[var(--border)] pt-6 text-sm text-[var(--text-tertiary)] lg:col-span-2 lg:mt-8">
-          Louis Zhang · Mechanical engineering, Polytechnique Montréal
+          Louis Zhang, Mechanical engineering, Polytechnique Montréal
         </p>
       </div>
     </footer>
@@ -354,11 +354,11 @@ export default function DeviceEcosystem() {
       <Loader static={reduced} />
       <ChapterNav />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
+      <ExperienceChapter id="chapter-experience" />
+      <WinsChapter id="chapter-wins" />
       <LunarChapter id="chapter-lunar" />
       <DeckChapter id="chapter-deck" />
       {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
-      <ExperienceChapter id="chapter-experience" />
-      <WinsChapter id="chapter-wins" />
       <ProjectsChapter
         id="chapter-projects"
         groups={["Hardware & robotics"]}

@@ -31,21 +31,19 @@ function RecordCard({ r, money, className }: { r: Recognition; money?: boolean; 
       >
         <img src={r.logo} alt="" loading="lazy" decoding="async" className="h-[54%] w-[62%] object-contain" />
       </span>
-      <span className="mt-5 flex items-baseline justify-between gap-4">
-        <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
-        {r.meta && (
-          <span className={money ? "shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums text-[var(--text-on-light)]" : "shrink-0 whitespace-nowrap font-mono text-xs tabular-nums text-[var(--text-on-light-secondary)]"}>
-            {r.meta}
-          </span>
-        )}
-      </span>
+      {money ? (
+        <span className="mt-5 flex items-baseline justify-between gap-4">
+          <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
+          {r.meta && <span className="shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums text-[var(--text-on-light)]">{r.meta}</span>}
+        </span>
+      ) : (
+        <span className="mt-5 flex flex-col gap-1">
+          <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
+          {r.meta && <span className="text-sm tabular-nums text-[var(--text-on-light-secondary)]">{r.meta}</span>}
+        </span>
+      )}
       <h4 className="mt-2 text-[1.35rem] leading-[1.15] text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">
         {r.title}
-        {r.href && (
-          <span aria-hidden className="ml-1.5 inline-block text-[var(--accent-on-light)] transition-transform duration-300 group-hover:translate-x-1">
-            →
-          </span>
-        )}
       </h4>
       {r.detail && <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-[var(--text-on-light-secondary)]">{r.detail}</span>}
     </>
@@ -118,8 +116,9 @@ export default function WinsChapter({ id }: { id: string }) {
                 <span className="relative block aspect-[3/2] shrink-0 overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
                   <WinImage slug={w.slug} alt={w.project} />
                 </span>
-                <span className="mt-5 text-sm text-[var(--text-on-light-secondary)]">
-                  {w.event} · {w.date}
+                <span className="mt-5 flex items-baseline justify-between gap-4 text-sm text-[var(--text-on-light-secondary)]">
+                  <span>{w.event}</span>
+                  <span className="shrink-0 tabular-nums">{w.date}</span>
                 </span>
                 <h3 className="mt-2 text-[1.6rem] leading-[1.12] text-[var(--text-on-light)]">{w.prize}</h3>
                 {w.sponsor && <span className="mt-1.5 text-sm text-[var(--text-on-light-secondary)]">{w.sponsor}</span>}
@@ -127,10 +126,7 @@ export default function WinsChapter({ id }: { id: string }) {
                 <span className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--border-light)] pt-3.5 text-[15px]">
                   <span className="font-medium text-[var(--text-on-light)]">{w.project}</span>
                   <span className="whitespace-nowrap text-[var(--accent-on-light)]">
-                    Case study{" "}
-                    <span aria-hidden className="inline-block transition-transform duration-300 group-hover:translate-x-1">
-                      →
-                    </span>
+                    Case study
                   </span>
                 </span>
               </Link>
@@ -168,9 +164,8 @@ export default function WinsChapter({ id }: { id: string }) {
                       <span className="block text-[16px] font-semibold leading-snug text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">
                         {c.project}
                       </span>
-                      <span className="block text-sm text-[var(--text-on-light-secondary)]">
-                        {c.event} · {c.date}
-                      </span>
+                      <span className="block text-sm text-[var(--text-on-light-secondary)]">{c.event}</span>
+                      <span className="block text-sm tabular-nums text-[var(--text-on-light-secondary)]">{c.date}</span>
                     </span>
                   </span>
                 </Link>
