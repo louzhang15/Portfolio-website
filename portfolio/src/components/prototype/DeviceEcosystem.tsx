@@ -176,9 +176,6 @@ function ChapterNav() {
             <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[359px]:hidden" strokeWidth={2} />
             <span className="relative max-sm:hidden">Play the 3D game</span>
             <span className="relative sm:hidden">Play</span>
-            <span aria-hidden className="relative -ml-0.5 transition-transform duration-300 group-hover:translate-x-1 max-sm:hidden">
-              →
-            </span>
           </Link>
           <StepNav chapters={stepChapters} color={muted} className="chapter-step-controls" />
           <a
@@ -189,9 +186,6 @@ function ChapterNav() {
           >
             <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]" style={atContact ? { backgroundSize: "100% 1px" } : undefined}>
               Contact
-            </span>
-            <span aria-hidden className="ml-1 inline-block text-[var(--accent-on-light)] transition-transform duration-300 group-hover:translate-x-0.5">
-              →
             </span>
           </a>
         </div>
@@ -295,9 +289,6 @@ function ContactFooter() {
             <span className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
               {CONTACT.email}
             </span>
-            <span aria-hidden className="text-[clamp(1.25rem,2.6vw,2rem)] text-[var(--accent-on-light)] transition-transform duration-300 group-hover:translate-x-1">
-              →
-            </span>
           </a>
           {/* the marks themselves are the links: recognisable at a glance, quieter than a row of labelled buttons */}
           <ul className="mt-8 flex flex-wrap items-center gap-3 text-[15px] font-medium">
@@ -320,9 +311,6 @@ function ContactFooter() {
             <li className="ml-4">
               <a href="/game" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
                 Game version
-                <span aria-hidden className="text-[var(--accent-on-light)] transition-transform duration-200 group-hover:translate-x-0.5">
-                  →
-                </span>
               </a>
             </li>
           </ul>

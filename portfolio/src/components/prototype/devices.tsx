@@ -137,7 +137,7 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
           }}
         />
       </Layer>
-      <Layer {...L} index={1} part={{ code: "W2", name: "Sensor array", spec: "Optical HR · 4 LED" }}>
+      <Layer {...L} index={1} part={{ code: "W2", name: "Sensor array", spec: "Optical HR, 4 LED" }}>
         <div className="absolute inset-0 flex items-center justify-center rounded-[56px] bg-[var(--mat-chip)]">
           <div className="relative h-24 w-24 rounded-full border border-[var(--border)] bg-[radial-gradient(circle,var(--mat-chip),var(--mat-ink))]">
             {[0, 90, 180, 270].map((a) => (
@@ -151,10 +151,10 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
           </div>
         </div>
       </Layer>
-      <Layer {...L} index={2} part={{ code: "W3", name: "Cell", spec: "Li-ion · 308 mAh" }}>
+      <Layer {...L} index={2} part={{ code: "W3", name: "Cell", spec: "Li-ion, 308 mAh" }}>
         <Cell className="absolute inset-6 rounded-[36px]" lines={["Li-ion", "3.85 V", "308 mAh"]} />
       </Layer>
-      <Layer {...L} index={3} drift={[-14, 0]} part={{ code: "W4", name: "System in package", spec: "SiP · BLE · IMU" }}>
+      <Layer {...L} index={3} drift={[-14, 0]} part={{ code: "W4", name: "System in package", spec: "SiP, BLE, IMU" }}>
         <div className="absolute inset-5">
           <WatchBoard />
         </div>
@@ -167,7 +167,7 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
         />
         <div className="absolute -right-[7px] top-[118px] h-[30px] w-[8px] rounded-[3px]" style={{ background: ALU }} />
       </Layer>
-      <Layer {...L} index={5} part={{ code: "W6", name: "OLED panel", spec: "1.9 in · LTPO" }}>
+      <Layer {...L} index={5} part={{ code: "W6", name: "OLED panel", spec: "1.9 in, LTPO" }}>
         <div className="absolute inset-[11px] overflow-hidden rounded-[44px] bg-[var(--mat-black)]">
           <motion.div style={{ opacity: faceDim }} className="flex h-full flex-col items-center justify-center gap-1 text-[var(--text)]">
             <span className="font-mono text-[9px] tracking-[0.3em] text-[var(--text-tertiary)]">LOUIS ZHANG</span>
@@ -198,7 +198,7 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
           </motion.div>
         </div>
       </Layer>
-      <Layer {...L} index={6} part={{ code: "W7", name: "Cover glass", spec: "Sapphire · 0.6 mm" }}>
+      <Layer {...L} index={6} part={{ code: "W7", name: "Cover glass", spec: "Sapphire, 0.6 mm" }}>
         <Glass radius={56} />
       </Layer>
     </div>
@@ -317,7 +317,7 @@ function CodeScreen({ on }: { on: MotionValue<number> }) {
           </span>
         </div>
       ))}
-      <span className="ml-6 mt-1 inline-block h-3 w-1.5 animate-pulse bg-[var(--text-secondary)]" />
+      <span className="ml-6 mt-1 inline-block h-3 w-1.5 bg-[var(--text-secondary)]" />
     </motion.div>
   );
 }
@@ -342,7 +342,7 @@ export function Phone({
 
   return (
     <div className="relative h-[490px] w-[240px]" style={{ transformStyle: "preserve-3d" }}>
-      <Layer {...L} index={0} part={{ code: "P8", name: "Back glass", spec: "Matte · 0.8 mm" }}>
+      <Layer {...L} index={0} part={{ code: "P8", name: "Back glass", spec: "Matte, 0.8 mm" }}>
         <div
           className="absolute inset-0 rounded-[46px] border border-[var(--border)]"
           style={{ background: "radial-gradient(120% 80% at 30% 0%,var(--mat-graphite-hi),var(--mat-graphite) 60%,var(--mat-chip))" }}
@@ -356,7 +356,7 @@ export function Phone({
           </div>
         </div>
       </Layer>
-      <Layer {...L} index={1} drift={[-30, -20]} part={{ code: "P7", name: "Camera modules", spec: "48 MP · OIS · LiDAR" }}>
+      <Layer {...L} index={1} drift={[-30, -20]} part={{ code: "P7", name: "Camera modules", spec: "48 MP, OIS, LiDAR" }}>
         <div className="absolute left-4 top-4 h-[104px] w-[104px]">
           {[
             [10, 10],
@@ -376,7 +376,7 @@ export function Phone({
           </svg>
         </div>
       </Layer>
-      <Layer {...L} index={2} drift={[18, 10]} part={{ code: "P6", name: "Cell", spec: "Li-ion · 4,000 mAh" }}>
+      <Layer {...L} index={2} drift={[18, 10]} part={{ code: "P6", name: "Cell", spec: "Li-ion, 4,000 mAh" }}>
         <Cell
           className="absolute bottom-[78px] left-7 right-7 top-[176px] rounded-[14px]"
           lines={["Li-ion polymer", "3.87 V ⎓ 4,000 mAh", "15.48 Wh"]}
@@ -387,10 +387,10 @@ export function Phone({
           <PhoneBoard />
         </div>
       </Layer>
-      <Layer {...L} index={4} part={{ code: "P4", name: "Midframe", spec: "7000-series Al · taptic" }}>
+      <Layer {...L} index={4} part={{ code: "P4", name: "Midframe", spec: "7000-series Al, taptic" }}>
         <Midframe />
       </Layer>
-      <Layer {...L} index={5} part={{ code: "P3", name: "Frame + buttons", spec: "Anodised Al · antenna" }}>
+      <Layer {...L} index={5} part={{ code: "P3", name: "Frame + buttons", spec: "Anodised Al, antenna" }}>
         <AluRing radius={42} width={8} />
         {[
           ["-right-[10px]", "top-[130px]", "h-[70px]"],
@@ -403,7 +403,7 @@ export function Phone({
         <span className="absolute left-[60px] top-0 h-[8px] w-[3px] bg-[var(--mat-alu-lo)]" />
         <span className="absolute bottom-0 right-[60px] h-[8px] w-[3px] bg-[var(--mat-alu-lo)]" />
       </Layer>
-      <Layer {...L} index={6} part={{ code: "P2", name: "OLED panel", spec: "6.1 in · 460 ppi" }}>
+      <Layer {...L} index={6} part={{ code: "P2", name: "OLED panel", spec: "6.1 in, 460 ppi" }}>
         <div className="absolute inset-[8px] overflow-hidden rounded-[38px] bg-[var(--mat-black)]">
           <div
             className="absolute inset-0"
@@ -445,7 +445,7 @@ export function Phone({
                 </span>
                 <div>
                   <p className="text-sm font-bold">Louis Zhang</p>
-                  <p className="text-[10px] text-[var(--text-secondary)]">Mech. Eng. · Polytechnique Montréal</p>
+                  <p className="text-[10px] text-[var(--text-secondary)]">Mech. Eng., Polytechnique Montréal</p>
                 </div>
               </div>
               <p className="mt-3 text-[11px] leading-snug text-[var(--text-secondary)]">Designs the enclosure. Writes what runs on it.</p>
@@ -455,7 +455,7 @@ export function Phone({
           <div className="absolute left-1/2 top-3 h-6 w-20 -translate-x-1/2 rounded-full bg-[var(--mat-black)]" />
         </div>
       </Layer>
-      <Layer {...L} index={7} part={{ code: "P1", name: "Cover glass", spec: "Ceramic-glass · 0.7 mm" }}>
+      <Layer {...L} index={7} part={{ code: "P1", name: "Cover glass", spec: "Ceramic-glass, 0.7 mm" }}>
         <Glass radius={46} />
       </Layer>
       <Screws out={screwsOut} />

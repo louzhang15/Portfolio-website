@@ -111,7 +111,7 @@ export type Recognition = {
 export const COMMUNITY: Recognition[] = [
   {
     title: "Hackathon judge",
-    org: "Hack Découverte · HackConcordia",
+    org: "Hack Découverte by HackConcordia",
     meta: "Nov. 2026",
     detail: "A hackathon for CEGEP and high school students.",
     logo: "/logo/hackconcordia.png",
@@ -215,14 +215,14 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
     { choice: "Google Sheets sync for the pipeline.", why: "Every contact's stage stays in a sheet in real time." },
   ],
   "P-11": [
-    { choice: "A real J58 engine model from Fusion 360 and Blender inside the web app.", why: "Students turn the parts in 3D instead of reading about them." },
+    { choice: "A J58 engine model from Fusion 360 and Blender inside the web app.", why: "Students turn the parts in 3D instead of reading about them." },
   ],
   "P-12": [
     { choice: "TinyLlama 1.1B instead of a large general LLM.", why: "A 1.1B model runs on a laptop; a fine-tune on 100 health Q&A rows was trialled to sharpen its answers." },
     { choice: "Model in its own Python FastAPI service behind Node.js middleware.", why: "The Python model and the web app run as separate services." },
   ],
   "P-13": [
-    { choice: "Spoken questions and spoken answers.", why: "Students practise answering out loud, as in a real interview, instead of typing." },
+    { choice: "Spoken questions and spoken answers.", why: "Students practise answering out loud, as in an interview, instead of typing." },
   ],
   "S-1": [
     { choice: "Gmail sync through OAuth.", why: "Application and rejection emails update each status without manual entry." },

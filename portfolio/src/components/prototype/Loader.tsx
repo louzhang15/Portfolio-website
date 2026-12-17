@@ -134,7 +134,7 @@ export default function Loader({ static: isStatic }: { static: boolean }) {
                 />
                 <path d="M4 20 L4 26 L66 44 L128 26 L128 20" fill="none" stroke="#1d1d1f" strokeWidth="1.25" strokeLinejoin="round" opacity="0.55" />
               </svg>
-              <span className="ml-3 w-16 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--text-tertiary)]">{name}</span>
+              <span className="ml-3 w-16 font-mono text-[11px] text-[var(--text-tertiary)]">{name}</span>
             </div>
           );
         })}

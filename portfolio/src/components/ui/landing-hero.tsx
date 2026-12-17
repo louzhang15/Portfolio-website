@@ -48,7 +48,7 @@ const navItems = [
 const credibilitySignals = [
   {
     label: "Tesla",
-    detail: "LFP Cell Engineering · Megapack",
+    detail: "LFP Cell Engineering, Megapack",
     logo: "/logo/tesla.jpg",
     tone: "text-[#ffb7a6]",
     accent: "#ef4444",

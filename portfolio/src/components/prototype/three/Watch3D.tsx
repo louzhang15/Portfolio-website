@@ -35,12 +35,12 @@ const N = 7;
 
 export const WATCH_PARTS: Part[] = [
   { code: "W1", name: "Band", spec: "Fluoroelastomer" },
-  { code: "W2", name: "Sensor array", spec: "Optical HR · 4 LED" },
-  { code: "W3", name: "Cell", spec: "Li-ion · 308 mAh" },
-  { code: "W4", name: "System in package", spec: "SiP · BLE · IMU" },
+  { code: "W2", name: "Sensor array", spec: "Optical HR, 4 LED" },
+  { code: "W3", name: "Cell", spec: "Li-ion, 308 mAh" },
+  { code: "W4", name: "System in package", spec: "SiP, BLE, IMU" },
   { code: "W5", name: "Case", spec: "6000-series Al" },
-  { code: "W6", name: "OLED panel", spec: "1.9 in · LTPO" },
-  { code: "W7", name: "Cover glass", spec: "Sapphire · 0.6 mm" },
+  { code: "W6", name: "OLED panel", spec: "1.9 in, LTPO" },
+  { code: "W7", name: "Cover glass", spec: "Sapphire, 0.6 mm" },
 ];
 
 const zAt = (i: number) => (i - (N - 1) / 2) * 0.012;

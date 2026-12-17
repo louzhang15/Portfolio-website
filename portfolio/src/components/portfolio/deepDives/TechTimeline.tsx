@@ -62,7 +62,7 @@ export function ScrollX({ children, label, fade = "from-white", className = "", 
           <span aria-hidden className={`pointer-events-none absolute inset-y-px right-px w-14 bg-linear-to-l ${fade} to-transparent`} />
           {hint && (
             <span aria-hidden className="pointer-events-none absolute right-0 top-full mt-1.5 rounded-[6px] border border-[var(--border-light)] bg-white px-2 py-0.5 text-[12px] font-medium text-[var(--text)] shadow-sm">
-              Scroll →
+              Scroll sideways
             </span>
           )}
         </>
@@ -162,7 +162,7 @@ function DataTable({ t }: { t: Table }) {
     <figure className="min-w-0">
       <ScrollX label={t.caption} className="rounded-[14px] border border-[var(--border-light)] bg-white">
         <table className="w-full min-w-[520px] text-left text-[14px]">
-          <thead className="bg-[var(--surface-light)] text-[12px] uppercase tracking-[0.06em] text-[var(--text-tertiary)]">
+          <thead className="bg-[var(--surface-light)] text-[13px] font-medium text-[var(--text-tertiary)]">
             <tr>
               {t.head.map((h) => (
                 <th key={h} className="px-4 py-2.5 font-medium">

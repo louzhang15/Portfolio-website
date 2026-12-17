@@ -43,7 +43,7 @@ export default function Internships() {
                     <h3 className="font-headline text-2xl font-bold text-[var(--color-on-surface)] transition group-hover:text-[var(--color-primary)]">
                       {exp.title}
                     </h3>
-                    <p className="text-sm font-medium text-[var(--color-primary)]">{exp.subtitle}</p>
+                    <p className="text-sm font-medium text-[var(--color-primary)]">{exp.subtitle.split(" · ").join(", ")}</p>
                   </div>
                   <span className="rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] px-3 py-1 text-xs font-bold text-[var(--color-on-surface-variant)]">
                     {exp.date}

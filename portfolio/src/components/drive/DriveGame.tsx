@@ -118,7 +118,7 @@ const control = "min-h-11 rounded-[4px] border border-[#1d2321]/15 bg-white px-1
 function StopCard({ stop, visible }: { stop: Stop; visible: boolean }) {
   return (
     <div
-      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-all duration-200 ease-out ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
+      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-[opacity,transform] duration-200 ease-out ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
       aria-live="polite"
     >
       <div className={`${panel} overflow-hidden`}>
@@ -289,7 +289,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
       >
         <div className={`${panel} ${showWelcome ? "pointer-events-auto" : ""} w-full max-w-[440px] bg-[#fbfaf6] p-5 sm:p-6`} role="dialog" aria-label="Welcome">
           <h2 className="font-label text-[1.7rem] font-bold leading-tight text-[#1d2321]">Louis Zhang</h2>
-          <p className="mt-0.5 text-[15px] text-[#3d4441]">Mechanical engineering · Polytechnique Montréal</p>
+          <p className="mt-0.5 text-[15px] text-[#3d4441]">Mechanical engineering, Polytechnique Montréal</p>
           <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#a43e21]">
             <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#e4572e]" />
             {GAME_CONTACT.availability}
@@ -385,7 +385,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.5rem)] z-20 flex justify-center px-4 sm:top-5">
           <div className={`${panel} pointer-events-auto flex max-w-[420px] items-start gap-3 px-4 py-3`} role="status">
             <div className="min-w-0">
-              <p className="font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#705000]">All {world.stops.length} found</p>
+              <p className="font-label text-[13px] font-semibold text-[#705000]">All {world.stops.length} found</p>
               <p className="mt-0.5 text-sm leading-snug text-[#1d2321]">
                 Thanks for driving by. The mailbox in the south-west has my email, LinkedIn and GitHub.
               </p>
@@ -408,8 +408,8 @@ export default function DriveGame({ world }: { world: WorldData }) {
         className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden px-5 pb-6 transition-opacity duration-700 pointer-fine:block ${nearby || showWelcome || moved ? "opacity-0" : "opacity-100"}`}
       >
         <p className={`${panel} px-3 py-2 font-label text-xs text-[#5b625e]`}>
-          <b className="text-[#1d2321]">WASD</b> or <b className="text-[#1d2321]">arrows</b> to drive · <b className="text-[#1d2321]">Shift</b> boost ·{" "}
-          <b className="text-[#1d2321]">Space</b> drift · <b className="text-[#1d2321]">R</b> reset
+          <b className="text-[#1d2321]">WASD</b> or <b className="text-[#1d2321]">arrows</b> to drive, <b className="text-[#1d2321]">Shift</b> boost,{" "}
+          <b className="text-[#1d2321]">Space</b> drift, <b className="text-[#1d2321]">R</b> reset
         </p>
       </div>
       <div

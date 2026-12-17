@@ -168,7 +168,7 @@ const dive: TechDive = {
       ],
       calcs: [
         {
-          title: "Real loop period after the Timer0 change",
+          title: "Measured loop period after the Timer0 change",
           given: ["Loop delay in code: 500 ms", "Default Timer0 prescaler: 64", "Prescaler set in setup(): 8"],
           steps: ["Timer0 now ticks 64 / 8 = 8 times faster", "delay() counts Timer0 ticks, so 500 ms of code time = 500 / 8 ms", "500 / 8 = 62.5 ms"],
           result: "About 62.5 ms per loop, roughly 16 sensor checks a second (assumes an ATmega328P board)",

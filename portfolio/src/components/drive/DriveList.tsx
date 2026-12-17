@@ -74,7 +74,7 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
           )}
         </div>
         <h1 className="mt-8 font-label text-4xl font-bold tracking-tight sm:text-5xl">Louis Zhang</h1>
-        <p className="mt-2 text-[#5b625e]">Mechanical Engineering · Polytechnique Montréal</p>
+        <p className="mt-2 text-[#5b625e]">Mechanical Engineering, Polytechnique Montréal</p>
         {contact && <p className="mt-1 font-semibold text-[#a43e21]">{contact.line}</p>}
 
         {featured?.href && featured.featureImage && (
@@ -91,7 +91,7 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
                 <p className="mt-1 font-label text-[13px] font-semibold text-[#5b625e]">{featured.kicker}</p>
                 <p className="mt-2 text-sm leading-relaxed text-[#3d4441]">{featured.line}</p>
                 <span className="mt-3 inline-flex items-center gap-2 font-label text-sm font-bold group-hover:underline group-focus-visible:underline">
-                  Explore the engineering case study <span aria-hidden>→</span>
+                  Explore the engineering case study
                 </span>
               </div>
             </Link>
@@ -103,7 +103,7 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
           if (items.length === 0) return null;
           return (
             <section key={section.kind} className="mt-10">
-              <h2 className="border-b border-[#1d2321] pb-2 font-label text-xs font-bold uppercase tracking-[0.16em]">{section.title}</h2>
+              <h2 className="border-b border-[#1d2321] pb-2 font-label text-sm font-semibold">{section.title}</h2>
               <ul>
                 {items.map((s) => (
                   <Row key={s.id} stop={s} />
@@ -115,7 +115,7 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
 
         {contact && (
           <section className="mt-10">
-            <h2 className="border-b border-[#1d2321] pb-2 font-label text-xs font-bold uppercase tracking-[0.16em]">Contact</h2>
+            <h2 className="border-b border-[#1d2321] pb-2 font-label text-sm font-semibold">Contact</h2>
             <div className="flex flex-wrap gap-x-6 gap-y-2 pt-4">
               {contact.links.map((l) => (
                 <a

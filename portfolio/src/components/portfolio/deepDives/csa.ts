@@ -467,9 +467,9 @@ const dive: TechDive = {
     },
   ],
   sources: [
-    "Stage 1 report, needs and houses of quality (AER1110, Feb. 7, 2025, French, translated)",
-    "Stage 2 report, telescopic tube solution (Mar. 17, 2025, French, translated)",
-    "Stage 3 report, LunaTube (Apr. 20, 2025, French, translated)",
+    "Stage 1 report, needs and houses of quality (Feb. 7, 2025, translated from French)",
+    "Stage 2 report, telescopic tube solution (Mar. 17, 2025, translated from French)",
+    "Stage 3 report, LunaTube (Apr. 20, 2025, translated from French)",
     "Morphological matrix deck (Feb. 11, 2025) and PDR II deck (Feb. 18, 2025)",
     "Critical design review deck (Feb. 25, 2025), end of stage 2 deck, final review deck (Apr. 15, 2025)",
     "Rail free-body sheet (Mar. 29, 2025) and critical-part strength sheet (Apr. 1, 2025)",

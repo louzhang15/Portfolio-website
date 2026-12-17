@@ -55,15 +55,11 @@ export function useHiddenBelow(value: MotionValue<number>, threshold = 0.05) {
   return hidden;
 }
 
-/** Availability line for recruiters: plain text with a live-status dot (no pill, no border). */
+/** Availability line for recruiters: plain text, no dot, no pill. */
 export const AVAILABILITY = "Open to 2027 internship opportunities";
 export function OpenTo({ text = AVAILABILITY, className = "" }: { text?: string; className?: string }) {
   return (
-    <p className={`flex w-fit items-center gap-2.5 text-[14px] font-medium text-[var(--text-secondary)] ${className}`}>
-      <span aria-hidden className="relative flex h-2 w-2">
-        <span className="absolute inset-0 animate-ping rounded-full bg-[var(--success)] opacity-40 [animation-duration:2.4s]" />
-        <span className="relative h-2 w-2 rounded-full bg-[var(--success)]" />
-      </span>
+    <p className={`w-fit text-[14px] font-medium text-[var(--text-secondary)] ${className}`}>
       {text}
     </p>
   );
