@@ -135,9 +135,9 @@ const dive: TechDive = {
     {
       date: "Nov. 6 to 8, 2024",
       phase: "Assembly and drawing",
-      title: "21 parts and a French exploded drawing",
+      title: "21 parts and an exploded drawing",
       summary:
-        "The product Pompe_hydraulique places the cylinder block, the spherical nut, the retaining plate and 9 copies of the piston assembly. The drawing shows the assembled pump, a numbered exploded view and two parts lists in French.",
+        "The product Pompe_hydraulique places the cylinder block, the spherical nut, the retaining plate and 9 copies of the piston assembly. The drawing shows the assembled pump, a numbered exploded view and two parts lists.",
       points: [
         "The cylinder block houses the 9 pistons. Its file also holds a bottom pin hole parameter, Diametre_trou_broche_bas.",
         "The spherical nut centres the retaining plate.",
@@ -150,22 +150,22 @@ const dive: TechDive = {
       ],
       tables: [
         {
-          caption: "Parts list from the drawing (French terms kept, English added)",
-          head: ["No.", "French", "English", "Qty"],
+          caption: "Parts list from the drawing",
+          head: ["No.", "Part", "Qty"],
           rows: [
-            ["1", "Bloc-cylindre", "Cylinder block", "1"],
-            ["2", "Plaque de retenue", "Retaining plate", "1"],
-            ["3", "Noix spherique", "Spherical nut", "1"],
-            ["", "Assemblage piston", "Piston assembly", "9"],
-            ["4", "Patin", "Slipper pad (per piston assembly)", "1"],
-            ["5", "Piston", "Piston (per piston assembly)", "1"],
+            ["1", "Cylinder block", "1"],
+            ["2", "Retaining plate", "1"],
+            ["3", "Spherical nut", "1"],
+            ["", "Piston assembly", "9"],
+            ["4", "Slipper pad (per piston assembly)", "1"],
+            ["5", "Piston (per piston assembly)", "1"],
           ],
         },
       ],
       media: [
         {
           src: "/media/axial-piston-pump/exploded-drawing.jpg",
-          caption: "Exploded view (1 to 5) and assembled pump. Parts lists in French: Nomenclature, Numéro, Référence, Quantité.",
+          caption: "Exploded view (1 to 5) and assembled pump, with the two parts lists.",
           kind: "drawing",
           shape: "square",
         },
@@ -175,7 +175,7 @@ const dive: TechDive = {
   sources: [
     "CATIA V5 files: Pompe_hydraulique and Piston_assemblage products, and part files for the cylinder block, spherical guide, retaining plate, slipper pad and piston (French names, parameter names read from the files)",
     "17 CATIA step screenshots saved Nov. 6, 2024",
-    "Exploded drawing with parts lists (French)",
+    "Exploded drawing with parts lists",
   ],
 };
 

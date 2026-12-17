@@ -369,7 +369,7 @@ export default function TechTimeline({ dive, anchor, collapsed }: { dive: TechDi
         <p className="mt-4 max-w-[64ch] text-[17px] leading-relaxed text-[var(--text-secondary)]">{dive.intro}</p>
         {hasOriginals && (
           <p className="mt-3 max-w-[64ch] text-[14px] text-[var(--text-tertiary)]">
-            Drawings and calculation pages are the originals, some in French. The English text beside each one explains it. Click any image for full size.
+            Click any image for full size.
           </p>
         )}
 

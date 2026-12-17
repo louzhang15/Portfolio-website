@@ -209,7 +209,7 @@ const pump: DeepDive = {
         "Each of the 9 assemblies is a piston and a slipper pad.",
         "A retaining plate holds the slipper pads. A spherical nut centres the plate.",
         "Part geometry and assembly parameters were refined for mechanical durability.",
-        "The exploded-view drawing carries a French bill of materials and follows standard drafting conventions.",
+        "The exploded-view drawing carries a bill of materials and follows standard drafting conventions.",
       ],
       stats: [
         { value: "9", label: "piston assemblies" },
