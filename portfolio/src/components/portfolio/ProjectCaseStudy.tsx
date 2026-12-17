@@ -159,11 +159,9 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
           </dl>
         </>
       ) : (
-        <ul className="mt-6 flex max-w-3xl flex-col gap-y-1 text-[17px] leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-3">
-          {meta.map((m, i) => (
-            <li key={m} className="flex items-center gap-3">
-              {/* phones stack the facts one per line, so the separators only show in the single-row layout */}
-              {i > 0 && <span aria-hidden className="hidden h-1 w-1 rounded-full bg-[var(--border-hover)] sm:block" />}
+        <ul className="mt-6 flex max-w-3xl flex-col gap-y-1 text-[17px] leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-8">
+          {meta.map((m) => (
+            <li key={m}>
               {m}
             </li>
           ))}
@@ -318,7 +316,7 @@ function Related({ item, related: all }: { item: PortfolioItem; related: Portfol
                   {rel.title}
                   <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-[var(--accent-on-light)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </h3>
-                <p className="mt-1 text-[15px] text-[var(--text-tertiary)]">{rel.metrics[0] ?? rel.subtitle}</p>
+                <p className="mt-1 text-[15px] text-[var(--text-tertiary)]">{rel.metrics[0] ?? rel.subtitle.split(" · ").join(", ")}</p>
               </Link>
             </li>
           );

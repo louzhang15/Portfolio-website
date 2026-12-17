@@ -32,7 +32,7 @@ function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
         )}
         <div>
           <h3 className="text-2xl text-[var(--text-on-light)]">{job.title}</h3>
-          <p className="text-[15px] text-[var(--text-on-light-secondary)]">{job.subtitle}</p>
+          <p className="text-[15px] text-[var(--text-on-light-secondary)]">{job.subtitle.split(" · ").join(", ")}</p>
           <p className="mt-1 font-mono text-xs tabular-nums text-[var(--text-on-light-secondary)]">
             {job.date}
             <span className="ml-3">

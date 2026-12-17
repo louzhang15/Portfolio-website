@@ -75,7 +75,7 @@ const dive: TechDive = {
             ["1. Discover", "/api/discover", "Apollo people search", "Fills the campaign up to its contact limit, 10 per page, filtered by audience job titles and city. Skips known LinkedIn URLs and emails."],
             ["2. Enrich", "/api/lookup", "Apollo", "Looks up a missing email for a discovered person."],
             ["3. Write", "/api/generate", "Gemini 2.0 Flash", "Returns JSON: subject, email body (150 to 200 words), LinkedIn version (100 words max)."],
-            ["4. Send", "/api/send", "Resend", "Email contacts get a real send. LinkedIn contacts are queued for manual outreach."],
+            ["4. Send", "/api/send", "Resend", "Email contacts are sent through Resend. LinkedIn contacts are queued for manual outreach."],
             ["5. Log", "/api/sheets", "Google Sheets API", "Appends the contact to its audience tab and to the Sent tab, columns A to K."],
           ],
         },
@@ -138,7 +138,7 @@ const dive: TechDive = {
           name: "Demo mode",
           summary: "One switch redirects every send to a single demo inbox. Without an Apollo key, discovery returns 12 sample contacts per audience, 6 per page.",
           verdict: "kept",
-          reason: "The demo could run end to end without emailing real people.",
+          reason: "The demo could run end to end without emailing any contact.",
         },
         {
           name: "French UI with the client's name",

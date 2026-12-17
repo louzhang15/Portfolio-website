@@ -77,7 +77,7 @@ const dive: TechDive = {
             "The label a message sits in sets its status and cycle directly. Text matching only has to find which application it belongs to.",
         },
         {
-          name: "Seed file with real application data (18 May)",
+          name: "Seed file with actual application data (18 May)",
           summary: "A 3,409-line seed file loaded one cycle's records into the tracker.",
           verdict: "dropped",
           reason: "Commit d54c590 cut it to 32 lines the same day to keep personal application data out of the source.",

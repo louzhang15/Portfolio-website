@@ -68,9 +68,9 @@ export function buildWorld(): WorldData {
     stops.push({
       id: job.slug,
       kind: "internship",
-      kicker: `Internship · ${meta?.when ?? job.date}`,
+      kicker: `Internship, ${meta?.when ?? job.date}`,
       title: job.title,
-      line: meta?.role ?? job.subtitle,
+      line: meta?.role ?? job.subtitle.split(" · ").join(", "),
       href: `/portfolio/${job.slug}`,
       links: [],
       accent: job.accent,
@@ -84,7 +84,7 @@ export function buildWorld(): WorldData {
   stops.push({
     id: "accenture",
     kind: "internship",
-    kicker: "Apprenticeship · Jan.–Apr. 2026",
+    kicker: "Apprenticeship, Jan.–Apr. 2026",
     title: "Accenture",
     line: "Accent on the Community, Accenture's pro-bono consulting program: our student team built a CRM outreach tool for a community of agriculture startups.",
     href: "/portfolio/crm-outreach-tool",
@@ -110,7 +110,7 @@ export function buildWorld(): WorldData {
       stops.push({
         id: p.slug,
         kind: "project",
-        kicker: lunar ? "CSA LEAP OASIS · Structure team lead" : sector,
+        kicker: lunar ? "Canadian Space Agency LEAP, structure team lead" : sector,
         title: p.title,
         line: lunar ? "Led the structure team for a 3 m telescoping tube where a wagon on rails carries fresh produce from a lunar greenhouse to a habitat." : p.subtitle,
         href: `/portfolio/${p.slug}`,
@@ -130,9 +130,9 @@ export function buildWorld(): WorldData {
     stops.push({
       id: `win-${w.slug}`,
       kind: "win",
-      kicker: `Hackathon win · ${w.date}`,
+      kicker: `Hackathon win, ${w.date}`,
       title: w.event,
-      line: `${w.prize} · ${w.project}`,
+      line: `${w.prize}, ${w.project}`,
       href: `/portfolio/${w.slug}`,
       links: [],
       accent: "#c9971c",
@@ -148,7 +148,7 @@ export function buildWorld(): WorldData {
   const COMMUNITY: Omit<Stop, "kind" | "accent" | "group" | "x" | "z" | "href">[] = [
     {
       id: "gdg",
-      kicker: "VP Events · Jan.–Apr. 2026",
+      kicker: "VP Events, Jan.–Apr. 2026",
       title: "Google Developer Group",
       line: "VP Events of the GDG on Campus chapter at Polytechnique Montréal: I planned and ran the chapter's events for students.",
       links: [{ label: "Chapter page", href: "https://gdg.community.dev/gdg-on-campus-polytechnique-montreal-montreal-canada/" }],
@@ -156,7 +156,7 @@ export function buildWorld(): WorldData {
     },
     {
       id: "judge-mpc-hacks",
-      kicker: "Hackathon judge · May 2026",
+      kicker: "Hackathon judge, May 2026",
       title: "MPC Hacks",
       line: "Judge at a Montréal student hackathon: I evaluated teams' projects and their demos.",
       links: [{ label: "MPC Hacks on Devpost", href: "https://mpchacks.devpost.com/" }],
@@ -164,7 +164,7 @@ export function buildWorld(): WorldData {
     },
     {
       id: "judge-hack-decouverte",
-      kicker: "Hackathon judge · Nov. 2026",
+      kicker: "Hackathon judge, Nov. 2026",
       title: "Hack Découverte",
       line: "Judge at HackConcordia's hackathon for CEGEP and high school students: I evaluated first-time builders' projects.",
       links: [{ label: "HackConcordia", href: "https://www.hackconcordia.io/" }],
@@ -172,7 +172,7 @@ export function buildWorld(): WorldData {
     },
     {
       id: "speaker-scs",
-      kicker: "Guest speaker · Oct. 2026",
+      kicker: "Guest speaker, Oct. 2026",
       title: "SCS Concordia",
       line: "Spoke to 100 students at Concordia's Software Engineering and Computer Science Society about landing tech internships.",
       links: [{ label: "SCS Concordia", href: "https://scsconcordia.com/" }],
@@ -180,7 +180,7 @@ export function buildWorld(): WorldData {
     },
     {
       id: "scholarship",
-      kicker: "Scholarship · $2,500",
+      kicker: "Scholarship, $2,500",
       title: "Perseverance Scholarship",
       line: "Lina & Jean-Guy Gaudreault Perseverance Scholarship from Polytechnique Montréal: $2,500.",
       links: [],
@@ -188,7 +188,7 @@ export function buildWorld(): WorldData {
     },
     {
       id: "perspective-quebec",
-      kicker: "Scholarship · $20,000",
+      kicker: "Scholarship, $20,000",
       title: "Bourse Perspective Québec",
       line: "Government of Québec scholarship for students in engineering and other priority fields: $20,000.",
       links: [],

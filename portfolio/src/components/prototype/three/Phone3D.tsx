@@ -35,14 +35,14 @@ const GAP = 0.24;
 const N = 8;
 
 export const PHONE_PARTS: Part[] = [
-  { code: "P8", name: "Back glass", spec: "Matte · 0.8 mm" },
-  { code: "P7", name: "Camera modules", spec: "48 MP · OIS · LiDAR" },
-  { code: "P6", name: "Cell", spec: "Li-ion · 4,000 mAh" },
+  { code: "P8", name: "Back glass", spec: "Matte, 0.8 mm" },
+  { code: "P7", name: "Camera modules", spec: "48 MP, OIS, LiDAR" },
+  { code: "P6", name: "Cell", spec: "Li-ion, 4,000 mAh" },
   { code: "P5", name: "Logic board", spec: "10-layer HDI" },
-  { code: "P4", name: "Midframe", spec: "7000-series Al · taptic" },
-  { code: "P3", name: "Frame + buttons", spec: "Anodised Al · antenna" },
-  { code: "P2", name: "OLED panel", spec: "6.1 in · 460 ppi" },
-  { code: "P1", name: "Cover glass", spec: "Ceramic-glass · 0.7 mm" },
+  { code: "P4", name: "Midframe", spec: "7000-series Al, taptic" },
+  { code: "P3", name: "Frame + buttons", spec: "Anodised Al, antenna" },
+  { code: "P2", name: "OLED panel", spec: "6.1 in, 460 ppi" },
+  { code: "P1", name: "Cover glass", spec: "Ceramic-glass, 0.7 mm" },
 ];
 
 /** assembled stacking offset so layers never z-fight before they explode */

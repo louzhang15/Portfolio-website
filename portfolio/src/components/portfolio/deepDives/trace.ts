@@ -217,7 +217,7 @@ const dive: TechDive = {
       date: "Oct. 17",
       phase: "Decisions",
       title: "What the replays changed",
-      summary: "Most choices were set by replaying real fires and storms, then keeping what held up on the event left out of the fit.",
+      summary: "Most choices were set by replaying recorded fires and storms, then keeping what held up on the event left out of the fit.",
       iterations: [
         {
           name: "Google Routes with a fire-point filter",
@@ -245,7 +245,7 @@ const dive: TechDive = {
         },
         {
           name: "Evacuate on unconfirmed reports",
-          summary: "Trust every NIFC or 911 report as a real fire.",
+          summary: "Trust every NIFC or 911 report as a confirmed fire.",
           verdict: "revised",
           reason: "Live NIFC listed about 48 active incidents in the box, most tiny. Unconfirmed reports now cap at warn, which costs 10 points of on-time evacuations.",
         },

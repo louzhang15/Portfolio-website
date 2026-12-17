@@ -1,4 +1,3 @@
-import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getPortfolioItemBySlug } from "@/lib/portfolio";
@@ -29,9 +28,9 @@ export default function LunarChapter({ id }: { id: string }) {
           </ul>
           <Link
             href={LUNAR_PROJECT_HREF}
-            className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-md bg-[var(--text)] px-4 text-sm font-semibold text-[var(--bg)] motion-safe:transition-colors hover:bg-[var(--mat-graphite-hi)]"
+            className="mt-6 inline-flex min-h-11 items-center rounded-md bg-[var(--text)] px-4 text-sm font-semibold text-[var(--bg)] motion-safe:transition-colors hover:bg-[var(--mat-graphite-hi)]"
           >
-            Explore the design process <ArrowUpRight aria-hidden="true" size={16} />
+            Explore the design process
           </Link>
         </div>
         <figure className="overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
