@@ -131,7 +131,7 @@ function EndPaper({ active }: { active: boolean }) {
         </p>
         <div className="mt-6">
           {/* the book is drawn scaled down: an invisible extension keeps the tap area at 44px or more */}
-          <a className={`${btnPrimaryLight} relative before:absolute before:-inset-x-3 before:-inset-y-6 before:content-['']`} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
+          <a className={`${btnPrimaryLight} relative before:absolute before:-inset-x-3 before:-inset-y-8 before:content-['']`} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
             Open the full PDF
           </a>
         </div>

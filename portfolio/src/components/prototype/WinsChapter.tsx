@@ -45,7 +45,7 @@ function RecordCard({ r, money, className }: { r: Recognition; money?: boolean; 
       <h4 className="mt-2 text-[1.35rem] leading-[1.15] text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">
         {r.title}
       </h4>
-      {r.detail && <span className="mt-2 line-clamp-3 text-[15px] leading-relaxed text-[var(--text-on-light-secondary)]">{r.detail}</span>}
+      {r.detail && <span className="mt-2 line-clamp-5 text-[15px] leading-relaxed text-[var(--text-on-light-secondary)]">{r.detail}</span>}
     </>
   );
   return <li className={className}>{r.href ? <Link href={r.href} className="group flex h-full flex-col">{body}</Link> : <div className="group flex h-full flex-col">{body}</div>}</li>;

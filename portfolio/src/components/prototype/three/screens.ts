@@ -375,9 +375,18 @@ export function drawLaptop(
 
     ctx.globalAlpha = s.screen * op * content;
     const logo = job.image ? logos[job.image] : undefined;
+    const tileBg = !job.image
+      ? t["--surface-light"]
+      : /tesla/i.test(job.image)
+      ? "#e82126"
+      : /lockheed/i.test(job.image)
+      ? "#122446"
+      : /montreal/i.test(job.image)
+      ? "#ff0000"
+      : t["--surface-light"];
     if (compact) {
       // phones: the role's details sit under the laptop, so the screen shows only the logo and company, large
-      drawLogoTile(ctx, logo, (WW - 560) / 2, 104, 560, 300, t["--surface-light"]);
+      drawLogoTile(ctx, logo, (WW - 560) / 2, 104, 560, 300, tileBg);
       ctx.textAlign = "center";
       ctx.fillStyle = t["--text"];
       fitFont(ctx, company(job), WW - 96, 700, 120, DISPLAY, 64);
@@ -389,7 +398,7 @@ export function drawLaptop(
     const LW = 210;
     const LH = 150;
     const LY = 108;
-    drawLogoTile(ctx, logo, 48, LY, LW, LH, t["--surface-light"]);
+    drawLogoTile(ctx, logo, 48, LY, LW, LH, tileBg);
     const tx0 = 48 + LW + 36;
     ctx.fillStyle = t["--text"];
     fitFont(ctx, job.title, WW - tx0 - 48, 600, 72, DISPLAY, 40);
