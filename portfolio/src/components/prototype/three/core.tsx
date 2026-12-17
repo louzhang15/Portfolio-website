@@ -475,11 +475,40 @@ export function DeviceView({
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const mount = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "100% 0px" });
-    const run = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: "80px 0px" });
+    // building a context and compiling its shaders blocks the main thread for a moment (most on phones): do it once the
+    // reader pauses scrolling, so a chapter above (the portfolio book) does not stutter mid-swipe. Visible always mounts.
+    let quiet = 0;
+    const settle = () => {
+      clearTimeout(quiet);
+      quiet = window.setTimeout(() => {
+        window.removeEventListener("scroll", settle);
+        setNear(true);
+      }, 220);
+    };
+    const mount = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) {
+          clearTimeout(quiet);
+          window.removeEventListener("scroll", settle);
+          return setNear(false);
+        }
+        window.addEventListener("scroll", settle, { passive: true });
+        settle();
+      },
+      { rootMargin: "100% 0px" },
+    );
+    const run = new IntersectionObserver(
+      ([e]) => {
+        setLive(e.isIntersecting);
+        if (e.isIntersecting) setNear(true);
+      },
+      { rootMargin: "80px 0px" },
+    );
     mount.observe(el);
     run.observe(el);
     return () => {
+      clearTimeout(quiet);
+      window.removeEventListener("scroll", settle);
       mount.disconnect();
       run.disconnect();
     };
