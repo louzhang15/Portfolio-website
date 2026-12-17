@@ -134,7 +134,7 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
         // logos come with their own ground (red Tesla, navy Lockheed), so the tile is the logo itself
         <img src={logo} alt={`${item.title} logo`} width={88} height={56} className="mb-4 h-14 w-[88px] rounded-[var(--radius-md)] border border-[var(--border)] object-cover" />
       )}
-      <h1 className="max-w-[14ch] text-balance text-[clamp(2.75rem,7vw,5.75rem)] text-[var(--text)]">
+      <h1 className="max-w-[14ch] text-balance text-[clamp(2.2rem,7vw,5.75rem)] leading-[1.06] text-[var(--text)]">
         {words.map((w, i) => (
           <Fragment key={i}>
             <span className="word-mask">

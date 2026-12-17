@@ -115,7 +115,7 @@ export const COMMUNITY: Recognition[] = [
     meta: "Nov. 2026",
     detail: "A hackathon for CEGEP and high school students.",
     logo: "/logo/hackconcordia.png",
-    logoBg: "#151515",
+    logoBg: "#000000",
   },
   {
     title: "Guest speaker",

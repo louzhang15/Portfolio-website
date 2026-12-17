@@ -103,7 +103,7 @@ const SHORT: Record<string, string> = { "Hardware & robotics": "Hardware", "Soft
 
 export function Filters({ options, value, onChange }: { options: readonly Group[]; value: Filter; onChange: (f: Filter) => void }) {
   return (
-    <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-full border border-[var(--border-light)] bg-[var(--surface-light)] p-1 [scrollbar-width:none]">
+    <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] p-1 [scrollbar-width:none]">
       {(["All", ...options] as Filter[]).map((f) => {
         const on = f === value;
         return (
@@ -112,7 +112,7 @@ export function Filters({ options, value, onChange }: { options: readonly Group[
             aria-pressed={on}
             aria-label={f}
             onClick={() => onChange(f)}
-            className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors hover:text-[var(--text-on-light)] sm:px-4"
+            className="min-h-11 min-w-[44px] shrink-0 whitespace-nowrap rounded-[7px] px-3.5 text-[13px] font-medium transition-colors hover:text-[var(--text-on-light)] sm:px-4"
             style={on ? { background: "var(--text-on-light)", color: "var(--bg-light)" } : { color: "var(--text-on-light-secondary)" }}
           >
             <span className="sm:hidden">{SHORT[f] ?? f}</span>

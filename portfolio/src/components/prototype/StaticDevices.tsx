@@ -22,7 +22,7 @@ export function StaticIntro({ id }: { id: string }) {
     <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 pb-24 pt-32">
       <div className="mx-auto grid max-w-[1352px] items-center gap-12 lg:grid-cols-2">
         <div>
-          <h1 className="text-[clamp(3.25rem,7.5vw,6.5rem)]">Louis Zhang</h1>
+          <h1 className="text-[clamp(2.75rem,7.5vw,6.5rem)]">Louis Zhang</h1>
           <p className="mt-5 max-w-[34rem] text-lg text-[var(--text-secondary)]">
             Mechanical Engineering Student at Polytechnique Montréal. I design hardware and write the software that runs
             on it.
@@ -36,8 +36,8 @@ export function StaticIntro({ id }: { id: string }) {
             <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
               Lunar case study
             </Link>
-            <a className={btnGhostDark} href="#chapter-projects">
-              View projects
+            <a className={btnGhostDark} href="#chapter-deck">
+              Portfolio book
             </a>
           </div>
         </div>

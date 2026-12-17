@@ -42,7 +42,7 @@ export default function FullPortfolioDeck() {
               href={fullPortfolioDocument.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-bold text-white transition hover:brightness-110"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white transition hover:brightness-110"
             >
               Open PDF
               <ArrowUpRight className="h-4 w-4" />
@@ -72,7 +72,7 @@ export default function FullPortfolioDeck() {
                     alt={`Portfolio page ${index + 1}, ${fullPortfolioPageTitles[index]}`}
                     className="aspect-[8.5/11] w-full object-cover object-top"
                   />
-                  <span className="absolute left-2 top-2 rounded-full bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-sm">
+                  <span className="absolute left-2 top-2 rounded-md bg-black/75 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur-sm">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
