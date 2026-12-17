@@ -68,6 +68,7 @@ const slugById: Record<string, string> = {
   "P-12": "lazycare",
   "P-13": "interview-assistant",
   "P-14": "trace",
+  "P-15": "lola-dragon-robot",
 };
 
 const hiddenSkillItemIds = new Set();
@@ -137,6 +138,20 @@ const mediaById: Record<
     metrics: ["No cameras", "8.4 cm radar range resolution", "0.3 s detector trigger, scripted test", "Best Use of ElevenLabs"],
     accent: "#7b4fd6",
     emoji: "Care",
+  },
+  "P-15": {
+    image: "/media/lola/robot-controller.webp",
+    gallery: [
+      "/media/lola/side.webp",
+      "/media/lola/wing-servo.webp",
+      "/media/lola/egg-tube.webp",
+      "/media/lola/underside.webp",
+      "/media/lola/bubble-tank.webp",
+      "/media/lola/controller-buttons.webp",
+    ],
+    metrics: ["1,498.5 g robot mass, under the 1,500 g limit", "4 functions shown in a filmed test", "75% less material in the cut-out base", "68 s for the full function sequence"],
+    accent: "#2e7d32",
+    emoji: "Robot",
   },
   "P-9": {
     image: "/media/crm/dashboard.webp",
