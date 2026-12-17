@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Overlay } from "@/components/MediaOverlay";
 import { fullPortfolioDocument, fullPortfolioPageTitles } from "@/lib/portfolio";
 
@@ -53,9 +53,14 @@ export default function PdfOverlay() {
     };
   }, []);
 
-  // page images: start at the requested page (lazy images above it have fixed sizes, so the offset holds)
+  // page images: start at the requested page (lazy images above it have fixed sizes, so the offset holds).
+  // Only the list scrolls: scrollIntoView also moved the page behind the dialog on iOS, which left the reader
+  // further down the homepage every time the viewer closed.
+  const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
-    if (page !== null && !frame) document.getElementById(`pdf-page-${page}`)?.scrollIntoView({ block: "start" });
+    const ol = list.current;
+    const li = page !== null && !frame ? document.getElementById(`pdf-page-${page}`) : null;
+    if (ol && li) ol.scrollTop = li.offsetTop - 12;
   }, [page, frame]);
 
   return (
@@ -78,9 +83,9 @@ export default function PdfOverlay() {
         (frame ? (
           <iframe src={`${PDF}#page=${page}&view=FitH`} title={fullPortfolioDocument.label} className="block h-full w-full border-0 bg-white" />
         ) : (
-          <ol className="h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3">
+          <ol ref={list} className="relative h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3 [-webkit-overflow-scrolling:touch]">
             {fullPortfolioPageTitles.map((t, i) => (
-              <li key={t} id={`pdf-page-${i + 1}`} className="mx-auto mb-4 max-w-[900px] scroll-mt-3">
+              <li key={t} id={`pdf-page-${i + 1}`} className="mx-auto mb-4 max-w-[900px]">
                 <p className="mb-1.5 font-mono text-xs text-white/70">
                   {i + 1} / {fullPortfolioPageTitles.length}
                 </p>

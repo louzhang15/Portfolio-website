@@ -123,14 +123,11 @@ function EndPaper({ active }: { active: boolean }) {
     <div className="flex h-full w-full flex-col justify-between bg-[var(--surface-light)] p-8" aria-hidden={!active}>
       <span className="h-1 w-10 rounded-full bg-[var(--accent)]" />
       <div>
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-[var(--text-on-light-secondary)]">End of the book</p>
         <p className="mt-3 text-[1.9rem] font-semibold leading-[1.05] text-[var(--text-on-light)]">
-          Nine pages.
-          <br />
-          One PDF.
+          The full portfolio
         </p>
         <p className="mt-3 text-[14px] leading-[1.5] text-[var(--text-on-light-secondary)]">
-          Every project at full resolution, ready to share.
+          Every project at full resolution in one PDF.
         </p>
         <div className="mt-6">
           {/* the book is drawn scaled down: an invisible extension keeps the tap area at 44px or more */}
@@ -139,7 +136,7 @@ function EndPaper({ active }: { active: boolean }) {
           </a>
         </div>
       </div>
-      <p className="text-[12px] text-[var(--text-on-light-secondary)]">Louis Zhang · Polytechnique Montréal</p>
+      <p className="text-[12px] text-[var(--text-on-light-secondary)]">Louis Zhang, Polytechnique Montréal</p>
     </div>
     </Zoomed>
   );

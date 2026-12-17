@@ -59,11 +59,15 @@ export function Overlay({
     const returnTo = document.activeElement as HTMLElement | null;
     const html = document.documentElement;
     const prevOverflow = html.style.overflow;
+    const prevBody = document.body.style.overflow;
+    // iOS Safari only stops the page behind from scrolling when body is locked too
     html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
     dialog.showModal();
     return () => {
       dialog.close();
       html.style.overflow = prevOverflow;
+      document.body.style.overflow = prevBody;
       returnTo?.focus({ preventScroll: true });
     };
   }, [open]);
