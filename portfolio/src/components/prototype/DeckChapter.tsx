@@ -107,7 +107,7 @@ function Intro() {
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
-        Lunar Transport System, Nursie, the Autonomous Reforestation Robot and the Dragon Robot, with pages on design trade-offs, calculations, wiring and testing.
+        Lunar Transport System, Nursie, the Autonomous Reforestation Robot and the Interactive Robot, with pages on design trade-offs, calculations, wiring and testing.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a className={btnPrimaryLight} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer">

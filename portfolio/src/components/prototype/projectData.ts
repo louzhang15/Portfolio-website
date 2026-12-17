@@ -61,7 +61,7 @@ export const DRAWINGS = new Set(["P-2", "P-4"]);
 export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-5", "P-9", "P-11", "P-12", "P-13", "P-14"]);
 
 /** Within each group: strongest engineering first, wins ahead of the rest, then newest first. */
-const order = ["P-1", "P-15", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
+const order = ["P-15", "P-1", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
 
 const visualById: Record<string, ProjectItem["visual"]> = { "S-1": "lane", "S-2": "latex" };
 const sideItems: ProjectItem[] = sideProjects.map((p) => ({ ...p, group: "Side projects", visual: visualById[p.id] }));
@@ -141,7 +141,7 @@ export const COMMUNITY: Recognition[] = [
   },
   {
     title: "VP Events",
-    org: "Google Developer Group on Campus · Polytechnique Montréal",
+    org: "Google Developer Group on Campus, Polytechnique Montréal",
     meta: "Jan.–Apr. 2026",
     detail: "I planned and ran the chapter's events for students.",
     logo: "/logo/gdg.png",
@@ -237,8 +237,8 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
  * Shown in place of the auto summary on the homepage.
  */
 export const HOOKS: Record<string, string> = {
-  "P-1": "A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. Concept scores: tube 251, rover 206, zipline 197.",
-  "P-15": "A remote-controlled robot shaped like a dragon, built to entertain children with disabilities. A plywood box on 4 driven wheels that blows bubbles, turns to face a child and flaps its wings, at 1,498.5 g of a 1,500 g limit.",
+  "P-1": "For the Canadian Space Agency's LEAP program: a wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. Concept scores: tube 251, rover 206, zipline 197.",
+  "P-15": "An interactive robotic dragon for the children at Le Phare, a pediatric palliative care home in Montréal. A plywood box on 4 driven wheels that blows bubbles, turns to face a child and flaps its wings, at 1,498.5 g of a 1,500 g limit.",
   "P-5": "Spots a fall in a care-home room with no camera, using mmWave radar and a floor vibration sensor. In a scripted test, the detector flagged a simulated fall 0.3 s after it began.",
   "P-3": "A robot built in 24 hours from cardboard and bottles that follows a black line and plants seeds. A colour reading stops the motors and turns a folded-paper dispenser.",
   "P-4": "A battery-free triage bracelet concept with a $1.50 target price. The SmartTriage mockup shows how staff could map and update triage tags.",

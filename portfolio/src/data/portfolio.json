@@ -76,7 +76,7 @@
     {
       "id": "P-1",
       "title": "Lunar Transport System",
-      "subtitle": "Team Lead, Structure & Systems Integration · CSA LEAP OASIS · Jan. to Apr. 2025 · Polytechnique Montréal",
+      "subtitle": "Team Lead, Structure & Systems Integration, Canadian Space Agency LEAP OASIS, Jan. to Apr. 2025, Polytechnique Montréal",
       "sector": "Aero Atoll",
       "status": "active",
       "emoji": "🌕",
@@ -88,7 +88,7 @@
         "Systems Integration",
         "Prototype Verification"
       ],
-      "details": "This Polytechnique Montréal design project addressed the Canadian Space Agency’s LEAP OASIS challenge. The structure and integration team worked on the structure and joined the wagon, insulation, transfer hardware, and airlock connections into one transport system. The produce compartment, docking and transfer, propulsion and control, and thermal protection were the responsibility of neighboring teams.",
+      "details": "This Polytechnique Montréal design project answered the OASIS challenge of the Canadian Space Agency’s Lunar Exploration Accelerator Program (LEAP), which supports Canadian lunar science and technology. The structure and integration team worked on the structure and joined the wagon, insulation, transfer hardware, and airlock connections into one transport system. The produce compartment, docking and transfer, propulsion and control, and thermal protection were the responsibility of neighboring teams.",
       "github": null,
       "demo": null,
       "image": null
@@ -156,8 +156,8 @@
   "robotics": [
     {
       "id": "P-15",
-      "title": "Dragon Robot",
-      "subtitle": "Firmware and performance analysis · MEC2105 capstone · Polytechnique Montréal",
+      "title": "Interactive Robot",
+      "subtitle": "Mechanical design, integration and testing, school project, Polytechnique Montréal",
       "sector": "Robotics & IoT",
       "status": "active",
       "emoji": "🐉",
@@ -171,7 +171,7 @@
         "Tolerance Stack-up",
         "JMP Design of Experiments"
       ],
-      "details": "A remote-controlled robot shaped like a dragon, built to entertain children with disabilities. Second-year capstone at Polytechnique Montréal (MEC2105, fall 2026), team 11, \"Lola la Dragonne\", on a brief from Le Phare, a pediatric palliative care home; the robot and its remote are donated to it. It drives a course, blows soap bubbles from its mouth, turns to face a child, flaps both wings 3 times and lays a ping-pong egg. Limits: 1.5 kg, $400 and 120 s on a 122 × 183 cm track.\n\nA team of 6 narrowed 6 concepts to 3 with a Pugh matrix, then to 1 with a weighted decision matrix (75 against 60 and 53). The built robot is a laser-cut plywood box on 4 driven wheels, with one servo per wing, a printed bubble module and an egg tube under the tail. It weighs 1,498.5 g with both batteries and cost $311.23 by BOM.\n\nI modelled and presented the Dragon Bot concept, checked every submitted assembly and detail drawing, wrote the performance section of the final report (375 points measured off the track, about 1,130 expected on it), and wrote the ESP32 firmware that runs the drive, three servos and the bubble motor from a 5-button remote. I logged 97.25 of the team's 608.75 hours across the three design reports.\n\nAll four functions worked in a filmed test on Nov. 17, 2026, off the official track. Stopping in the circles, lining up on the target, bubbles through the targets and the egg in its target were not yet verified.",
+      "details": "An interactive robotic dragon for children receiving palliative care, designed with Le Phare Enfants et Familles, a pediatric palliative care home in Montréal. A school project at Polytechnique Montréal in fall 2026, built by a multidisciplinary team of 6. The remote-controlled robot drives a course, blows soap bubbles from its mouth, turns to face a child, flaps both wings 3 times and releases a ping-pong egg, within strict accessibility, safety, budget and size limits: 1.5 kg, $400 and 120 s on a 122 × 183 cm track. The robot and its remote are donated to Le Phare.\n\nA team of 6 narrowed 6 concepts to 3 with a Pugh matrix, then to 1 with a weighted decision matrix (75 against 60 and 53). The built robot is a laser-cut plywood box on 4 driven wheels, with one servo per wing, a printed bubble module and an egg tube under the tail. It weighs 1,498.5 g with both batteries and cost $311.23 by BOM.\n\nMy part: mechanical design and 3D modelling in SolidWorks; concept generation, evaluation and selection; integrating the DC motors, servomotors and ESP32 into the structure; prototyping, assembly and testing; tuning the drive with a design of experiments in JMP; and technical documentation and planning. I also wrote the ESP32 firmware that runs the drive, three servos and the bubble motor from a 5-button remote, and the performance section of the final report.\n\nAll four functions worked in a filmed test on Nov. 17, 2026, off the official track. Stopping in the circles, lining up on the target, bubbles through the targets and the egg in its target were not yet verified.",
       "github": "https://github.com/louzhang15/Dragon---Mini-Captsone-2",
       "demo": null,
       "image": null

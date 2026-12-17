@@ -31,7 +31,7 @@ const buildPhotos: Media[] = [
   { src: `${A}bench-wiring.webp`, caption: "Bench wiring of the drivers and the ESP32 beside the body", kind: "photo", shape: "tall" },
 ];
 
-/** RP3 detail design to final assembly (Oct. 26 to Dec. 2026). */
+/** Detail design to final assembly (Oct. 26 to Dec. 2026). */
 export const buildStages: Stage[] = [
   {
     date: "Oct. 26 to Nov. 18, 2026",
@@ -56,9 +56,8 @@ export const buildStages: Stage[] = [
           "Share of the limit = 300 / 1,500 = 20%",
           "Whole structure (6 faces, screws, hinges, wings) = 550 g, only 82 g more than the old board alone",
         ],
-        result: "300 g freed, 20% of the mass limit, for the mechanisms, the batteries and the charger. An earlier draft said 115 g and 75%, and the assembled RP3 file and the spec booklet still print it; the corrected section and the BOM give 168 g and 64%.",
-        source: "RP3 report, part 2.2",
-        proof: { src: `${D}proof-mass.webp`, caption: "RP3 part 2.2: the MDF board, the plywood box and the 300 g saving", kind: "document" },
+        result: "300 g freed, 20% of the mass limit, for the mechanisms, the batteries and the charger. An earlier draft said 115 g and 75%, and the assembled final report and the spec booklet still print it; the corrected section and the BOM give 168 g and 64%.",
+        source: "Final design report, mass budget",
       },
     ],
     media: [
@@ -78,7 +77,7 @@ export const buildStages: Stage[] = [
     phase: "Checks",
     title: "Two hand calculations on the parts most likely to fail",
     summary:
-      "Two checks went into the RP3 report: the egg servo's horn in bending, and the gap between each wheel and its cut-out in the base plate. Both were recomputed here and match.",
+      "Two checks went into the final design report: the egg servo's horn in bending, and the gap between each wheel and its cut-out in the base plate. Both were recomputed here and match.",
     calcs: [
       {
         title: "Egg servo horn: load at first yield",
@@ -95,8 +94,7 @@ export const buildStages: Stage[] = [
           "Deflection at F lim, with the hole: 0.626 mm",
         ],
         result: "The horn starts to yield at 37.6 N, with 0.626 mm of deflection. The report does not compute the load the trapdoor applies, so there is no safety factor yet.",
-        source: "RP3 report, part 3.1",
-        proof: { src: `${D}proof-horn.webp`, caption: "RP3 part 3.1: deflection through the hole and the conclusion, 37.561 N and 0.626 mm", kind: "document" },
+        source: "Final design report, horn in bending",
       },
       {
         title: "Wheel to base plate clearance, worst case",
@@ -113,8 +111,7 @@ export const buildStages: Stage[] = [
           "Check: JA range 6.15 − 3.85 = 2.3 = 2 × (0.2 + 0.2 + 0.2 + 0.4 + 0.15)",
         ],
         result: "Both gaps stay above 3.8 mm, so the wheels never touch the plate. The first pass assumed 4.5 mm screw holes and gave 3.3 mm; cutting the holes to Ø3.4 on drawing 002 raised the minimum to 3.85 mm.",
-        source: "RP3 report, part 3.2; detail drawing 002",
-        proof: { src: `${D}proof-stack.webp`, caption: "RP3 part 3.2: dimension chain and worst-case table", kind: "document" },
+        source: "Final design report, wheel clearance; detail drawing 002",
       },
     ],
     media: [
@@ -146,7 +143,6 @@ export const buildStages: Stage[] = [
       { name: "Run B, Nov. 11", summary: "Elastic removed, metal hinges added. Servo far from the wing.", verdict: "revised", reason: "The horn barely reached the wing: 1 cycle. The servo holes were already laser-cut, so the wing had to move instead." },
       { name: "Run C, Nov. 13", summary: "Wing moved closer to the servo on its hinge.", verdict: "kept", reason: "Opens well past 45°. 3 full symmetric cycles, wing score 100." },
     ],
-    media: [{ src: `${D}wing-test-log.webp`, caption: "Test log T-1: setup, observation, score and conclusion for runs A, B and C", kind: "document", shape: "wide" }],
   },
   {
     date: "Nov. 13 to 25, 2026",
@@ -187,8 +183,8 @@ export const buildStages: Stage[] = [
       },
     ],
     iterations: [
-      { name: "Timed run sketch (RP2)", summary: "Arduino sketch: wait 3 s, drive 5 s with a 500 ms ramp, 4 wheels on separate channels, 3 × AA.", verdict: "dropped", reason: "Replaced in November by the remote-driven PlatformIO firmware." },
-      { name: "MOSFET bubble switch (RP3 snapshot)", summary: "Bubble motor on a logic-level N-MOSFET with a flyback diode.", verdict: "revised", reason: "No MOSFET was on hand on Nov. 17. The motor moved to a DRV8833 channel, and a reverse option was added." },
+      { name: "Timed run sketch (second report)", summary: "Arduino sketch: wait 3 s, drive 5 s with a 500 ms ramp, 4 wheels on separate channels, 3 × AA.", verdict: "dropped", reason: "Replaced in November by the remote-driven PlatformIO firmware." },
+      { name: "MOSFET bubble switch (final report snapshot)", summary: "Bubble motor on a logic-level N-MOSFET with a flyback diode.", verdict: "revised", reason: "No MOSFET was on hand on Nov. 17. The motor moved to a DRV8833 channel, and a reverse option was added." },
       { name: "Wing angles 90° → ±45° at 250 °/s", summary: "First values from the CAD.", verdict: "revised", reason: "Bench testing on Nov. 17 set 120° → 8° and 60° → 180° at 110 °/s." },
       { name: "Timed auto-course (Dec. 3 draft)", summary: "A side branch drove the course on timers alone: 644 mm, a 90° spin, 1,289 mm, a 90° spin, 644 mm, then the wings.", verdict: "dropped", reason: "Left on its branch. The remote firmware stayed on main." },
       { name: "4 direction buttons + 1 tap button", summary: "Commit of Nov. 18: one action button with counted taps instead of 3 mechanism buttons.", verdict: "kept", reason: "Five large buttons fit children with weak grip and stay under the 8-button limit." },
@@ -213,22 +209,21 @@ export const buildStages: Stage[] = [
     phase: "Performance",
     title: "375 points measured, about 1,130 expected on the track",
     summary:
-      "A 1 min 20 s video filmed off the track showed all four functions: driving, a whole bubble from the mouth, 3 wing cycles past 45° and the egg leaving under the tail. Louis wrote the performance section of the RP3 report and scored the run with the competition formula.",
+      "A 1 min 20 s video filmed off the track showed all four functions: driving, a whole bubble from the mouth, 3 wing cycles past 45° and the egg leaving under the tail. Louis wrote the performance section of the final design report and scored the run with the competition formula.",
     calcs: [
       {
         title: "Score from the filmed test",
         given: ["E = 1.5 (two LiPo cells)", "S1 = 150 (whole bubble), S2 = 100 (3 wing cycles)", "Circle stops, alignment and distance not measured off-track: 0", "Time not counted: 120 s"],
         steps: ["P = 1.5 × (150 + 0 + 100) + (120 − 120) + 0 + 0", "P = 375"],
         result: "375 points from what the video proves.",
-        source: "RP3 report, part 2.3 (calculations by Louis Zhang)",
-        proof: { src: `${D}proof-score.webp`, caption: "RP3 part 2.3, table 2: each term of P with the video time that proves it", kind: "document" },
+        source: "Final design report, performance (calculations by Louis Zhang)",
       },
       {
         title: "Expected score on the track",
         given: ["S1 = 300 and S2 = 300 if the robot stops in both circles and aligns", "Filmed sequence: 68 s", "D = 178 cm, the rules' maximum", "y = 1, egg target not tested: BONUS2 = 0"],
         steps: ["P = 1.5 × (300 + 0 + 300) + (120 − 68) + 178 + 0", "P = 900 + 52 + 178 = 1,130", "With the egg in the target: + 300 = 1,430"],
         result: "About 1,130 points once the run is repeated on the track. One cell would give E = 2 and raise the same run to 1,430, but two cells in series supply the 7.4 V the drive needs.",
-        source: "RP3 report, part 2.3; rules, scoring pages",
+        source: "Final design report, performance; rules, scoring pages",
       },
     ],
     stats: [
@@ -259,7 +254,7 @@ export const buildStages: Stage[] = [
     summary:
       "The team finished the robot and wrote a user spec booklet for the staff at Le Phare: what it does, a data sheet, eight setup and play steps, troubleshooting tables, spare parts with suppliers and an environmental review. Weighed with both cells, the robot is 1,498.5 g, 1.5 g under the limit.",
     points: [
-      "The remote moved to a printed PETG case on 4 AA cells: 225.7 g, against 330.5 g with the LiPo in the RP3 design.",
+      "The remote moved to a printed PETG case on 4 AA cells: 225.7 g, against 330.5 g with the LiPo in the final report design.",
       "Three XL6009 converters replaced the single LM2596 in the BOM: 9 V for the three DRV8833 boards, 5.5 V for the servos, 5 V for the ESP32 and the dongle.",
       "Draw is about 2 A per cell, 15 W on average, which gives about 1 h of continuous play.",
       "If the remote loses its signal, the robot stops.",

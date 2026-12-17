@@ -44,11 +44,11 @@ export const fullPortfolioPageTitles = [
   "Nursie, AI nurse assistant",
   "Nursie, alert pipeline and outcomes",
   "Autonomous reforestation robot",
-  "Dragon Robot",
-  "Dragon Robot, design decisions",
-  "Dragon Robot, CAD and fabrication",
-  "Dragon Robot, calculations and tests",
-  "Dragon Robot, wiring and firmware",
+  "Interactive Robot",
+  "Interactive Robot, design decisions",
+  "Interactive Robot, CAD and fabrication",
+  "Interactive Robot, calculations and tests",
+  "Interactive Robot, wiring and firmware",
 ];
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(

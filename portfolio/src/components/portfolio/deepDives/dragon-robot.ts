@@ -7,14 +7,14 @@ const D = "/media/dragon/deep/";
 
 
 /**
- * Dragon robot (MEC2105, Polytechnique Montréal, fall 2026), team Lola la Dragonne, 6 students.
- * Built from the RP1, RP2 and RP3 reports, the spec workbooks, the RP2 deck, the drawings, the ESP32 repo,
- * the user spec booklet of Dec. 3, 2026 and Louis's photos of the build (French, translated). Calculation pages and drawings stay in French as images.
+ * Interactive robot for the children at Le Phare (school project, Polytechnique Montréal, fall 2026), 6 students.
+ * Built from the three design reports, the spec workbooks, the drawings, the ESP32 repo, the user spec booklet of
+ * Dec. 3, 2026 and Louis's photos of the build, translated from French. Images keep English labels only.
  */
 const dive: TechDive = {
   heading: "From six concepts to a tested prototype",
   intro:
-    "A remote-controlled robot shaped like a dragon, built to entertain children with disabilities. The brief comes from Le Phare, a pediatric palliative care home in Montréal, and the finished robot and its remote are donated to it when the course ends. On a 122 × 183 cm track, the robot stops in circle 1 and releases at least one whole bubble from its mouth. It drives to circle 2, turns its whole body to face the child and flaps both wings 3 times. A bonus run drops a ping-pong egg in circle 3. Limits: 1.5 kg, $400 and 120 s. Six students built it from August to December 2026 and handed it over with a user spec booklet for the care home's staff.",
+    "An interactive robotic dragon for children receiving palliative care, designed with Le Phare Enfants et Familles, a pediatric palliative care home in Montréal. The finished robot and its remote are donated to Le Phare for the children to play with. On a 122 × 183 cm track, the robot stops in circle 1 and releases at least one whole bubble from its mouth. It drives to circle 2, turns its whole body to face the child and flaps both wings 3 times. A bonus run drops a ping-pong egg in circle 3. Limits: 1.5 kg, $400 and 120 s. Six students built it from August to December 2026 and handed it over with a user spec booklet for the care home's staff.",
   architecture: {
     flow:
       "A child presses one of 5 arcade buttons on the course remote. The radio dongle on the robot pulls the matching ESP32 pin to 0 V. A 5 ms loop reads the buttons, ramps the wheel speeds and steps the servos toward their targets. Drive and one mechanism can run at the same time, because no step blocks. Two 3.7 V LiPo cells feed three XL6009 converters: 9 V for the motor drivers, 5.5 V for the servos and 5 V for the ESP32 and the dongle. If the radio link drops, every pin reads released and the wheels stop.",
@@ -85,8 +85,7 @@ const dive: TechDive = {
         { value: "2.58 m", label: "route" },
       ],
       media: [
-        { src: `${D}course-route.webp`, caption: "Course plan from the RP2 deck: three circles, the child at X, 2,578 mm and 270° of turns", kind: "chart", shape: "wide" },
-        { src: `${D}spec-constraints.webp`, caption: "Spec sheet constraints: mass, cost and size, each with a level and a flexibility", kind: "document", shape: "wide" },
+        { src: `${D}course-route.webp`, caption: "Course plan: three circles, the child at X, 2,578 mm and 270° of turns", kind: "chart", shape: "wide" },
       ],
     },
     {
@@ -103,7 +102,7 @@ const dive: TechDive = {
       ],
       tables: [
         {
-          caption: "Pugh matrix, RP1 (CdC étape 1, reference = concept 1)",
+          caption: "Pugh matrix, scored against concept 1",
           head: ["Concept", "Drive / bubbles / wings / egg", "Weighted score", "Result"],
           rows: [
             ["5 Omnidirectional", "Ball casters / fan / motor and rod / belly trapdoor with pusher", "+12", "Kept"],
@@ -121,7 +120,6 @@ const dive: TechDive = {
         { src: `${D}sketch-legs.webp`, caption: "Drive option 1.4: legs, later dropped", kind: "sketch", shape: "wide" },
         { src: `${D}sketch-fan.webp`, caption: "Bubble option 2.1: a fan behind a soap ring", kind: "sketch", shape: "wide" },
         { src: `${D}sketch-dragon-side.webp`, caption: "Early pencil sketch of the dragon body", kind: "sketch", shape: "wide" },
-        { src: `${D}pugh-matrix.webp`, caption: "The Pugh matrix: concept 5 scores 12, concept 2 scores 11, the walker −36", kind: "document", shape: "wide" },
       ],
     },
     {
@@ -139,7 +137,7 @@ const dive: TechDive = {
       ],
       tables: [
         {
-          caption: "Weighted decision matrix, RP2 (CdC étape 2, MatriceDécision, rev. Oct. 5)",
+          caption: "Weighted decision matrix, revised Oct. 5",
           head: ["Criterion (weight)", "Dragon Bot", "Tracked", "Omnidirectional"],
           rows: [
             ["Travel time over 2.58 m (10)", "31.4 s → 0", "7.3 s → 8", "7.0 s → 8"],
@@ -180,7 +178,7 @@ const dive: TechDive = {
           given: ["Runs 6, 2 and 11: 100% power, 450 g added", "2 driven wheels: 12.23 s", "4 driven wheels: 6.28 s and 7.06 s"],
           steps: ["Mean with 4 wheels = (6.28 + 7.06) / 2 = 6.67 s", "Ratio = 12.23 / 6.67 = 1.83"],
           result: "Driving all 4 wheels made the 360° turn about 1.8 times faster at full load.",
-          source: "RP2 deck, rotation lab data table (slides 42 to 50)",
+          source: "Rotation lab data table, 20 runs",
           proof: { src: `${D}rotation-trials.webp`, caption: "The 20 runs: power, driven wheels, added mass and time for one turn", kind: "screenshot" },
         },
       ],
@@ -192,12 +190,12 @@ const dive: TechDive = {
     ...buildStages,
   ],
   sources: [
-    "RP1 report and spec workbook: spec sheet, morphological chart, Pugh matrix (French, translated)",
-    "RP2 deck and spec workbook: concept CAD, decision matrix, rotation lab data (French, translated)",
-    "RP3 report of Nov. 18, 2026: structure, hand calculations, wing tests, performance, BOM (French, translated)",
+    "First design report and spec workbook: spec sheet, morphological chart, Pugh matrix",
+    "Second design report: concept CAD, decision matrix, rotation lab data",
+    "Final design report of Nov. 18, 2026: structure, hand calculations, wing tests, performance, BOM",
     "Assembly drawings A, B, C and detail drawings 002, 004, 040; laser-cut layout",
     "ESP32 firmware repo: main.cpp, README and the 7 commits of Nov. 13 to Dec. 3, 2026",
-    "User spec booklet (cahier de spécifications) of Dec. 3, 2026: functions, data sheet, use, troubleshooting, spare parts, environmental review (French, translated)",
+    "User spec booklet of Dec. 3, 2026: functions, data sheet, use, troubleshooting, spare parts, environmental review",
     "Team task list of Nov. 19, 2026 and the time sheets",
     "Louis's photos of the build and the assembled robot",
   ],
