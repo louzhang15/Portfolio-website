@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, FileText, GitBranch, ExternalLink } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Download, FileText, GitBranch, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import type { PortfolioItem } from "@/lib/portfolio";
@@ -179,6 +179,13 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
               {link.label}
               <ArrowUpRight aria-hidden className="h-3.5 w-3.5 transition-transform duration-200 motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5" />
               <span className="sr-only">{opensIn(link.href)}</span>
+            </a>
+          ))}
+          {item.documents.filter((d) => d.download).map((d) => (
+            <a key={d.href} href={d.href} download className={BTN_GHOST}>
+              <Download aria-hidden className="h-4 w-4" />
+              Download the {d.label.replace(/ \(.*\)$/, "").toLowerCase()}
+              <span className="sr-only"> (PDF)</span>
             </a>
           ))}
         </div>
@@ -411,11 +418,15 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
               <ul className="mt-3 border-t border-[var(--border)]">
                 {item.documents.map((d) => (
                   <li key={d.href} className="border-b border-[var(--border)]">
-                    <a href={d.href} target="_blank" rel="noopener noreferrer" className="group flex min-h-[48px] items-center gap-3 text-[15px] text-[var(--text)]">
+                    <a href={d.href} {...(d.download ? { download: true } : { target: "_blank", rel: "noopener noreferrer" })} className="group flex min-h-[48px] items-center gap-3 text-[15px] text-[var(--text)]">
                       <FileText aria-hidden className="h-4 w-4 text-[var(--text-tertiary)]" />
                       <span className="flex-1">{d.label}</span>
-                      <ArrowUpRight aria-hidden className="h-4 w-4 text-[var(--accent-on-light)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      <span className="sr-only">{opensIn(d.href)}</span>
+                      {d.download ? (
+                        <Download aria-hidden className="h-4 w-4 text-[var(--accent-on-light)]" />
+                      ) : (
+                        <ArrowUpRight aria-hidden className="h-4 w-4 text-[var(--accent-on-light)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                      )}
+                      <span className="sr-only">{d.download ? "(downloads the file)" : opensIn(d.href)}</span>
                     </a>
                   </li>
                 ))}

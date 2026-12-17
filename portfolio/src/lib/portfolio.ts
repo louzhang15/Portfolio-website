@@ -24,7 +24,7 @@ export type PortfolioItem = {
   demo: string | null;
   image: string | null;
   gallery: string[];
-  documents: { label: string; href: string }[];
+  documents: { label: string; href: string; download?: boolean }[];
   links: { label: string; href: string; kind?: "demo" | "github" | "document" | "media" }[];
   metrics: string[];
   accent: string;
@@ -145,6 +145,7 @@ const mediaById: Record<
     // the finished-robot photos already show in the timeline's last stage, so no separate gallery
     gallery: [],
     links: [{ label: "Watch the test video", href: "https://youtube.com/shorts/owFSyaaGRc8", kind: "media" }],
+    documents: [{ label: "Spec booklet (PDF, in French)", href: "/media/dragon/dragon-robot-spec-booklet.pdf", download: true }],
     date: "Aug. – Dec. 2026",
     metrics: ["1,498.5 g weighed, limit 1,500 g", "$311.23 of the $400 budget", "375 points measured off the track", "4 functions shown in the filmed test"],
     accent: "#b4532a",
