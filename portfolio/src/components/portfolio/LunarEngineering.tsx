@@ -168,7 +168,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-[var(--text-tertiary)]">Sketches from the Stage 2 report, figures 1 to 3, labeled in French. Scores are the sum of the five teams’ matrices (annex F).</p>
+        <p className="mt-6 text-sm text-[var(--text-tertiary)]">Sketches from the Stage 2 report, figures 1 to 3, with labels translated to English. Scores are the sum of the five teams’ matrices (annex F).</p>
       </Chapter>
 
       <Chapter

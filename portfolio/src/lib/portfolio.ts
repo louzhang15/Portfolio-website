@@ -36,6 +36,11 @@ type RawPortfolioItem = Omit<PortfolioItem, "slug" | "gallery" | "documents" | "
 
 export const fullPortfolioPageTitles = [
   "Profile and skills",
+  "Interactive Robot",
+  "Interactive Robot, design decisions",
+  "Interactive Robot, CAD and fabrication",
+  "Interactive Robot, calculations and tests",
+  "Interactive Robot, wiring and firmware",
   "Lunar Transport System",
   "Lunar Transport System, structural checks and tube wall",
   "Lunar Transport System, integration and prototype",
@@ -44,11 +49,6 @@ export const fullPortfolioPageTitles = [
   "Nursie, AI nurse assistant",
   "Nursie, alert pipeline and outcomes",
   "Autonomous reforestation robot",
-  "Interactive Robot",
-  "Interactive Robot, design decisions",
-  "Interactive Robot, CAD and fabrication",
-  "Interactive Robot, calculations and tests",
-  "Interactive Robot, wiring and firmware",
 ];
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
