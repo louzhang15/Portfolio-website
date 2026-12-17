@@ -44,6 +44,7 @@ export const fullPortfolioPageTitles = [
   "Nursie, AI nurse assistant",
   "Nursie, alert pipeline and outcomes",
   "Autonomous reforestation robot",
+  "Dragon Robot",
 ];
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
