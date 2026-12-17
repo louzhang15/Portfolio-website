@@ -2,7 +2,7 @@
 
 import { useMotionValueEvent, useTransform } from "framer-motion";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
-import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES } from "@/lib/portfolio";
+import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPdfPage } from "@/lib/portfolio";
 import BookDeck, { PH, PW, SPREADS } from "./BookDeck";
 import PageViewer from "./PageViewer";
 import { btnGhostLight, btnPrimaryLight, useSmoothProgress, useReducedMotionSafe, stopsAttr } from "./stage";
@@ -95,7 +95,7 @@ function Intro() {
     <>
       <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">Engineering portfolio</h2>
       <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
-        Lunar Transport System, Nursie, and the Autonomous Reforestation Robot, with extra pages on design trade-offs, calculations, and hardware testing.
+        Design trade-offs, calculations, and hardware testing from the Lunar Transport System, Nursie, and the Autonomous Reforestation Robot.
       </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <a className={btnPrimaryLight} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer">
@@ -121,7 +121,7 @@ function StaticDeck({ id }: { id: string }) {
         <Intro />
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {fullPortfolioPages.map((src, i) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
+            <a key={src} href={portfolioPdfPage(i + 1)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
               <img src={src} alt={`Portfolio page ${i + 1}: ${PAGE_TITLES[i]}`} loading="lazy" decoding="async" className="aspect-[8.5/11] w-full object-contain" />
             </a>
           ))}
@@ -131,7 +131,7 @@ function StaticDeck({ id }: { id: string }) {
   );
 }
 
-/** Pages visible on spread `s`: cover alone, then [1|2], [3|4], [5|6], [7]. */
+/** The closed cover is followed by pairs of numbered pages. */
 const pagesOn = (s: number) => (s < 1 ? [] : [2 * s - 2, 2 * s - 1].filter((i) => i < fullPortfolioPages.length));
 
 function caption(visible: number[]) {

@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowUpRight, FileText, GitBranch, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { Fragment } from "react";
-import type { PortfolioItem } from "@/lib/portfolio";
+import { fullPortfolioPages, fullPortfolioPageTitles, portfolioPdfPage, type PortfolioItem } from "@/lib/portfolio";
 import { CONTACT, OpenTo } from "@/components/prototype/stage";
 import { FOCUS, photoFor } from "@/components/prototype/projectData";
 import LunarEngineering from "./LunarEngineering";
@@ -200,7 +200,16 @@ function Specs({ item }: { item: PortfolioItem }) {
 }
 
 function Gallery({ item, src }: { item: PortfolioItem; src: string[] }) {
-  const pages = src.some((s) => s.includes("/portfolio-pages/full/"));
+  const images = src.map((image, index) => {
+    const pdfIndex = fullPortfolioPages.indexOf(image);
+    return {
+      src: image,
+      page: pdfIndex >= 0,
+      href: pdfIndex >= 0 ? portfolioPdfPage(pdfIndex + 1) : image,
+      alt: pdfIndex >= 0 ? `Portfolio page ${pdfIndex + 1}: ${fullPortfolioPageTitles[pdfIndex]}` : `${item.title}, image ${index + 1}`,
+    };
+  });
+  const pages = images.some((image) => image.page);
   if (!src.length) return null;
   return (
     <section className="light mt-24 py-20 md:py-28">
@@ -215,19 +224,19 @@ function Gallery({ item, src }: { item: PortfolioItem; src: string[] }) {
           )}
         </div>
         <div className={`mt-10 grid gap-6 ${pages ? "mx-auto max-w-[940px]" : src.length > 1 ? "md:grid-cols-2" : ""}`}>
-          {src.map((s, i) => (
+          {images.map((image, i) => (
             <a
-              key={s}
+              key={image.src}
               data-lead={!pages && src.length % 2 === 1 && i === 0 ? "" : undefined}
-              href={s}
+              href={image.href}
               target="_blank"
               rel="noopener noreferrer"
               className="group block overflow-hidden rounded-[var(--radius-xl)] border border-[var(--border-light)] bg-white data-[lead]:md:col-span-2 shadow-[0_1px_0_rgba(0,0,0,.03),0_24px_48px_-28px_rgba(0,0,0,.28)] transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_1px_0_rgba(0,0,0,.03),0_36px_60px_-28px_rgba(0,0,0,.35)]"
             >
               <div className={pages ? "aspect-[8.5/11] p-2" : "aspect-[16/10] overflow-hidden group-data-[lead]:md:aspect-[2/1]"}>
                 <img
-                  src={s}
-                  alt={pages ? `${item.title}, portfolio page ${i + 1}` : `${item.title}, image ${i + 1}`}
+                  src={image.src}
+                  alt={image.alt}
                   width={pages ? 850 : 1600}
                   height={pages ? 1100 : 1000}
                   loading="lazy"

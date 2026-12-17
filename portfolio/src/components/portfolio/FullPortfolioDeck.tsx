@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, FileText } from "lucide-react";
-import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles } from "@/lib/portfolio";
+import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles, portfolioPdfPage } from "@/lib/portfolio";
 
 export default function FullPortfolioDeck() {
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -61,7 +61,7 @@ export default function FullPortfolioDeck() {
             {fullPortfolioPages.map((src, index) => (
               <a
                 key={src}
-                href={src}
+                href={portfolioPdfPage(index + 1)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group relative w-[78vw] shrink-0 snap-start sm:w-[260px] cursor-pointer"
