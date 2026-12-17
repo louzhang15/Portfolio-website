@@ -244,8 +244,8 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             />
             <Figure
               file="rail-detail-drawing.webp" width={1584} height={1224}
-              alt="CATIA V5 detail drawing C-101-1 of the 1000 mm prototype rail with its stepped 50 by 25 mm profile, drawn by Jacob Rusnak and checked by Louis Zhang."
-              caption="Rail drawing C-101-1 for the bench prototype (wood). Drawn by Jacob Rusnak, checked by me."
+              alt="CATIA V5 detail drawing C-101-1 of the 1000 mm prototype rail with its stepped 50 by 25 mm profile, checked by Louis Zhang."
+              caption="Rail drawing C-101-1 for the bench prototype (wood), checked by me."
               source="Mar. 30, 2025"
             />
           </div>
