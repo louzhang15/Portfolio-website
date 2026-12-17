@@ -9,9 +9,6 @@ export default function Internships() {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 grid gap-4 md:grid-cols-[0.8fr_1.2fr] md:items-end">
           <div>
-          <div className="mb-4 text-xs font-label uppercase tracking-widest text-[var(--color-primary)]">
-            Experience
-          </div>
           <h2 className="font-headline text-4xl font-extrabold leading-tight text-[var(--color-on-surface)]">
             Internships, from next stop to first fieldwork.
           </h2>
@@ -46,7 +43,7 @@ export default function Internships() {
                     <h3 className="font-headline text-2xl font-bold text-[var(--color-on-surface)] transition group-hover:text-[var(--color-primary)]">
                       {exp.title}
                     </h3>
-                    <p className="text-sm font-medium text-[var(--color-primary)]">{exp.subtitle}</p>
+                    <p className="text-sm font-medium text-[var(--color-primary)]">{exp.subtitle.split(" · ").join(", ")}</p>
                   </div>
                   <span className="rounded-full border border-[var(--color-outline-variant)] bg-[var(--color-surface-container)] px-3 py-1 text-xs font-bold text-[var(--color-on-surface-variant)]">
                     {exp.date}

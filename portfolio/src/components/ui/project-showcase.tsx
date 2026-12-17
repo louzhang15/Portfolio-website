@@ -126,7 +126,7 @@ export function ProjectShowcase({ projects }: ProjectShowcaseProps) {
                           : "text-[var(--color-on-surface-variant)]"
                       }`}
                     >
-                      {project.subtitle}
+                      {project.subtitle.split(" · ").join(", ")}
                     </p>
                   </div>
                   <span className="text-xs font-mono text-[var(--color-on-surface-variant)] tabular-nums shrink-0">

@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Archivo, JetBrains_Mono } from "next/font/google";
+import VideoOverlay from "@/components/MediaOverlay";
+import PdfOverlay from "@/components/PdfOverlay";
 import "./globals.css";
+
+// self-hosted and preloaded, with a metric-matched fallback, so headings do not re-wrap when the webfont arrives
+// optional: the fallback cannot copy Archivo's 125% width, so a late swap would re-wrap titles; a slow first visit keeps the fallback
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "optional" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains" });
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -16,12 +24,12 @@ export const metadata: Metadata = {
     template: "%s | Louis Zhang",
   },
   description:
-    "Mechanical & software engineering portfolio — projects spanning aerospace, robotics & electronics, and full-stack software. Internships at City of Montreal, Lockheed Martin, and Tesla. Includes a playable driving game version.",
+    "Mechanical & software engineering portfolio — projects spanning aerospace, robotics & electronics, and full-stack software. Internships at City of Montréal, Lockheed Martin, and Tesla. Includes a playable driving game version.",
   openGraph: {
     siteName: "Louis Zhang",
     title: "Louis Zhang — Engineering Portfolio",
     description:
-      "Aerospace, robotics, and software projects from an engineering student. Internships at Tesla, Lockheed Martin, and City of Montreal. Also a playable game.",
+      "Aerospace, robotics, and software projects from an engineering student. Internships at Tesla, Lockheed Martin, and City of Montréal. Also a playable game.",
     type: "website",
     url: "/",
     locale: "en_US",
@@ -38,7 +46,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Louis Zhang — Engineering Portfolio",
     description:
-      "Aerospace, robotics, and software projects. Internships at Tesla, Lockheed Martin, and City of Montreal.",
+      "Aerospace, robotics, and software projects. Internships at Tesla, Lockheed Martin, and City of Montréal.",
     images: ["/og-home.png"],
   },
 };
@@ -49,7 +57,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${archivo.variable} ${jetbrains.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -64,6 +72,8 @@ export default function RootLayout({
       </head>
       <body className="font-body bg-[var(--color-background)]">
         {children}
+        <VideoOverlay />
+        <PdfOverlay />
         <Analytics />
         <SpeedInsights />
       </body>

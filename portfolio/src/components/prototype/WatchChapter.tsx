@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { useMap, type Motion } from "./devices";
 import { LUNAR_PROJECT_HREF } from "./projectData";
-import { AVAILABILITY, BeatCopy, DeviceStage, btnGhostDark, btnPrimaryLight, withPads, useSmoothProgress, holdStops, stopsAttr, type Hold } from "./stage";
+import { AVAILABILITY, BeatCopy, DeviceStage, HeroBlueprint, btnGhostDark, btnPrimaryLight, withPads, useSmoothProgress, holdStops, stopsAttr, type Hold } from "./stage";
 
 const Watch3D = dynamic(() => import("./three/Watch3D"), { ssr: false });
 
@@ -69,6 +69,7 @@ export default function WatchChapter({ id }: { id: string }) {
     <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="white relative h-[240svh]">
       <DeviceStage
         shadow={shadow}
+        backdrop={<HeroBlueprint progress={p} />}
         overlay={
           <motion.div
             style={{ opacity: cue }}

@@ -254,11 +254,18 @@ html {
 ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
 ::-webkit-scrollbar-thumb { background: #00656f; border-radius: 3px; }
 
-/* ── Focus-visible for keyboard navigation ── */
-button:focus-visible, a:focus-visible {
-  outline: 2px solid #59eafb;
-  outline-offset: 2px;
+/* ── Focus-visible for keyboard navigation ──
+   In the base layer so component utilities (focus-visible:outline-*) win; graphite reads at 14:1 on the cream
+   and white grounds (the old cyan ring was 1.3:1). */
+@layer base {
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid #1d2321;
+    outline-offset: 2px;
+  }
 }
+
+::selection { background: rgba(212, 132, 47, 0.28); color: inherit; }
+:root { caret-color: #a35a14; }
 
 .material-symbols-outlined,
 .icon-lock {

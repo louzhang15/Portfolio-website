@@ -2,7 +2,7 @@
 
 import { CarFront } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import "./prototype.css";
 import DeckChapter from "./DeckChapter";
 import ExperienceChapter from "./ExperienceChapter";
@@ -14,16 +14,16 @@ import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
 import StepNav from "./StepNav";
-import { CONTACT, OpenTo, useWebGL, useReducedMotionSafe } from "./stage";
+import { CONTACT, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
   { label: "Intro", id: "chapter-intro" },
+  { label: "Experience", id: "chapter-experience" },
+  { label: "Wins", id: "chapter-wins" },
   { label: "Lunar Transport", id: "chapter-lunar" },
   { label: "Portfolio", id: "chapter-deck" },
   { label: "Skills", id: "chapter-skills" },
-  { label: "Experience", id: "chapter-experience" },
-  { label: "Wins", id: "chapter-wins" },
   { label: "Hardware", id: "chapter-projects" },
   { label: "Software", id: "chapter-software" },
 ];
@@ -83,10 +83,17 @@ function ChapterNav() {
   const current = chapters[active]?.label ?? (atContact ? "Contact" : "");
   // phones: the current chapter name opens a small menu of every chapter
   const [menu, setMenu] = useState(false);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!menu) return;
     const close = () => setMenu(false);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      close();
+      if (e.target instanceof Element && e.target.closest("#chapter-menu")) {
+        menuTrigger.current?.focus({ preventScroll: true });
+      }
+    };
     // tap outside the bar closes it (a fixed overlay can't be used: the bar's backdrop-filter contains it)
     const onTap = (e: PointerEvent) => !(e.target as Element).closest("header") && close();
     window.addEventListener("keydown", onKey);
@@ -101,10 +108,9 @@ function ChapterNav() {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-40 border-b backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300"
-      // solid frosted bar: a fade-to-transparent let page text show through behind the nav links
+      className="chapter-glass-nav fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300"
       style={{
-        background: light ? "rgba(var(--bg-light-rgb),.82)" : "rgba(var(--bg-rgb),.8)",
+        backgroundColor: light ? "rgba(var(--bg-light-rgb),.9)" : "rgba(var(--bg-rgb),.88)",
         borderColor: light ? "var(--border-light)" : "var(--border)",
       }}
     >
@@ -116,11 +122,11 @@ function ChapterNav() {
         Skip to projects
       </a>
       {/* quiet typographic bar: wordmark, text links, a hairline under the current chapter; no pills */}
-      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:px-10 xl:px-16">
-        <Link href="/" className="wide justify-self-start whitespace-nowrap text-[15px] tracking-tight" style={{ color: fg }}>
+      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:gap-4 sm:px-5 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
+        <Link href="/" className="wide inline-flex min-h-11 items-center justify-self-start whitespace-nowrap text-[15px] tracking-tight max-[359px]:text-[13px]" style={{ color: fg }}>
           Louis Zhang
         </Link>
-        <nav aria-label="Chapters" className="hidden h-full items-stretch lg:flex">
+        <nav aria-label="Chapters" className="hidden h-full items-stretch min-[1180px]:flex">
           {chapters.map((c, i) => {
             const on = i === active;
             // plain anchors: deep-linkable, work without JS; html scroll-behavior keeps the glide
@@ -144,50 +150,42 @@ function ChapterNav() {
         </nav>
         {/* phones: the bar names where you are; tapping it opens the chapter menu */}
         <button
+          ref={menuTrigger}
           type="button"
           onClick={() => setMenu((m) => !m)}
           aria-expanded={menu}
           aria-controls="chapter-menu"
           aria-label={`Sections, currently ${current}`}
-          className="flex min-h-[44px] items-center gap-1.5 whitespace-nowrap px-2 text-[13px] lg:hidden"
+          className="chapter-glass-trigger flex h-11 w-full min-w-11 max-w-36 items-center justify-center gap-1 justify-self-center px-1 text-[12px] min-[1180px]:hidden"
           style={{ color: menu ? fg : muted }}
         >
-          {current === "Lunar Transport" ? "Lunar" : current}
-          <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" className="transition-transform duration-200" style={{ transform: menu ? "rotate(180deg)" : undefined }}>
+          <span className="truncate">{current === "Lunar Transport" ? "Lunar" : current}</span>
+          <svg aria-hidden width="10" height="6" viewBox="0 0 10 6" className="shrink-0 transition-transform duration-200" style={{ transform: menu ? "rotate(180deg)" : undefined }}>
             <path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
         {/* step arrows, then contact (recruiters shouldn't have to scroll to the end to reach me). Phones keep the
             arrows; Contact is in the sections menu and at the foot of the page */}
-        <div className="flex items-center gap-3 justify-self-end md:gap-5">
+        <div className="flex items-center gap-1 justify-self-end sm:gap-3 md:gap-5">
           {/* the game is the other way in: always on screen, so nobody has to find it in the footer */}
           <Link
             href="/game"
             aria-label="Play the 3D game, the portfolio as a driving game"
-            className="nav-game group relative inline-flex min-h-[34px] items-center gap-2 overflow-hidden whitespace-nowrap rounded-[9px] px-3 text-[13px] font-semibold shadow-[0_6px_18px_-8px_rgba(212,132,47,0.8)] transition-[transform,box-shadow] duration-300 hover:-translate-y-px hover:shadow-[0_10px_24px_-8px_rgba(212,132,47,0.9)]"
-            style={{ background: "var(--accent)", color: "var(--accent-ink)" }}
+            className="nav-game group relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] font-semibold transition-[background-color,transform] duration-200 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[''] hover:-translate-y-px sm:px-3 lg:min-h-[34px]"
           >
-            {/* a light sweep every few seconds draws the eye without moving the layout (off for reduced motion) */}
-            <span aria-hidden className="nav-game-shine pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent" />
-            <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6" strokeWidth={2} />
+            <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[359px]:hidden" strokeWidth={2} />
             <span className="relative max-sm:hidden">Play the 3D game</span>
             <span className="relative sm:hidden">Play</span>
-            <span aria-hidden className="relative -ml-0.5 transition-transform duration-300 group-hover:translate-x-1 max-sm:hidden">
-              →
-            </span>
           </Link>
-          <StepNav chapters={stepChapters} color={muted} />
+          <StepNav chapters={stepChapters} color={muted} className="chapter-step-controls" />
           <a
             href="#contact"
             aria-current={atContact ? "location" : undefined}
-            className="group whitespace-nowrap text-[13px] font-medium max-lg:hidden"
+            className="group inline-flex min-h-11 items-center whitespace-nowrap text-[13px] font-medium max-[1179px]:hidden"
             style={{ color: fg }}
           >
             <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]" style={atContact ? { backgroundSize: "100% 1px" } : undefined}>
               Contact
-            </span>
-            <span aria-hidden className="ml-1 inline-block text-[var(--accent-on-light)] transition-transform duration-300 group-hover:translate-x-0.5">
-              →
             </span>
           </a>
         </div>
@@ -198,7 +196,7 @@ function ChapterNav() {
             id="chapter-menu"
             aria-label="Sections"
             // solid, not frosted: a backdrop-filter nested in the bar's own doesn't blur, so the page showed through
-            className="absolute inset-x-0 top-full border-b shadow-[0_24px_40px_-24px_rgba(0,0,0,0.25)] lg:hidden"
+            className="absolute inset-x-0 top-full border-b shadow-[0_24px_40px_-24px_rgba(0,0,0,0.25)] min-[1180px]:hidden"
             style={{ background: light ? "var(--bg-light)" : "var(--bg)", borderColor: light ? "var(--border-light)" : "var(--border)" }}
           >
             <ul className="px-5 py-2">
@@ -263,9 +261,9 @@ function FooterRecap() {
           </div>
         ))}
       </dl>
-      <nav aria-label="Back to a chapter" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[15px]">
+      <nav aria-label="Back to a chapter" className="mt-6 flex flex-wrap gap-x-5 text-[15px]">
         {chapters.map((c) => (
-          <a key={c.id} href={`#${c.id}`} className="text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline">
+          <a key={c.id} href={`#${c.id}`} className="inline-flex min-h-11 min-w-11 items-center text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline">
             {c.label}
           </a>
         ))}
@@ -279,18 +277,17 @@ function ContactFooter() {
     <footer id={CONTACT_ID} data-theme="light" className="white relative border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
       <div className="mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <div>
-          <h2 className="max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">Let&apos;s build the next one.</h2>
+          <h2 className="reveal-heading max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">
+<span className="block">Let&apos;s build the next one.</span>
+</h2>
           <p className="mt-5 max-w-xl text-lg text-[var(--text-secondary)]">
             Mechanical design, manufacturing engineering, mechatronics and robotics, from consumer hardware to batteries and aerospace.
           </p>
           <OpenTo className="mt-6" />
           {/* typographic contact: the address itself is the call to action, no button chrome */}
-          <a href={`mailto:${CONTACT.email}`} className="group mt-10 flex w-fit max-w-full items-baseline gap-3 text-[var(--text)]">
-            <span className="wide truncate bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.5rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
+          <a href={`mailto:${CONTACT.email}`} className="group mt-10 flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
+            <span className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
               {CONTACT.email}
-            </span>
-            <span aria-hidden className="text-[clamp(1.25rem,2.6vw,2rem)] text-[var(--accent-on-light)] transition-transform duration-300 group-hover:translate-x-1">
-              →
             </span>
           </a>
           {/* the marks themselves are the links: recognisable at a glance, quieter than a row of labelled buttons */}
@@ -312,18 +309,15 @@ function ContactFooter() {
               </li>
             ))}
             <li className="ml-4">
-              <a href="/game" className="group inline-flex items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
+              <a href="/game" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
                 Game version
-                <span aria-hidden className="text-[var(--accent-on-light)] transition-transform duration-200 group-hover:translate-x-0.5">
-                  →
-                </span>
               </a>
             </li>
           </ul>
         </div>
         <FooterRecap />
         <p className="mt-10 border-t border-[var(--border)] pt-6 text-sm text-[var(--text-tertiary)] lg:col-span-2 lg:mt-8">
-          Louis Zhang · Mechanical engineering, Polytechnique Montréal
+          Louis Zhang, Mechanical engineering, Polytechnique Montréal
         </p>
       </div>
     </footer>
@@ -334,17 +328,25 @@ export default function DeviceEcosystem() {
   // reduced motion or no WebGL: static layouts with the CSS device drawings
   const webgl = useWebGL();
   const reduced = useReducedMotionSafe() || !webgl;
+  // after a mid-scroll swap to the static layouts, put the reader back in the same chapter at the same depth
+  useLayoutEffect(() => {
+    const a = takeSwapAnchor();
+    const el = a && document.getElementById(a.id);
+    if (!a || !el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top + a.at * el.offsetHeight - window.innerHeight / 2), behavior: "instant" });
+  }, [reduced]);
   return (
     <main className="proto min-h-screen overflow-x-clip">
       <span data-token-source className="on-dark hidden" />
       <Loader static={reduced} />
       <ChapterNav />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
+      <ExperienceChapter id="chapter-experience" />
+      <WinsChapter id="chapter-wins" />
       <LunarChapter id="chapter-lunar" />
       <DeckChapter id="chapter-deck" />
       {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
-      <ExperienceChapter id="chapter-experience" />
-      <WinsChapter id="chapter-wins" />
       <ProjectsChapter
         id="chapter-projects"
         groups={["Hardware & robotics"]}

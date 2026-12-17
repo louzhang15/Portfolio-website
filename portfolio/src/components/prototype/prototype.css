@@ -1,4 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 /* Design tokens from DESIGN.md §2–3, scoped to the prototype so the live site is untouched. */
 .proto {
@@ -69,10 +68,10 @@
   --radius-2xl: 18px;
 
   /* Type: overriding Tailwind's font vars re-points font-mono / font-headline inside the prototype */
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-headline: var(--font-display);
-  --font-body: "Archivo", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-body: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 
   background: var(--bg);
   color: var(--text);
@@ -150,6 +149,32 @@ body:has(.proto) {
 @media (orientation: landscape) and (max-height: 500px) {
   .proto .sticky .phone-tall-only,
   .proto .sticky .phone-roomy-only { display: none !important; }
+}
+
+/* Keep the company links and primary actions in view when the intro is pinned. */
+@media (max-width: 767px) and (max-height: 600px) and (orientation: portrait) {
+  .proto .sticky .intro-hero-copy { bottom: 3.5rem; }
+  .proto .sticky .intro-hero-actions { margin-top: 0.75rem; }
+  .proto #chapter-intro .device-stage-visual {
+    transform: translateY(-0.75rem) scale(0.78);
+    transform-origin: center top;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .proto #chapter-intro .device-stage-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: minmax(0, 1fr);
+    padding-block: 3.5rem 0.5rem;
+  }
+  .proto #chapter-intro .device-stage-copy { grid-area: 1 / 1; height: 100%; }
+  .proto #chapter-intro .device-stage-visual { grid-area: 1 / 2; margin-bottom: 0; }
+  .proto .intro-hero-copy h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
+  .proto .intro-hero-copy > p,
+  .proto .intro-hero-copy .intro-internships,
+  .proto .intro-hero-copy .intro-hero-actions { margin-top: 0.5rem; }
+  .proto .intro-hero-copy > p { font-size: 0.875rem; line-height: 1.4; }
+  .proto .intro-hero-copy .intro-internship-mark { height: 1.75rem; }
 }
 
 /* Light spec-sheet chapters */
@@ -244,13 +269,137 @@ body:has(.proto) {
   .proto .step-nudge svg { animation: none; }
 }
 
-/* top bar "Play the 3D game": a sheen crosses the button every few seconds */
-@keyframes nav-game-shine {
-  0%, 72% { transform: translateX(0) skewX(-12deg); }
-  100% { transform: translateX(420%) skewX(-12deg); }
+.proto .hero-glass-action,
+.proto .chapter-glass-trigger,
+.proto .nav-game {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.35);
 }
-/* three passes, then it rests: a link used on every visit shouldn't keep moving */
-.nav-game-shine { animation: nav-game-shine 5.5s ease-in-out 1.2s 3; }
-@media (prefers-reduced-motion: reduce) {
-  .nav-game-shine { animation: none; display: none; }
+
+.proto .hero-glass-primary {
+  color: var(--bg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent 65%) var(--text);
+}
+
+.proto .hero-glass-primary:hover { background-color: #343438; }
+
+.proto .hero-glass-secondary {
+  color: var(--text);
+  background-color: rgba(var(--bg-rgb), 0.72);
+  backdrop-filter: blur(6px);
+}
+
+.proto .hero-glass-secondary:hover {
+  background-color: var(--surface);
+  border-color: var(--border-hover);
+}
+
+.proto .chapter-glass-nav {
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(12px) saturate(125%);
+}
+
+.proto .chapter-glass-trigger { background-color: rgba(var(--bg-rgb), 0.42); }
+.proto .chapter-glass-trigger[aria-expanded="true"] { background-color: var(--surface); }
+
+.proto .nav-game {
+  color: var(--accent-ink);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), transparent 70%) var(--accent);
+}
+
+.proto .nav-game:hover { background-color: var(--accent-hover); }
+
+.proto .chapter-step-controls {
+  border-radius: var(--radius-lg);
+  background-color: rgba(var(--bg-rgb), 0.56);
+  box-shadow: inset 0 0 0 1px var(--border), inset 0 1px rgba(255, 255, 255, 0.65);
+}
+
+.proto .hero-glass-action:focus-visible,
+.proto .chapter-glass-nav :focus-visible { outline-color: var(--accent-on-light); }
+
+/* ---------------------------------------------------------------- browser surfaces, themed from the palette */
+html:has(.proto) {
+  scrollbar-color: var(--mat-alu-mid, #9a9aa0) transparent;
+  accent-color: #d4842f;
+}
+html:has(.proto)::-webkit-scrollbar { width: 10px; }
+html:has(.proto)::-webkit-scrollbar-track { background: transparent; }
+html:has(.proto)::-webkit-scrollbar-thumb {
+  background: #b8b8bd;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
+.proto ::selection { background: rgba(var(--accent-rgb), 0.28); color: var(--text); }
+.proto input,
+.proto textarea { caret-color: var(--accent-on-light); }
+
+/* ---------------------------------------------------------------- heading mask reveal
+   Chapter headings rise out of a fixed mask line as they scroll into view (a clip-path reveal). The window stays
+   put and the type moves through it. Scroll-driven CSS where supported; everywhere else the heading just shows. */
+.proto .reveal-mask,
+.proto .reveal-heading {
+  /* room for descenders and the italic overhang, so a resting heading is never cropped */
+  clip-path: inset(-0.1em -0.25em -0.22em -0.25em);
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .proto .reveal-heading { view-timeline: --heading block; }
+    .proto .reveal-heading > span {
+      animation: heading-rise linear both;
+      animation-timeline: --heading;
+      animation-range: entry 0% entry 85%;
+    }
+  }
+}
+@keyframes heading-rise {
+  from { translate: 0 115%; }
+  to { translate: 0 0; }
+}
+
+/* ---------------------------------------------------------------- exploded-view hotspots
+   Hovering a callout lifts its layer out of the stack (core.tsx) and turns the label into a dark spec card. */
+.proto .callout-hot {
+  transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1), color 180ms, box-shadow 180ms;
+  border-radius: 10px;
+  padding: 6px 10px 6px 8px;
+  margin: -6px -10px -6px -8px;
+}
+.proto .callout-hot[data-hot="true"] {
+  background: var(--mat-graphite);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.45);
+}
+.proto .callout-hot[data-hot="true"] .callout-name { color: #f5f5f7; }
+.proto .callout-hot[data-hot="true"] .callout-dim { color: #a1a1a6; }
+
+/* ---------------------------------------------------------------- hero blueprint, revealed under the pointer */
+.proto .hero-blueprint {
+  background-image:
+    linear-gradient(rgba(var(--accent-rgb), 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--accent-rgb), 0.34) 1px, transparent 1px),
+    linear-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.09) 1px, transparent 1px);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+  -webkit-mask-image: radial-gradient(240px 240px at var(--bx, -999px) var(--by, -999px), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  mask-image: radial-gradient(240px 240px at var(--bx, -999px) var(--by, -999px), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 100%);
+  opacity: var(--bo, 0);
+  transition: opacity 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ---------------------------------------------------------------- phones: cheaper compositing while scrolling
+   iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
+   Touch screens keep the bar's 90% fill without the blur; the look is the same at a glance and scrolling stays at 60 fps. */
+@media (pointer: coarse) {
+  .proto .chapter-glass-nav {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .proto .hero-glass-secondary {
+    backdrop-filter: none;
+    background-color: rgba(var(--bg-rgb), 0.92);
+  }
 }

@@ -24,18 +24,21 @@ export async function generateMetadata({ params }: PageProps) {
   if (!item) return { title: "Portfolio Item" };
 
   const ogImage = item.image ?? "/og-home.png";
+  const text = item.details.replace(/\s+/g, " ").trim();
+  // link previews show about 155 characters: cut at a word, never mid-word
+  const description = text.length <= 155 ? text : `${text.slice(0, 154).replace(/\s+\S*$/, "").replace(/[,;:.]$/, "")}…`;
   return {
     title: item.title, // the root layout's template appends " | Louis Zhang"
-    description: item.details.replace(/\s+/g, " ").trim().slice(0, 155),
+    description: description,
     openGraph: {
       title: item.title,
-      description: item.details.replace(/\s+/g, " ").trim().slice(0, 155),
+      description: description,
       images: [{ url: ogImage, alt: item.title }],
     },
     twitter: {
       card: "summary_large_image",
       title: item.title,
-      description: item.details.replace(/\s+/g, " ").trim().slice(0, 155),
+      description: description,
       images: [ogImage],
     },
   };

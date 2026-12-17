@@ -2,149 +2,10 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PortfolioItem } from "@/lib/portfolio";
+import { ScrollX } from "./deepDives/TechTimeline";
+import { chapters, chapterNumber, leadStats, leadDuties, TIMELINE_DAYS, phases, milestones, months, concepts, TOP_SCORE, massLedger, MAX_KG, reviews, railProblems, interfaces, checks, reportFlags, myFlags, type ChapterId } from "./lunarData";
 
-// Every number on this page comes from Team C1's design records (Polytechnique Montréal, AER/MEC1110, winter 2025).
-
-const chapters = [
-  ["lunar-leadership", "Team & schedule"],
-  ["lunar-concept", "Sketches & trade-offs"],
-  ["lunar-evolution", "Design iterations"],
-  ["lunar-rails", "Telescoping rails"],
-  ["lunar-interfaces", "Interfaces"],
-  ["lunar-calculations", "Calculations"],
-  ["lunar-prototype", "Prototype tests"],
-  ["lunar-retro", "Looking back"],
-] as const;
-
-type ChapterId = (typeof chapters)[number][0];
-const chapterNumber = (id: ChapterId) => chapters.findIndex(([cid]) => cid === id) + 1;
-
-const leadStats = [
-  ["3", "design reviews presented"],
-  ["4", "partner teams integrated"],
-  ["12 weeks", "from role split to final review"],
-  ["30%", "under Stage 3 forecast, simulated billing"],
-];
-
-const leadDuties = [
-  "Split the roles in week one by matching tasks to skills: statics, CATIA V5 drafting, 3D printing and fabrication, Fusion 360 FEA.",
-  "Built and ran the schedule through all three stages, from the needs analysis to the prototype demonstration.",
-  "Modeled parts in CATIA V5 and merged teammates’ part files into one assembly.",
-  "Checked the detail drawings before fabrication, including rail drawing C-101-1.",
-  "Co-presented the structure and integration work at the final review.",
-];
-
-// Timeline in days from Jan. 19, 2025 (week 1) to Apr. 20, 2025.
-const TIMELINE_DAYS = 91;
-const phases = [
-  { name: "Needs and functions", start: 0, end: 18 },
-  { name: "Ideas and concept selection", start: 18, end: 52 },
-  { name: "Detailed design and fabrication", start: 52, end: 87 },
-];
-const milestones = [
-  { day: 19, label: "Stage 1 report", date: "Feb. 7" },
-  { day: 37, label: "Concept review", date: "Feb. 25" },
-  { day: 57, label: "Stage 2 report", date: "Mar. 17" },
-  { day: 70, label: "Drawings released", date: "Mar. 30" },
-  { day: 86, label: "Final review", date: "Apr. 15" },
-];
-const months = [
-  { day: 0, label: "Jan." },
-  { day: 13, label: "Feb." },
-  { day: 41, label: "Mar." },
-  { day: 72, label: "Apr." },
-];
-
-const concepts = [
-  {
-    name: "Cableway", score: 197,
-    file: "concept-cableway.webp", width: 814, height: 522,
-    alt: "Sketch of a cable strung from the greenhouse dome to the habitat, with a gondola carrying the produce compartment.",
-    tradeoff: "Fast and mechanically simple. The cable needs holes through the airlocks, and dust builds up on it.",
-  },
-  {
-    name: "Tube with rails", score: 251, selected: true,
-    file: "concept-sketch-tube.webp", width: 882, height: 510,
-    alt: "Sketch of a tube on supports between the greenhouse and the habitat, with a cart running on rails inside.",
-    tradeoff: "A fixed, enclosed route that keeps the produce out of the dust. Deployment and installation are the hard part.",
-  },
-  {
-    name: "Rover", score: 206,
-    file: "concept-sketch-rover.webp", width: 918, height: 499,
-    alt: "Sketch of a box-shaped rover with solar panels, a docking arm, a compartment housing, and motors.",
-    tradeoff: "Handles uneven ground, with complex mechanisms exposed to dust and a lot of control software.",
-  },
-];
-const TOP_SCORE = 251;
-
-const massLedger = [
-  { label: "Concept review", detail: "Titanium, one piece", kg: 106.3 },
-  { label: "Stage 2 review", detail: "Aluminum, two telescoping sections", kg: 80 },
-  { label: "Stage 3 design", detail: "1 cm aluminum wall set by the thermal team", kg: 185 },
-  { label: "Proposed fix", detail: "0.5 cm wall, agreed with the thermal team", kg: 95, proposed: true },
-];
-const MAX_KG = 185;
-
-const reviews = [
-  {
-    stage: "Concept review", date: "Feb. 25, 2025",
-    file: "evolution-cdr-assembly.webp", width: 843, height: 430,
-    alt: "CATIA assembly of the single-piece tube on support legs, with the wagon and compartment at the open end and a sealed end cap beside it.",
-    points: ["Grade 2 titanium shell, 46 cm outside diameter.", "Three pairs of legs raise the tube to the airlock openings.", "Two rails guide the wagon on a fixed path."],
-    next: "Titanium is costly and hard to weld, and every leg joint was a weld. A single 3 m tube was also hard to launch and carry.",
-  },
-  {
-    stage: "Stage 2 review", date: "Mar. 2025",
-    file: "evolution-stage2-assembly.webp", width: 931, height: 507,
-    alt: "CATIA model of the tube split into two telescoping sections on support legs, with a solar panel on a mast at one end.",
-    points: ["6061 aluminum replaced titanium.", "Two 1.52 m sections slide into each other.", "Nested rails, welded legs, and a 35° solar panel mast."],
-    next: "Splitting the tube made it stowable. It also created a sliding joint, a break in the rails, and a new dust seal.",
-  },
-  {
-    stage: "Final review", date: "Apr. 15, 2025",
-    file: "evolution-final-aluminum.webp", width: 1216, height: 580,
-    alt: "CATIA model of the final telescoping aluminum tube with angled support legs and carry handles on top.",
-    points: ["6061-T6 aluminum structure.", "Handles so two astronauts can carry and place each section.", "0.65 m³ deployed, 0.38 m³ stowed for launch."],
-    next: "The thermal team’s 1 cm wall pushed the mass to 185 kg. Chapter 8 covers the fix.",
-  },
-];
-
-const railProblems = [
-  { q: "How do the legs join the tube?", a: "Welded joints, which also favored aluminum over titanium." },
-  { q: "How do the two sections slide without binding?", a: "Three grooves on the outer tube and three tabs on the inner tube, with powdered graphite on the bench prototype." },
-  { q: "How do the rails stay supported when the tube extends?", a: "Each solid rail is fixed in the outer tube wall at one end and slides inside a hollow rail on the inner tube at the other." },
-];
-
-const interfaces = [
-  { team: "CSA brief", need: "A 3 m route between two airlocks.", answer: "Tube height adjusted by 4 cm so the opening lines up with each airlock." },
-  { team: "C2 · Produce compartment", need: "A sealed compartment that rides in the wagon.", answer: "Compartment and wagon sized to fit the tube’s clear diameter above the rails." },
-  { team: "C3 · Transfer and docking", need: "Conveyors that hand the compartment from wagon to airlock.", answer: "Wagon stops level with each airlock conveyor, so alignment became a structural requirement." },
-  { team: "C4 · Propulsion and power", need: "Wheel profile and spacing, power to the motors, a solar panel mount.", answer: "Rail profile follows the wheel, spacing is adjustable, the rails carry power, and a threaded mast lifts the panels above the regolith." },
-  { team: "C5 · Thermal and dust", need: "Insulation inside the shell, a seal at the sliding joint, 50 cm of regolith on top.", answer: "Aluminum wall with space for 1 cm of multilayer insulation, and a flexible seal at the joint." },
-];
-
-const checks = [
-  ["Leg stress on the Moon, tube loaded", "0.0535 MPa", "0.02%"],
-  ["Leg stress on Earth, tube loaded", "0.324 MPa", "0.14%"],
-  ["Shell stress at 4 g launch, axial", "0.47 MPa", "0.20%"],
-];
-
-const reportFlags = [
-  ["185 kg, mostly from the 1 cm wall.", "Agree a 0.5 cm wall with the thermal team. The report estimated about 95 kg."],
-  ["The stepped rail profile needs custom machining.", "Redesign it around standard aluminum extrusions."],
-  ["The sliding shell parts need special machining.", "Evaluate certified metal 3D printing for those parts."],
-  ["Installation takes several steps on the Moon.", "Install the subsystems inside the tube before launch."],
-];
-
-const myFlags = [
-  ["The 1.5 factor was applied twice: once to the loads, again to the allowable (240 ÷ 1.5 = 160 MPa). The report then scaled 160 MPa by lunar gravity to 26.42 MPa, but yield strength does not change on the Moon.", "Apply the factor once and compare to 240 MPa yield. The table above does this. The conclusion holds; the method was wrong."],
-  ["The 50 cm regolith cover never entered a load case. At about 1,500 kg/m³ it weighs several times the 185 kg tube.", "Check the legs and the shell (ring crushing) under the buried load."],
-  ["Welding drops 6061-T6 to roughly half its yield strength near the joint. Our checks used the parent metal value.", "Use the as-welded allowable at every leg joint, or plan a post-weld heat treatment."],
-  ["Graphite needs moisture to lubricate, so it stops working in vacuum.", "Use MoS₂ or a PTFE liner at the sliding joint of a flight design."],
-  ["With stresses under 1% of yield, strength never sized the legs.", "Size them for buckling, stiffness, and handling loads, then cut mass."],
-  ["The reported rail stress has a units inconsistency. The moment calculation is traceable, but the reported stress needs a separate check.", "Recompute stress from the actual section modulus, using consistent units throughout."],
-  ["The bench test recorded no deflection, only that nothing visibly bent.", "Instrument the next test with a dial gauge and compare against the beam model."],
-];
+// Every number on this page comes from the structure team's design records (Polytechnique Montréal, AER/MEC1110, winter 2025).
 
 function Figure({ file, width, height, alt, caption, source, className = "" }: {
   file: string; width: number; height: number; alt: string; caption: string; source: string; className?: string;
@@ -195,7 +56,8 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
       </header>
 
       <nav aria-label="Lunar case study chapters" className="z-30 mt-10 border-y border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur md:sticky md:top-12">
-        <ol className="mx-auto grid w-full max-w-[1352px] grid-cols-2 gap-px px-5 py-2 md:flex md:gap-1 md:overflow-x-auto md:px-10 xl:px-16">
+        <ScrollX label="Chapters" fade="from-[var(--bg)]" hint={false}>
+        <ol className="mx-auto grid w-full max-w-[1352px] grid-cols-2 gap-px px-5 py-2 md:flex md:gap-1 md:px-10 xl:px-16">
           {chapters.map(([id, label], i) => (
             <li key={id} className="shrink-0">
               <a href={`#${id}`} className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-[var(--text)] underline decoration-[var(--border-hover)] underline-offset-4 hover:bg-[var(--bg-light)] md:px-3">
@@ -204,12 +66,13 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             </li>
           ))}
         </ol>
+        </ScrollX>
       </nav>
 
       <Chapter
         id="lunar-leadership"
         title="Running the team"
-        lede={<p>I coordinated Team C1’s schedule and worked on the structural CAD and subsystem interfaces. The hardest part was keeping our structure current while the four partner teams refined their designs.</p>}
+        lede={<p>I coordinated the structure team’s schedule and worked on the structural CAD and subsystem interfaces. The hardest part was keeping our structure current while the four partner teams refined their designs.</p>}
       >
         <dl className="grid grid-cols-2 gap-x-6 md:grid-cols-4">
           {leadStats.map(([value, label]) => (
@@ -305,7 +168,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-sm text-[var(--text-tertiary)]">Sketches from the Stage 2 report, figures 1 to 3, labeled in French. Scores are the sum of the five teams’ matrices (annex F).</p>
+        <p className="mt-6 text-sm text-[var(--text-tertiary)]">Sketches from the Stage 2 report, figures 1 to 3, with labels translated to English. Scores are the sum of the five teams’ matrices (annex F).</p>
       </Chapter>
 
       <Chapter
@@ -345,7 +208,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-[var(--text-secondary)]">
                 {r.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
-              <p className="mt-4 border-l-2 border-[var(--accent-on-light)] pl-3 text-[15px] leading-relaxed text-[var(--text)]">{r.next}</p>
+              <p className="mt-4 rounded-[10px] bg-[rgba(var(--accent-rgb),0.07)] px-3 py-2 text-[15px] leading-relaxed text-[var(--text)]">{r.next}</p>
             </li>
           ))}
         </ol>
@@ -372,7 +235,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               <p>The rails double as the power path to the wagon, which is why their profile is custom. Standard extrusions are the obvious next step.</p>
             </div>
           </div>
-          <div className="grid gap-8 lg:sticky lg:top-28 lg:self-start">
+          <div className="grid gap-8">
             <Figure
               file="telescopic-assembly-cad.webp" width={1138} height={816}
               alt="Exploded engineering line drawing showing the two tube sections and their rails along the same deployment axis."
@@ -381,8 +244,8 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             />
             <Figure
               file="rail-detail-drawing.webp" width={1584} height={1224}
-              alt="CATIA V5 detail drawing C-101-1 of the 1000 mm prototype rail with its stepped 50 by 25 mm profile, drawn by Jacob Rusnak and checked by Louis Zhang."
-              caption="Rail drawing C-101-1 for the bench prototype (wood). Drawn by Jacob Rusnak, checked by me."
+              alt="CATIA V5 detail drawing C-101-1 of the 1000 mm prototype rail with its stepped 50 by 25 mm profile, checked by Louis Zhang."
+              caption="Rail drawing C-101-1 for the bench prototype (wood), checked by me."
               source="Mar. 30, 2025"
             />
           </div>
@@ -417,10 +280,9 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             <p className="mt-4 text-[15px] text-[var(--text-secondary)]">The wheel was the tightest of these: the rail spacing stayed adjustable, with a wheel-to-rail clearance target under 2 mm.</p>
           </div>
           <Figure
-            className="lg:sticky lg:top-28 lg:self-start"
-            file="wheel-rail-interface-clean.webp" width={1400} height={611}
+                        file="wheel-rail-interface-clean.webp" width={1400} height={611}
             alt="Section view of the wagon axle with its two wheels seated in the stepped rails, with dimensions marked."
-            caption="Wheel-to-rail interface. The wheel spacing from C4 set the rail spacing."
+            caption="Wheel-to-rail interface. The propulsion team’s wheel spacing set the rail spacing."
             source="Stage 2 review, figure 1.10"
           />
         </div>
@@ -466,8 +328,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             <p className="text-sm text-[var(--text-tertiary)]">Stresses from the Stage 3 report, annex J table 17 and abstract. Yield shares computed here.</p>
           </div>
           <Figure
-            className="lg:sticky lg:top-28 lg:self-start"
-            file="rail-load-hand-calculation.webp" width={667} height={419}
+                        file="rail-load-hand-calculation.webp" width={667} height={419}
             alt="Handwritten rail free-body diagram with a centered load, support reaction equations, and a shear force plot."
             caption="Original free-body diagram, reactions, and shear plot."
             source="Critical-part mechanics worksheet, Apr. 1, 2025"
@@ -489,7 +350,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
           />
           <div className="space-y-8 lg:pt-2">
             <dl className="grid grid-cols-1 gap-x-4 sm:grid-cols-3">
-              {[["3 / 3", "wagon trials passed"], ["1.90 mm", "largest wheel clearance, target < 2 mm"], ["2.8×", "bench load over the GEVS test load, wood mock-up"]].map(([value, label]) => (
+              {[["3 / 3", "wagon trials passed"], ["1.90 mm", "largest wheel clearance, target < 2 mm"], ["6.0 kg", "held 5 min on the wood mock-up rails"]].map(([value, label]) => (
                 <div key={label} className={STAT_CELL}>
                   <dt className="mt-2 text-sm text-[var(--text-tertiary)]">{label}</dt>
                   <dd className="wide text-[clamp(1.25rem,2.4vw,1.75rem)] leading-none tabular-nums text-[var(--text)]">{value}</dd>
@@ -498,7 +359,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             </dl>
             <div className={PROSE}>
               <p>Clearance measured 1.85 to 1.90 mm across three wagon runs, and the wagon advanced every time. A separate continuity check confirmed the rails could carry power to the wagon.</p>
-              <p>The wooden rails held four loads from 4.8 to 6.0 kg for five minutes each with no visible deformation. The lunar limit load is 17.0 N (10.5 kg × 1.62 m/s²), so the GEVS test load is 21.3 N. The 6 kg step (59 N) is 2.8 times that. We did not measure deflection, so the test shows the mock-up held. It does not prove the beam model.</p>
+              <p>The wooden rails held four loads from 4.8 to 6.0 kg for five minutes each with no visible deformation. The lunar limit load is 17.0 N (10.5 kg × 1.62 m/s²), so the GEVS test load is 21.3 N. The 6 kg step put 59 N on a scale model made of wood, so it is not a direct comparison with the aluminium design. We did not measure deflection, so the test shows the mock-up held. It does not prove the beam model.</p>
             </div>
             <div className="flex flex-wrap gap-3">
               {demos.map((demo) => (
