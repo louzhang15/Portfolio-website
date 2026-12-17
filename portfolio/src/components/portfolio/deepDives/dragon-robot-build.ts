@@ -250,7 +250,7 @@ export const buildStages: Stage[] = [
         src: `${D}electrical-architecture.webp`,
         caption: "Electrical architecture: remote to dongle to ESP32 pins, three DRV8833 drivers and three servos, fed by two LiPo cells through three XL6009 boost converters",
         kind: "drawing",
-        shape: "wide",
+        span: "row",
       },
       ...buildPhotos,
     ],

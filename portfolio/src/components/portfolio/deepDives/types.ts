@@ -12,6 +12,8 @@ export type Media = {
   kind?: "photo" | "sketch" | "drawing" | "render" | "screenshot" | "chart" | "document";
   /** frame shape; drawings and documents are shown whole, photos fill the frame */
   shape?: "wide" | "tall" | "square";
+  /** "row" spans the whole media grid and keeps the image's own shape (large diagrams) */
+  span?: "row";
 };
 
 /** A calculation worked step by step, with the page it came from as proof. */
