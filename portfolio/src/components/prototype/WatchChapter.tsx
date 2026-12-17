@@ -50,6 +50,7 @@ const beats = withPads([
     end: 1,
     title: "Every product is an assembly.",
     body: "Band, sensors, cell, board, case, glass: each layer is its own engineering problem.",
+    note: "Next up: the 14-page Louis Zhang - Portfolio document — keep scrolling down to read every project in full.",
   },
 ]);
 

@@ -124,10 +124,10 @@ function EndPaper({ active }: { active: boolean }) {
       <span className="h-1 w-10 rounded-full bg-[var(--accent)]" />
       <div>
         <p className="mt-3 text-[1.9rem] font-semibold leading-[1.05] text-[var(--text-on-light)]">
-          The full portfolio
+          Louis Zhang - Portfolio
         </p>
         <p className="mt-3 text-[14px] leading-[1.5] text-[var(--text-on-light-secondary)]">
-          Every project at full resolution in one PDF.
+          Every project at full resolution in one 14-page PDF — or scroll down to read each project.
         </p>
         <div className="mt-6">
           {/* the book is drawn scaled down: an invisible extension keeps the tap area at 44px or more */}
