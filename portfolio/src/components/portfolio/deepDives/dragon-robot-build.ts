@@ -245,7 +245,15 @@ export const buildStages: Stage[] = [
       "The two 1S cells have no balance lead, so each one is charged alone on a 1S charger.",
       "All grounds are common, and the servos never draw from the ESP32's 3.3 V pin.",
     ],
-    media: buildPhotos,
+    media: [
+      {
+        src: `${D}electrical-architecture.webp`,
+        caption: "Electrical architecture: remote to dongle to ESP32 pins, three DRV8833 drivers and three servos, fed by two LiPo cells through three XL6009 boost converters",
+        kind: "drawing",
+        shape: "wide",
+      },
+      ...buildPhotos,
+    ],
   },
   {
     date: "Dec. 3, 2026",
