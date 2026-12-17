@@ -56,16 +56,17 @@ export const fullPortfolioPages = fullPortfolioPageTitles.map(
 );
 
 export const fullPortfolioDocument = {
-  label: "Engineering portfolio PDF",
-  href: "/media/portfolio-pages/portfolio.pdf",
+  label: "Louis Zhang - Portfolio",
+  href: "/media/portfolio-pages/Louis%20Zhang%20-%20Portfolio.pdf",
+  downloadName: "Louis Zhang - Portfolio.pdf",
 };
 
-export const portfolioPdfPage = (pageNumber: number) => `${fullPortfolioDocument.href}#page=${pageNumber}`;
+export const portfolioPdfPage = (pageNumber: number) => `${fullPortfolioDocument.href}#page=${pageNumber}&view=Fit`;
 
 // Resolve by title so the links follow their sections when the deck is reordered.
 function portfolioSection(title: (typeof fullPortfolioPageTitles)[number]) {
   const page = fullPortfolioPageTitles.indexOf(title) + 1;
-  return { label: `Engineering portfolio (PDF, page ${page})`, href: portfolioPdfPage(page) };
+  return { label: `Louis Zhang - Portfolio (PDF, page ${page})`, href: portfolioPdfPage(page) };
 }
 
 const slugById: Record<string, string> = {

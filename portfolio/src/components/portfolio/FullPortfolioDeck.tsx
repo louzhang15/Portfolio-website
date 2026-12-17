@@ -15,13 +15,22 @@ export default function FullPortfolioDeck() {
   return (
     <section id="portfolio-deck" className="border-y border-[var(--color-outline-variant)] bg-[var(--color-surface-container-low)] px-6 py-16">
       <div className="mx-auto max-w-6xl">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4 lg:pr-36 2xl:pr-0">
+          <div className="max-w-2xl">
             <h2 className="font-headline text-3xl font-extrabold leading-tight text-[var(--color-on-surface)] sm:text-4xl">
-              The complete {fullPortfolioPages.length}-page deck
+              Louis Zhang - Portfolio
             </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--color-on-surface-variant)] sm:text-base">
+              Browse all {fullPortfolioPages.length} pages of the portfolio document here, open or download the full PDF, or scroll down to read each project in detail.
+            </p>
+            <a
+              href="#projects"
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
+            >
+              Scroll down for projects ↓
+            </a>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               aria-label="Scroll left"
@@ -46,6 +55,13 @@ export default function FullPortfolioDeck() {
             >
               Open PDF
               <ArrowUpRight className="h-4 w-4" />
+            </a>
+            <a
+              href={fullPortfolioDocument.href}
+              download={fullPortfolioDocument.downloadName}
+              className="inline-flex min-h-11 items-center rounded-full border border-[var(--color-outline-variant)] bg-white px-4 py-2.5 text-sm font-semibold text-[var(--color-on-surface)] transition hover:bg-[var(--color-surface-container)]"
+            >
+              Download PDF
             </a>
           </div>
         </div>

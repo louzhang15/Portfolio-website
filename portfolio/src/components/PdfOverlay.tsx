@@ -5,6 +5,7 @@ import { Overlay } from "@/components/MediaOverlay";
 import { fullPortfolioDocument, fullPortfolioPageTitles } from "@/lib/portfolio";
 
 const PDF = fullPortfolioDocument.href;
+const PDF_PATHS = new Set([PDF, decodeURI(PDF), "/media/portfolio-pages/portfolio.pdf"]);
 const OPEN_EVENT = "portfolio-pdf:open";
 const img = (w: number, n: number) => `/media/portfolio-pages/w${w}/page-${String(n).padStart(2, "0")}.jpg`;
 
@@ -47,7 +48,7 @@ export default function PdfOverlay() {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || a.hasAttribute("download") || a.closest(".media-overlay")) return;
       const url = new URL(a.href);
-      if (url.origin !== location.origin || url.pathname !== PDF) return;
+      if (url.origin !== location.origin || !PDF_PATHS.has(url.pathname)) return;
       e.preventDefault();
       open(pageFrom(url.hash));
     };
@@ -79,7 +80,7 @@ export default function PdfOverlay() {
       actions={
         <a
           href={PDF}
-          download
+          download={fullPortfolioDocument.downloadName}
           className="inline-flex h-11 items-center rounded-full bg-[var(--text,#1d1d1f)] px-4 text-[13px] font-medium text-[var(--surface,#fff)]"
         >
           Download PDF
@@ -88,7 +89,7 @@ export default function PdfOverlay() {
     >
       {page !== null &&
         (frame ? (
-          <iframe src={`${PDF}#page=${page}&view=FitH`} title={fullPortfolioDocument.label} className="block h-full w-full border-0 bg-white" />
+          <iframe src={`${PDF}#page=${page}&view=Fit`} title={fullPortfolioDocument.label} className="block h-full w-full border-0 bg-white" />
         ) : (
           <ol ref={list} tabIndex={0} aria-label="Portfolio pages" className="relative h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3 [-webkit-overflow-scrolling:touch]">
             {fullPortfolioPageTitles.map((t, i) => (

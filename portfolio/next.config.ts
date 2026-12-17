@@ -63,6 +63,23 @@ const nextConfig: NextConfig = {
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
         ],
       },
+      {
+        source: "/media/portfolio-pages/:file(.*\\.pdf)",
+        headers: [
+          {
+            key: "Content-Disposition",
+            value: 'inline; filename="Louis Zhang - Portfolio.pdf"',
+          },
+        ],
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/media/portfolio-pages/portfolio.pdf",
+        destination: "/media/portfolio-pages/Louis%20Zhang%20-%20Portfolio.pdf",
+      },
     ];
   },
   async redirects() {
