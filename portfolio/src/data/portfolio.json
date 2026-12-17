@@ -155,6 +155,28 @@
   ],
   "robotics": [
     {
+      "id": "P-15",
+      "title": "Dragon Robot",
+      "subtitle": "Firmware and performance analysis · MEC2105 capstone · Polytechnique Montréal",
+      "sector": "Robotics & IoT",
+      "status": "active",
+      "emoji": "🐉",
+      "skills": [
+        "SolidWorks",
+        "C++",
+        "ESP32 / PlatformIO",
+        "DRV8833 Motor Drivers",
+        "Servo Mechanisms",
+        "Laser Cutting",
+        "Tolerance Stack-up",
+        "JMP Design of Experiments"
+      ],
+      "details": "A remote-controlled robot shaped like a dragon, built to entertain children with disabilities. Second-year capstone at Polytechnique Montréal (MEC2105, fall 2026), team 11, \"Lola la Dragonne\", on a brief from Le Phare, a pediatric palliative care home; the robot and its remote are donated to it. It drives a course, blows soap bubbles from its mouth, turns to face a child, flaps both wings 3 times and lays a ping-pong egg. Limits: 1.5 kg, $400 and 120 s on a 122 × 183 cm track.\n\nA team of 6 narrowed 6 concepts to 3 with a Pugh matrix, then to 1 with a weighted decision matrix (75 against 60 and 53). The built robot is a laser-cut plywood box on 4 driven wheels, with one servo per wing, a printed bubble module and an egg tube under the tail. It weighs 1,498.5 g with both batteries and cost $311.23 by BOM.\n\nI modelled and presented the Dragon Bot concept, checked every submitted assembly and detail drawing, wrote the performance section of the final report (375 points measured off the track, about 1,130 expected on it), and wrote the ESP32 firmware that runs the drive, three servos and the bubble motor from a 5-button remote. I logged 97.25 of the team's 608.75 hours across the three design reports.\n\nAll four functions worked in a filmed test on Nov. 17, 2026, off the official track. Stopping in the circles, lining up on the target, bubbles through the targets and the egg in its target were not yet verified.",
+      "github": "https://github.com/louzhang15/Dragon---Mini-Captsone-2",
+      "demo": null,
+      "image": null
+    },
+    {
       "id": "P-4",
       "title": "ResQ-Link",
       "subtitle": "UpStart 2026 · Feb. 2026 · Triage system concept",
@@ -197,27 +219,6 @@
       "details": "A fall-detection prototype for long-term care facilities in Québec, built at ConUHacks X (Jan. 2026). The team made 38 commits in 16 h 36 min and won Best Use of ElevenLabs.\n\n• An mmWave radar tracked movement without a camera, while a floor vibration sensor picked up impacts.\n• Two ESP32 boards on FreeRTOS sent sensor readings to ROS 2 over Wi-Fi.\n• The Flask backend scored submitted events. The alert demo used ElevenLabs for a voice check, a staff dashboard and Twilio for escalation.\n\nThe radar detector marked falls on the room map in the demo. Automatically raising staff alerts from those detections and keeping the full alert workflow on the facility network were next steps.",
       "github": "https://github.com/louzhang15",
       "demo": "https://devpost.com/software/nursie",
-      "image": null
-    },
-    {
-      "id": "P-15",
-      "title": "Lola the Dragon",
-      "subtitle": "Team 11 · MEC2105 Integrated Project II · Polytechnique Montréal · Dec. 2026",
-      "sector": "Robotics & IoT",
-      "status": "active",
-      "emoji": "🐉",
-      "skills": [
-        "ESP32",
-        "C++ (Arduino, PlatformIO)",
-        "DRV8833 motor drivers",
-        "MG90S servos",
-        "LiPo power",
-        "Laser-cut plywood",
-        "3D printing (PETG)"
-      ],
-      "details": "A remote-controlled dragon robot built by team 11 in MEC2105, Integrated Project II at Polytechnique Montréal, for the children of Le Phare, a pediatric palliative care home. Lola drives, flaps its wings, blows bubbles and lays an egg. The wireless controller has five 60 mm arcade buttons, large enough for children with limited motor control to press.\n\nI wrote the robot's firmware. One ESP32 runs 4 wheel motors, 2 wing servos, the egg servo and the bubble pump in a non-blocking 5 ms loop. One white button carries three actions by counting taps. A Wi-Fi phone page let us test and tune every setting live, without reflashing.\n\nAll four functions worked in a filmed test on Nov. 17, 2026, off the official track. Stopping inside the circles, lining up on the targets, getting bubbles through the targets and dropping the egg in the target were not verified yet.",
-      "github": "https://github.com/louzhang15/Dragon---Mini-Captsone-2",
-      "demo": null,
       "image": null
     },
     {

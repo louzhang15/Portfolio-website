@@ -1,4 +1,5 @@
 import { projects, sideProjects, type PortfolioItem } from "@/lib/portfolio";
+import { DRAGON_HERO } from "@/components/portfolio/deepDives/dragon-robot-build";
 
 /**
  * Prototype-only project grouping. Lives here (not portfolio.json) so the live site's data stays untouched.
@@ -18,6 +19,7 @@ export const LUNAR_PROJECT_HREF = `/portfolio/${LUNAR_PROJECT_SLUG}`;
 // Hardware leads: most target roles are hardware, robotics and manufacturing.
 const groupById: Record<string, Group> = {
   "P-1": "Hardware & robotics",
+  "P-15": "Hardware & robotics",
   "P-5": "Hardware & robotics",
   "P-3": "Hardware & robotics",
   "P-4": "Hardware & robotics",
@@ -33,6 +35,7 @@ const groupById: Record<string, Group> = {
 const thumbnailById: Record<string, string> = {
   "P-1": "/media/csa/prototype-overview.jpg",
   "P-3": "/media/robohacks/robot-held.jpg",
+  "P-15": DRAGON_HERO,
   "P-4": "/media/resq-link/cutaway.jpg", // CAD cutaway from the drawings PDF, not the generated mock-up
 };
 
@@ -58,7 +61,7 @@ export const DRAWINGS = new Set(["P-2", "P-4"]);
 export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-5", "P-9", "P-11", "P-12", "P-13", "P-14"]);
 
 /** Within each group: strongest engineering first, wins ahead of the rest, then newest first. */
-const order = ["P-1", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
+const order = ["P-1", "P-15", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];
 
 const visualById: Record<string, ProjectItem["visual"]> = { "S-1": "lane", "S-2": "latex" };
 const sideItems: ProjectItem[] = sideProjects.map((p) => ({ ...p, group: "Side projects", visual: visualById[p.id] }));
@@ -174,6 +177,13 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
     { choice: "A 1 cm aluminium wall with 1 cm of multilayer insulation.", why: "It met the thermal team's request but brought the total to 185 kg; the report proposes a 0.5 cm wall for about 95 kg." },
     { choice: "A wood and PLA bench prototype.", why: "The $216.64 mock-up checked wheel clearance and held the bench loads with no visible deformation." },
   ],
+  "P-15": [
+    { choice: "The omnidirectional concept over the tracked one and the Dragon Bot.", why: "It scored 75 of 100 against 60 and 53, and no criterion at 0%. The egg bonus only counts after a perfect run, so consistency counted most." },
+    { choice: "4 driven wheels instead of 2 wheels and 2 ball casters.", why: "In the rotation lab, driving all 4 wheels turned the robot 1.8 times faster at full load." },
+    { choice: "A laser-cut plywood box instead of the MDF plate.", why: "The base plate went from 468 g to 168 g, freeing 300 g (20% of the limit) for the mechanisms and batteries." },
+    { choice: "One bubble module with a single motor.", why: "It replaced a fan, a pump and a servo: one actuator instead of three." },
+    { choice: "Two LiPo cells behind three XL6009 converters.", why: "They give steady 9 V, 5.5 V and 5 V rails as the cells drain, at the cost of a lower battery factor in the score (E = 1.5 instead of 2)." },
+  ],
   "P-2": [
     { choice: "9 piston assemblies held by one retaining plate and centred by a spherical nut.", why: "The pistons and slipper pads stay aligned with a single retaining part." },
     { choice: "A full exploded-view drawing with a numbered parts list.", why: "Each of the 21 parts can be found and ordered from one sheet." },
@@ -228,6 +238,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
  */
 export const HOOKS: Record<string, string> = {
   "P-1": "A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. Concept scores: tube 251, rover 206, zipline 197.",
+  "P-15": "A remote-controlled robot shaped like a dragon, built to entertain children with disabilities. A plywood box on 4 driven wheels that blows bubbles, turns to face a child and flaps its wings, at 1,498.5 g of a 1,500 g limit.",
   "P-5": "Spots a fall in a care-home room with no camera, using mmWave radar and a floor vibration sensor. In a scripted test, the detector flagged a simulated fall 0.3 s after it began.",
   "P-3": "A robot built in 24 hours from cardboard and bottles that follows a black line and plants seeds. A colour reading stops the motors and turns a folded-paper dispenser.",
   "P-4": "A battery-free triage bracelet concept with a $1.50 target price. The SmartTriage mockup shows how staff could map and update triage tags.",
