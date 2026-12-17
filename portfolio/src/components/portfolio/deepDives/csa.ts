@@ -6,12 +6,12 @@ const M = "/media/csa/";
 /**
  * Lunar Transport System (CSA LEAP, AER1110, winter 2025), structure and integration team.
  * Built from the structure team's stage 1, 2 and 3 reports, the design review decks, the critical-part sheets and the
- * detail drawings (French, translated). Calculation pages and drawings stay in French as images.
+ * detail drawings (French, translated). Images are English only.
  */
 const dive: TechDive = {
   heading: "From needs to a tested telescopic tube",
   intro:
-    "Five student teams shared one mandate from the Canadian Space Agency: move a vegetable compartment 3 m from a lunar greenhouse to a habitat. Our team owned the main structure and the integration of the four other teams: compartment, transfer and docking, propulsion and power, and thermal and dust. The project ran in three stages from January to April 2025, with four design reviews. Original pages are shown in French; the text beside them explains what they show.",
+    "Five student teams shared one mandate from the Canadian Space Agency: move a vegetable compartment 3 m from a lunar greenhouse to a habitat. Our team owned the main structure and the integration of the four other teams: compartment, transfer and docking, propulsion and power, and thermal and dust. The project ran in three stages from January to April 2025, with four design reviews.",
   architecture: {
     flow:
       "Produce rides in the compartment team's container inside the wagon. The transfer team's conveyor in the greenhouse airlock loads the wagon onto the rails. The wagon runs 3 m on two rails and draws power from the propulsion and power team through them. A conveyor in the habitat airlock unloads it. Weight goes from the wagon to the rails, the tube wall and 6 legs: 185 kg in total gives 50.0 N per leg on the Moon.",
@@ -97,13 +97,6 @@ const dive: TechDive = {
           ],
         },
       ],
-      media: [
-        {
-          src: D + "hoq-mq1.webp",
-          caption: "House of quality 1: CSA needs (rows) against 24 product characteristics (columns), with target values and relative weights at the bottom.",
-          kind: "chart",
-        },
-      ],
     },
     {
       date: "Feb. 11, 2025",
@@ -119,15 +112,10 @@ const dive: TechDive = {
       ],
       media: [
         {
-          src: D + "morph-matrix.webp",
-          caption: "Morphological matrix: one row per function, hand sketches per idea. Coloured lines link the ideas that form each configuration.",
-          kind: "sketch",
-        },
-        {
           src: M + "telescopic-concept-sketch.webp",
-          caption: "First sketch of the telescopic tube. The note says the offset x stays very small to keep enough diameter.",
+          caption: "First sketch of the telescopic tube: two nested tubes. The offset x stays very small to keep enough inner diameter.",
           kind: "sketch",
-          shape: "square",
+          shape: "wide",
         },
       ],
     },
@@ -193,8 +181,6 @@ const dive: TechDive = {
         },
       ],
       media: [
-        { src: D + "pugh-matrix.webp", caption: "Structure team Pugh matrix: six configurations scored 1 to 4 on ten weighted criteria.", kind: "chart" },
-        { src: D + "pdr-tube-concept.webp", caption: "PDR II slide for the tube: load spreading, the telescopic sketch and the 3 m truss support idea, with pros and cons.", kind: "document" },
         { src: D + "company-scores.webp", caption: "Total score of each concept over the five team matrices.", kind: "chart" },
       ],
     },
@@ -289,14 +275,11 @@ const dive: TechDive = {
           ],
           result: "0.026 MPa in one leg on the Moon, against 240 MPa yield for Al 6061.",
           source: "Stage 2 report, annex E, table 12 (Mar. 17, 2025)",
-          proof: { src: D + "stage2-leg-calc.webp", caption: "Table 12 of the stage 2 report: volume, mass, leg stress and leg strain.", kind: "document" },
         },
       ],
       media: [
         { src: M + "telescopic-assembly-cad.webp", caption: "Exploded structure subassembly: small tube, large tube, nested rails and the solar panel support.", kind: "render" },
         { src: M + "evolution-stage2-assembly.webp", caption: "Stage 2 CAD: two aluminium sections, legs and the 35° solar panel mast.", kind: "render" },
-        { src: D + "stage2-section-subsystems.webp", caption: "Section view of the full assembly: tube and rails (structure team), conveyor (transfer team), wheels and motor (propulsion and power team), material and seals (thermal and dust team).", kind: "render" },
-        { src: D + "stage2-dimensions.webp", caption: "Stage 2 review slide: tube diameters, wall thickness, solar support and leg strain.", kind: "document" },
         { src: M + "wheel-rail-interface-clean.webp", caption: "Wheel to rail interface. The propulsion team's wheel spacing set the rail spacing.", kind: "render" },
       ],
     },
@@ -337,7 +320,6 @@ const dive: TechDive = {
           ],
           result: "Peak bending moment 9.58 N·m at midspan, shear 12.77 N.",
           source: "DCL, DET and DMF sheet for a rail (session 9, Mar. 29, 2025)",
-          proof: { src: D + "rail-fbd-sheet.webp", caption: "Original sheet: inputs, hand free-body diagram, shear (DET) and moment (DMF) plots.", kind: "document" },
         },
         {
           title: "Critical-part sheet: small rail in bending",
@@ -356,7 +338,6 @@ const dive: TechDive = {
           ],
           result: "The sheet records −0.03083 MPa in compression (the larger magnitude) and 0.0220 MPa in tension.",
           source: "S10 critical-part strength sheet (session 10, Apr. 1, 2025), repeated in stage 3 report annex J",
-          proof: { src: D + "rdm-sheet-p1.webp", caption: "Page 1: free-body diagram, equilibrium and shear diagram.", kind: "document" },
         },
         {
           title: "Leg loads and leg stress, empty and loaded tube",
@@ -372,12 +353,7 @@ const dive: TechDive = {
           ],
           result: "0.324 MPa on Earth and 0.0535 MPa on the Moon for a loaded tube, against 240 MPa yield.",
           source: "Stage 3 report, section 3.1, 3.2 and annex J, table 17 (Apr. 20, 2025)",
-          proof: { src: D + "stage3-fbd.webp", caption: "Free-body diagrams of the structural load, of one leg pair, and of the rail at the 1.54 m span.", kind: "document" },
         },
-      ],
-      media: [
-        { src: D + "rdm-sheet-p2.webp", caption: "Critical-part sheet, page 2: moment diagram, section properties and maximum stresses.", kind: "document" },
-        { src: D + "stress-table.webp", caption: "Stage 3 annex J, table 17: maximum value against the critical value for each check.", kind: "document" },
       ],
     },
     {
@@ -458,10 +434,6 @@ const dive: TechDive = {
         },
       ],
       media: [
-        { src: D + "bench-tests.webp", caption: "Stage 3 report, tables 3 and 4: wheel to rail test and rail strength test results.", kind: "document" },
-        { src: D + "final-performance-table.webp", caption: "Final review slide: structure performance against targets, safety factor 1.5.", kind: "document" },
-        { src: D + "final-rails.webp", caption: "Final review slide: the rail system and its clearance target under 2 mm.", kind: "document" },
-        { src: D + "final-stowed-volume.webp", caption: "Final review slide: 0.65 m³ deployed, 0.38 m³ stowed, handles for two astronauts.", kind: "document" },
         { src: M + "evolution-final-aluminum.webp", caption: "Final CAD of the aluminium 6061-T6 structure with handles.", kind: "render" },
       ],
     },
