@@ -120,7 +120,7 @@ function EndPaper({ active }: { active: boolean }) {
   const tab = active ? 0 : -1;
   return (
     <Zoomed>
-    <div className="flex h-full w-full flex-col justify-between bg-[var(--surface-light)] p-8" aria-hidden={!active}>
+    <div className="flex h-full w-full flex-col justify-between bg-[var(--surface-light)] p-8" inert={!active}>
       <span className="h-1 w-10 rounded-full bg-[var(--accent)]" />
       <div>
         <p className="mt-3 text-[1.9rem] font-semibold leading-[1.05] text-[var(--text-on-light)]">
@@ -131,7 +131,7 @@ function EndPaper({ active }: { active: boolean }) {
         </p>
         <div className="mt-6">
           {/* the book is drawn scaled down: an invisible extension keeps the tap area at 44px or more */}
-          <a className={`${btnPrimaryLight} relative before:absolute before:-inset-x-3 before:-inset-y-6 before:content-['']`} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
+          <a className={`${btnPrimaryLight} relative before:absolute before:-inset-x-3 before:-inset-y-8 before:content-['']`} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer" tabIndex={tab}>
             Open the full PDF
           </a>
         </div>
@@ -152,7 +152,7 @@ function Sheet({
   index: number;
   flip: MotionValue<number>;
   spread: number;
-  titles: string[];
+  titles: readonly string[];
   sizes: string;
 }) {
   const sheet = SHEETS[index];
@@ -211,7 +211,7 @@ function FlatSpread({
 }: {
   spread: number;
   scale: number;
-  titles: string[];
+  titles: readonly string[];
   sizes: string;
   show: MotionValue<number>;
 }) {
@@ -248,7 +248,7 @@ export default function BookDeck({
   /** Spread currently open (rounded `flip`). */
   spread: number;
   /** Page titles by page index, for alt text. */
-  titles: string[];
+  titles: readonly string[];
 }) {
   // closed, the cover sits centred; it slides to the spine as the book opens
   const x = useTransform(flip, (f) => (-PW / 2) * (1 - clamp01(f)));

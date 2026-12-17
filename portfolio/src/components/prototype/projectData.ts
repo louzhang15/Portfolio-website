@@ -115,7 +115,7 @@ export const COMMUNITY: Recognition[] = [
     meta: "Nov. 2026",
     detail: "A hackathon for CEGEP and high school students.",
     logo: "/logo/hackconcordia.png",
-    logoBg: "#151515",
+    logoBg: "#000000",
   },
   {
     title: "Guest speaker",
@@ -200,7 +200,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
     { choice: "3D-printed pilot units with hand-assembled PCBs, injection molding later.", why: "The pitch estimated about $125 per pilot unit and set a $0.30 manufacturing cost target after molding." },
   ],
   "P-5": [
-    { choice: "mmWave radar and a floor vibration sensor, no cameras.", why: "Falls are detected without filming residents." },
+    { choice: "mmWave radar and a floor vibration sensor, no cameras.", why: "The prototype tracked movement and impacts without filming residents. The alert demo used ElevenLabs for voice checks and Twilio for calls to staff." },
     { choice: "Either sensor can raise the confidence of a submitted fall event.", why: "The demo could score events from either signal. Connecting radar detections directly to staff alerts was unfinished." },
     { choice: "Raw values from the ESP32s, logic in the backend.", why: "The boards stay simple and thresholds change without reflashing firmware." },
     { choice: "Confidence scoring on every event.", why: "The backend uses a confidence score to decide how to handle submitted fall events." },

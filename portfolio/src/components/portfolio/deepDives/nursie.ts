@@ -390,7 +390,7 @@ const dive: TechDive = {
     "3D_People_Tracking chirp config ODS_6m_default.cfg, TI user guide, pcount3d_uart parser, fall detector and smoketest",
     "backend: Flask app, event processor, door, LLM, Twilio, mmWave UART and ROS 2 WebSocket services",
     "frontend-vite React dashboard and WatchApp Swift source",
-    "Portfolio pages 5 and 6 and the build photos",
+    "Nursie section of the engineering portfolio and the build photos",
   ],
 };
 
