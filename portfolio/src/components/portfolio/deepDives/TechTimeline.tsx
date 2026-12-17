@@ -76,9 +76,10 @@ function Figure({ m, compact = false }: { m: Media; compact?: boolean }) {
   const whole = m.kind === "drawing" || m.kind === "document" || m.kind === "chart" || m.kind === "sketch";
   // code and app screenshots keep their own shape so no line is cut off; open full size to read them on a phone
   const natural = m.kind === "screenshot";
-  const aspect = natural ? "h-auto max-h-[80vh]" : m.shape === "tall" ? "aspect-[4/5]" : m.shape === "square" ? "aspect-square" : "aspect-[16/10]";
+  const row = m.span === "row";
+  const aspect = natural || row ? "h-auto max-h-[80vh]" : m.shape === "tall" ? "aspect-[4/5]" : m.shape === "square" ? "aspect-square" : "aspect-[16/10]";
   return (
-    <figure className="min-w-0">
+    <figure className={`min-w-0 ${row ? "col-span-full" : ""}`}>
       <a
         href={m.src}
         target="_blank"
@@ -90,7 +91,7 @@ function Figure({ m, compact = false }: { m: Media; compact?: boolean }) {
           alt={m.caption}
           loading="lazy"
           decoding="async"
-          className={`w-full ${aspect} ${whole ? "object-contain p-2" : natural ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-[1.02]`}
+          className={`w-full ${aspect} ${whole ? (row ? "object-contain px-2 pb-2 pt-10" : "object-contain p-2") : natural ? "object-contain" : "object-cover"} transition-transform duration-500 group-hover:scale-[1.02]`}
         />
         {m.kind && KIND[m.kind] && (
           <span className="absolute left-2.5 top-2.5 rounded-[6px] bg-black/75 px-2 py-0.5 text-[11px] font-medium text-white">{KIND[m.kind]}</span>
