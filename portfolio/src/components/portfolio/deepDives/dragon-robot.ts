@@ -22,7 +22,7 @@ const dive: TechDive = {
       {
         name: "Inputs",
         blocks: [
-          { name: "Course remote", role: "5 arcade buttons of 60 mm: blue forward, red back, yellow left, green right, white for the actions.", tech: "Course handheld board, PETG case, 4 × AA, 225.7 g" },
+          { name: "Course remote", role: "5 arcade buttons of 60 mm: white forward, red back, yellow left, green right, blue for the actions (1 tap egg, 2 taps wings, 3 taps bubbles).", tech: "Course handheld board, PETG case, 4 × AA, 225.7 g" },
           { name: "Phone page", role: "Bench tool for tuning angles and speeds live. Phones are banned at competition.", tech: "ESP32 Wi-Fi access point" },
         ],
       },
