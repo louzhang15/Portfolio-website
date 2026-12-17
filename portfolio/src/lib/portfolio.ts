@@ -1,5 +1,6 @@
 import { GAME_CONTACT } from "@/data/gameContact";
 import data from "@/data/portfolio.json";
+import { DRAGON_HERO } from "@/components/portfolio/deepDives/dragon-robot-build";
 
 const SECTOR_DISPLAY: Record<string, string> = {
   "Internship Shores": "Internships",
@@ -68,7 +69,7 @@ const slugById: Record<string, string> = {
   "P-12": "lazycare",
   "P-13": "interview-assistant",
   "P-14": "trace",
-  "P-15": "lola-dragon-robot",
+  "P-15": "dragon-robot",
 };
 
 const hiddenSkillItemIds = new Set();
@@ -140,18 +141,14 @@ const mediaById: Record<
     emoji: "Care",
   },
   "P-15": {
-    image: "/media/lola/robot-controller.webp",
-    gallery: [
-      "/media/lola/side.webp",
-      "/media/lola/wing-servo.webp",
-      "/media/lola/egg-tube.webp",
-      "/media/lola/underside.webp",
-      "/media/lola/bubble-tank.webp",
-      "/media/lola/controller-buttons.webp",
-    ],
-    metrics: ["1,498.5 g robot mass, under the 1,500 g limit", "4 functions shown in a filmed test", "75% less material in the cut-out base", "68 s for the full function sequence"],
-    accent: "#2e7d32",
-    emoji: "Robot",
+    image: DRAGON_HERO,
+    // the finished-robot photos already show in the timeline's last stage, so no separate gallery
+    gallery: [],
+    links: [{ label: "Watch the test video", href: "https://youtube.com/shorts/owFSyaaGRc8", kind: "media" }],
+    date: "Aug. – Dec. 2026",
+    metrics: ["1,498.5 g weighed, limit 1,500 g", "$311.23 of the $400 budget", "375 points measured off the track", "4 functions shown in the filmed test"],
+    accent: "#b4532a",
+    emoji: "Dragon",
   },
   "P-9": {
     image: "/media/crm/dashboard.webp",

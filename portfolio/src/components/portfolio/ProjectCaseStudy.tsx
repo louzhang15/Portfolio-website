@@ -351,7 +351,7 @@ function Footer() {
 // ============================================================================
 export default function ProjectCaseStudy({ item, related }: { item: PortfolioItem; related: PortfolioItem[] }) {
   const isLunar = item.slug === "lunar-transport-system";
-  const hasHardwareDetails = item.id === "P-3" || item.id === "P-5";
+  const hasHardwareDetails = item.id === "P-3" || item.id === "P-5" || item.id === "P-15";
   // a real photo leads when there is one; a page of the PDF deck stays in the gallery
   const heroSrc = photoFor(item.id) ?? item.image ?? item.gallery[0] ?? null;
   const heroIsPage = heroSrc?.includes("/portfolio-pages/full/") ?? false;
