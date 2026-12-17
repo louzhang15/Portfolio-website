@@ -87,9 +87,8 @@ export default function TouchStick() {
         let o = { x: e.clientX, y: e.clientY };
         if (fixed) {
           const c = centre();
-          // a touch away from the stick does nothing, so the rest of the screen stays free
-          if (!c || Math.hypot(e.clientX - c.x, e.clientY - c.y) > GRAB) return;
-          o = c;
+          // Near the stick, steer immediately. Elsewhere, drag relative to the first touch.
+          if (c && Math.hypot(e.clientX - c.x, e.clientY - c.y) <= GRAB) o = c;
         }
         e.currentTarget.setPointerCapture(e.pointerId);
         origin.current = { id: e.pointerId, ...o };

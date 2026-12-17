@@ -332,7 +332,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Steer with the stick in the bottom-left corner: push it the way you want to go. Tap Map to jump to a stop or Reset to return to the start.</p>
+          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drag anywhere to drive or use the stick in the bottom-left corner. Tap Map to jump to a stop or Reset to return to the start.</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button

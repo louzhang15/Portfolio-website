@@ -2,9 +2,9 @@
 
 import { useMotionValueEvent, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES } from "@/lib/portfolio";
+import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPdfPage } from "@/lib/portfolio";
 import BookDeck, { PH, PW, SPREADS } from "./BookDeck";
-import { openPortfolioPdf } from "@/components/PdfOverlay";
+import { openPortfolioPdf, portfolioScan } from "@/components/PdfOverlay";
 import { btnGhostLight, btnPrimaryLight, useSmoothProgress, useReducedMotionSafe, stopsAttr } from "./stage";
 
 /** Pages flip inside this window of the chapter's own scroll track. */
@@ -44,7 +44,7 @@ function useBookFit() {
       const r = el.getBoundingClientRect();
       const vw = document.documentElement.clientWidth;
       // phones stack the book full width, centred: only the two-column layout may borrow the right margin
-      const width = vw < 768 ? r.width : Math.max(r.width, vw - Math.max(16, vw * 0.02) - r.left);
+      const width = vw < 768 ? Math.max(r.width, vw - 16) : Math.max(r.width, vw - Math.max(16, vw * 0.02) - r.left);
       let raw = Math.min(MAX_SCALE, width / (PW * 2 + PAD_X), r.height / (PH + PAD_Y));
       // just short of 1:1, take it (eating into the padding): the 600w scan then lands pixel for pixel on 1x screens
       if (raw > 0.96 && raw < 1) raw = 1;
@@ -65,14 +65,18 @@ function useBookFit() {
 function PageList({ active, onPick }: { active: number[]; onPick: (i: number) => void }) {
   const list = useRef<HTMLOListElement>(null);
   const first = active[0] ?? 0;
+  const last = active[1] ?? first;
   // the list scrolls inside itself on short windows: keep the open pages in view (only the list moves, never the page)
   useEffect(() => {
     const ol = list.current;
-    const on = ol?.children[first] as HTMLElement | undefined;
-    if (!ol || !on) return;
-    if (on.offsetTop < ol.scrollTop || on.offsetTop + on.offsetHeight > ol.scrollTop + ol.clientHeight)
-      ol.scrollTo({ top: on.offsetTop - ol.clientHeight / 2 + on.offsetHeight / 2, behavior: "smooth" });
-  }, [first]);
+    const start = ol?.children[first];
+    const end = ol?.children[last];
+    if (!ol || !(start instanceof HTMLElement) || !(end instanceof HTMLElement)) return;
+    const top = start.offsetTop;
+    const bottom = end.offsetTop + end.offsetHeight;
+    if (top < ol.scrollTop + 12 || bottom > ol.scrollTop + ol.clientHeight - 12)
+      ol.scrollTo({ top: (top + bottom - ol.clientHeight) / 2, behavior: "smooth" });
+  }, [first, last]);
   return (
     <ol ref={list} className="relative mt-3 max-h-[46svh] space-y-0.5 overflow-y-auto py-3 [mask-image:linear-gradient(to_bottom,transparent,#000_14px,#000_calc(100%-14px),transparent)]">
       {PAGE_TITLES.map((t, i) => {
@@ -103,7 +107,7 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
 function Intro() {
   return (
     <>
-      <h2 className="reveal-heading text-[clamp(1.75rem,14cqi,3.75rem)] text-[var(--text-on-light)]">
+      <h2 className="reveal-heading text-[clamp(1.85rem,3.1vw,3.25rem)] text-[var(--text-on-light)]">
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-4 max-w-[30rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
@@ -128,13 +132,13 @@ export default function DeckChapter({ id }: { id: string }) {
 
 function StaticDeck({ id }: { id: string }) {
   return (
-    <section id={id} data-theme="light" className="light px-6 md:px-10 xl:px-16 py-28">
+    <section id={id} data-theme="light" className="light border-t border-[var(--border-light)] px-6 md:px-10 xl:px-16 py-28">
       <div className="@container mx-auto max-w-[1352px]">
         <Intro />
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {fullPortfolioPages.map((src, i) => (
-            <a key={src} href={src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
-              <img src={src} alt={`Portfolio page ${i + 1}: ${PAGE_TITLES[i]}`} loading="lazy" decoding="async" className="aspect-[8.5/11] w-full object-contain" />
+            <a key={src} href={portfolioPdfPage(i + 1)} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
+              <img {...portfolioScan(i + 1)} sizes="(min-width: 1480px) 326px, (min-width: 640px) 25vw, 50vw" alt={`Portfolio page ${i + 1}: ${PAGE_TITLES[i]}`} loading="lazy" decoding="async" className="aspect-[8.5/11] w-full object-contain" />
             </a>
           ))}
         </div>
@@ -143,7 +147,7 @@ function StaticDeck({ id }: { id: string }) {
   );
 }
 
-/** Pages visible on spread `s`: cover alone, then [1|2], [3|4], [5|6], [7|8], [9]. */
+/** The closed cover is followed by pairs of numbered pages. */
 const pagesOn = (s: number) => (s < 1 ? [] : [2 * s - 2, 2 * s - 1].filter((i) => i < fullPortfolioPages.length));
 
 function caption(visible: number[]) {
@@ -186,10 +190,10 @@ function PinnedDeck({ id }: { id: string }) {
   };
 
   return (
-    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative" style={{ height: `${100 + SPREADS * 45}svh` }}>
-      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14">
+    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative border-t border-[var(--border-light)]" style={{ height: `${110 + SPREADS * 45}svh` }}>
+      <div className="sticky top-0 flex h-[100svh] items-start overflow-hidden pb-5 pt-16 md:items-center md:pb-6 md:pt-14">
         <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-10 lg:grid-cols-[minmax(20rem,0.5fr)_minmax(0,1.5fr)] lg:gap-12">
-          <div className="@container order-2 md:order-1">
+          <div className="@container order-2 min-w-0 md:order-1">
             <Intro />
             <div className="tall-only hidden lg:block">
               <PageList active={visible} onPick={pick} />
@@ -199,15 +203,15 @@ function PinnedDeck({ id }: { id: string }) {
             </p>
             {/* a link to the page, so the global PDF overlay opens it there (and no-JS opens the file at that page) */}
             <a
-              href={`${fullPortfolioDocument.href}#page=${(visible[0] ?? 0) + 1}`}
-              className="link mt-1 inline-flex min-h-11 items-center text-sm font-medium lg:mt-3"
+              href={portfolioPdfPage((visible[0] ?? 0) + 1)}
+              className="link mt-2.5 inline-flex min-h-11 items-center text-sm font-medium lg:mt-3"
             >
               Read {visible.length > 1 ? "these pages" : "this page"} full size
             </a>
           </div>
           <div
             ref={bookRef}
-            className="relative order-1 h-[min(236px,34svh)] min-w-0 sm:h-[min(440px,50svh)] md:order-2 md:h-[min(1000px,calc(100svh-96px))]"
+            className="relative order-1 -mx-4 h-[min(276px,38svh)] min-w-0 sm:h-[min(440px,50svh)] md:order-2 md:mx-0 md:h-[min(1000px,calc(100svh-96px))]"
           >
             <div
               className="absolute inset-y-0 left-0 flex cursor-zoom-in items-center justify-center"

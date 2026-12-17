@@ -15,8 +15,8 @@ export default function PortfolioHome() {
     <div className="min-h-screen bg-[var(--color-background)] text-[var(--color-on-background)]">
       <SideScrollNav />
       <PortfolioHero />
-      <About />
       <FullPortfolioDeck />
+      <About />
       <Internships />
       <ProjectOrbitGallery projects={activeProjects} />
       <GamePortalDashboard />

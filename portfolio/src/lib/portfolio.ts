@@ -50,7 +50,7 @@ export const fullPortfolioPageTitles = [
   "Nursie, AI nurse assistant",
   "Nursie, alert pipeline and outcomes",
   "Autonomous reforestation robot",
-];
+] as const;
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
   (_, index) => `/media/portfolio-pages/full/page-${String(index + 1).padStart(2, "0")}.jpg`,
@@ -60,6 +60,14 @@ export const fullPortfolioDocument = {
   label: "Engineering portfolio PDF",
   href: "/media/portfolio-pages/portfolio.pdf",
 };
+
+export const portfolioPdfPage = (pageNumber: number) => `${fullPortfolioDocument.href}#page=${pageNumber}`;
+
+// Resolve by title so the links follow their sections when the deck is reordered.
+function portfolioSection(title: (typeof fullPortfolioPageTitles)[number]) {
+  const page = fullPortfolioPageTitles.indexOf(title) + 1;
+  return { label: `Engineering portfolio (PDF, page ${page})`, href: portfolioPdfPage(page) };
+}
 
 const slugById: Record<string, string> = {
   "I-4": "city-of-montreal",
@@ -94,7 +102,7 @@ const mediaById: Record<
   "I-1": { accent: "#d3222a", emoji: "Cell", date: "June – Aug. 2026", sortOrder: 1 },
   "P-1": {
     image: "/media/csa/prototype-overview.jpg",
-    documents: [fullPortfolioDocument],
+    documents: [portfolioSection("Lunar Transport System")],
     links: [
       {
         label: "Watch the transport demo",
@@ -121,7 +129,7 @@ const mediaById: Record<
   "P-3": {
     image: "/media/robohacks/robot-held.jpg",
     gallery: ["/media/robohacks/robot-held.jpg", "/media/robohacks/robot-top.jpg"],
-    documents: [fullPortfolioDocument],
+    documents: [portfolioSection("Autonomous reforestation robot")],
     metrics: ["24-hour build", "5th overall", "Autonomous line following"],
     accent: "#4f9d32",
     emoji: "Robot",
@@ -141,7 +149,7 @@ const mediaById: Record<
   "P-5": {
     image: "/media/nursie/deep/dashboard-alert.webp",
     gallery: ["/media/nursie/mmwave-radar.webp", "/media/nursie/door-node.webp", "/media/nursie/vibration-node.webp"],
-    documents: [fullPortfolioDocument],
+    documents: [portfolioSection("Nursie, AI nurse assistant")],
     metrics: ["No cameras", "8.4 cm radar range resolution", "0.3 s detector trigger, scripted test", "Best Use of ElevenLabs"],
     accent: "#7b4fd6",
     emoji: "Care",
@@ -151,7 +159,10 @@ const mediaById: Record<
     // the finished-robot photos already show in the timeline's last stage, so no separate gallery
     gallery: [],
     links: [{ label: "Watch the test video", href: "https://youtube.com/shorts/owFSyaaGRc8", kind: "media" }],
-    documents: [{ label: "Spec booklet (PDF, in French)", href: "/media/dragon/dragon-robot-spec-booklet.pdf", download: true }],
+    documents: [
+      portfolioSection("Interactive Robot"),
+      { label: "Spec booklet (PDF, in French)", href: "/media/dragon/dragon-robot-spec-booklet.pdf", download: true },
+    ],
     date: "Aug. – Dec. 2026",
     metrics: ["1,498.5 g weighed, limit 1,500 g", "$311.23 of the $400 budget", "375 points measured off the track", "4 functions shown in the filmed test"],
     accent: "#b4532a",

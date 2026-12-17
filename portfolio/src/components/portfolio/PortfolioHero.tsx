@@ -97,7 +97,7 @@ export default function PortfolioHero() {
         />
 
         <nav className="absolute left-1/2 top-0 z-20 -translate-x-1/2">
-          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-5 overflow-x-auto rounded-b-2xl bg-black/80 backdrop-blur-md px-6 py-3 shadow-2xl [scrollbar-width:none] sm:gap-8 md:gap-12 md:rounded-b-3xl md:px-10 md:py-4 lg:gap-14">
+          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-3 overflow-x-auto rounded-b-2xl bg-black/80 backdrop-blur-md px-4 py-3 shadow-2xl [scrollbar-width:none] sm:gap-8 sm:px-8 md:gap-12 md:rounded-b-3xl md:px-10 md:py-4 lg:gap-14">
             {navItems.map((item) => (
               <a
                 key={item.label}

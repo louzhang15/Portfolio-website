@@ -8,6 +8,13 @@ const PDF = fullPortfolioDocument.href;
 const OPEN_EVENT = "portfolio-pdf:open";
 const img = (w: number, n: number) => `/media/portfolio-pages/w${w}/page-${String(n).padStart(2, "0")}.jpg`;
 
+export function portfolioScan(page: number) {
+  return {
+    src: img(1200, page),
+    srcSet: `${img(600, page)} 600w, ${img(1200, page)} 1200w, ${img(1800, page)} 1800w`,
+  };
+}
+
 /** Opens the portfolio overlay at a 1-based page; for triggers that are not links to the PDF. */
 export function openPortfolioPdf(page = 1) {
   window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: page }));
@@ -73,7 +80,7 @@ export default function PdfOverlay() {
         <a
           href={PDF}
           download
-          className="inline-flex h-9 items-center rounded-full bg-[var(--text,#1d1d1f)] px-4 text-[13px] font-medium text-[var(--surface,#fff)]"
+          className="inline-flex h-11 items-center rounded-full bg-[var(--text,#1d1d1f)] px-4 text-[13px] font-medium text-[var(--surface,#fff)]"
         >
           Download PDF
         </a>
@@ -83,7 +90,7 @@ export default function PdfOverlay() {
         (frame ? (
           <iframe src={`${PDF}#page=${page}&view=FitH`} title={fullPortfolioDocument.label} className="block h-full w-full border-0 bg-white" />
         ) : (
-          <ol ref={list} className="relative h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3 [-webkit-overflow-scrolling:touch]">
+          <ol ref={list} tabIndex={0} aria-label="Portfolio pages" className="relative h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3 [-webkit-overflow-scrolling:touch]">
             {fullPortfolioPageTitles.map((t, i) => (
               <li key={t} id={`pdf-page-${i + 1}`} className="mx-auto mb-4 max-w-[900px]">
                 <p className="mb-1.5 font-mono text-xs text-white/70">
@@ -91,8 +98,7 @@ export default function PdfOverlay() {
                 </p>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static scans with their own srcset */}
                 <img
-                  src={img(1200, i + 1)}
-                  srcSet={`${img(600, i + 1)} 600w, ${img(1200, i + 1)} 1200w, ${img(1800, i + 1)} 1800w`}
+                  {...portfolioScan(i + 1)}
                   sizes="(min-width: 900px) 900px, 100vw"
                   width={1200}
                   height={1553}

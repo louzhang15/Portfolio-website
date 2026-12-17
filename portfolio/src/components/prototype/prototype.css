@@ -86,13 +86,13 @@
   font-weight: 600;
 }
 /* Width is the personality: wide-set like markings engraved on a device case */
-.proto h1 { font-stretch: 125%; line-height: 0.98; letter-spacing: -0.02em; }
+.proto h1 { font-stretch: 125%; line-height: 1.04; letter-spacing: -0.02em; }
 .proto h2 { font-stretch: 118%; line-height: 1.04; letter-spacing: -0.015em; }
 .proto h3 { font-stretch: 110%; line-height: 1.2; letter-spacing: -0.01em; }
 .proto .wide { font-family: var(--font-display); font-stretch: 118%; font-weight: 600; }
 
 .proto :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-on-light);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -197,7 +197,7 @@ body:has(.proto) {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: 980px;
+  border-radius: 6px;
   border: 1px solid var(--border);
   font: 500 12px/1.2 var(--font-body);
   color: var(--text-secondary);
@@ -209,7 +209,7 @@ body:has(.proto) {
 
 .proto .badge-award {
   padding: 4px 10px;
-  border-radius: 980px;
+  border-radius: 6px;
   background: var(--accent);
   color: var(--accent-ink);
   font: 600 11px/1.2 var(--font-body);
@@ -234,7 +234,7 @@ body:has(.proto) {
   from { transform: translateY(105%); }
   to { transform: none; }
 }
-.proto .word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.06em; }
+.proto .word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.16em; margin-bottom: -0.1em; }
 .proto .word-mask > span {
   display: inline-block;
   animation: proto-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;

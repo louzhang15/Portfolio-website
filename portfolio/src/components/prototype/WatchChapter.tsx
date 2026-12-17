@@ -39,8 +39,8 @@ const beats = withPads([
         <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
           Lunar case study
         </Link>
-        <a className={btnGhostDark} href="#chapter-projects">
-          View projects
+        <a className={btnGhostDark} href="#chapter-deck">
+          Portfolio book
         </a>
       </>
     ),

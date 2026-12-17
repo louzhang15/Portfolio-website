@@ -134,7 +134,7 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
         // logos come with their own ground (red Tesla, navy Lockheed), so the tile is the logo itself
         <img src={logo} alt={`${item.title} logo`} width={88} height={56} className="mb-4 h-14 w-[88px] rounded-[var(--radius-md)] border border-[var(--border)] object-cover" />
       )}
-      <h1 className="max-w-[14ch] text-balance text-[clamp(2.75rem,7vw,5.75rem)] text-[var(--text)]">
+      <h1 className="max-w-[14ch] text-balance text-[clamp(2.2rem,7vw,5.75rem)] leading-[1.06] text-[var(--text)]">
         {words.map((w, i) => (
           <Fragment key={i}>
             <span className="word-mask">
@@ -170,6 +170,13 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
       {(isLunar || hasHardwareDetails || item.links.length > 0 || item.documents.length > 0) && (
         <div className="mt-8 flex flex-wrap gap-3">
           {isLunar && <a href="#lunar-engineering" className={BTN_PRIMARY}>See the engineering work</a>}
+          {isLunar && item.documents.map((d) => (
+            <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
+              <FileText aria-hidden className="h-4 w-4" />
+              {d.label}
+              <span className="sr-only">{opensIn(d.href)}</span>
+            </a>
+          ))}
           {hasHardwareDetails && <a href="#hardware-details" className={BTN_PRIMARY}>Explore the hardware</a>}
           {!isLunar && item.links.map((link, i) => (
             <a key={`${link.href}-${i}`} href={link.href} target="_blank" rel="noopener noreferrer" className={i === 0 && !hasHardwareDetails ? BTN_PRIMARY : BTN_GHOST}>
@@ -196,7 +203,7 @@ function Specs({ item }: { item: PortfolioItem }) {
   const cells = item.metrics.slice(0, 4).map((m) => {
     // only a leading number becomes the big value ("8.4 cm ...", "0.3 s ..."); a phrase like "No cameras" stays whole
     // a unit or ordinal word stays with its number ("8.4 cm", "24 hour", "1st place")
-    const u = /^(\S*\d\S*(?: (?:mm|cm|m|km|s|ms|h|hour|hours|kg|g|N|kN|MPa|Hz|kHz|V|W|place))?),? (.+)$/.exec(m);
+    const u = /^(\S*\d\S*(?: (?:mm|cm|m|km|s|ms|h|hour|hours|kg|g|N|kN|MPa|Hz|kHz|V|W|place)\b)?),? (.+)$/.exec(m);
     return u ? { value: u[1], caption: u[2] } : { value: m, caption: "" };
   });
   // numbers get the big-figure cells; phrases ("Gmail auto-sync") read as one full-width line of plain text

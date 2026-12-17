@@ -1,6 +1,6 @@
 /**
  * Subsystem deep dives for the hardware case studies, from Louis's own material: the portfolio PDF
- * (pages 2-4 CSA, 5-6 Nursie, 7 Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
+ * (Lunar Transport System, Nursie and Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
  */
 export type Figure = { src: string; caption: string; shape?: "wide" | "tall"; fit?: "cover" | "contain" };
 export type Part = { kicker: string; title: string; points: string[]; stats?: { value: string; label: string }[]; figures?: Figure[] };
@@ -76,8 +76,8 @@ const nursie: DeepDive = {
       title: "Three room-sensing inputs, no cameras",
       points: [
         "The TI IWR6843 mmWave radar observes position and motion without a camera. Abrupt sitting, furnishings and occlusion can complicate its readings.",
-        "A separate ESP32 running FreeRTOS reads a magnetic door sensor and a PIR detector. Those readings add room and movement context over ROS 2.",
-        "The vibration mat senses physical impact. Dropped objects can also trigger it, so the prototype pairs that signal with the radar's motion evidence.",
+        "Two ESP32 boards running FreeRTOS sent vibration and PIR motion readings to ROS 2 over local Wi-Fi. The demo simulated door events.",
+        "The floor sensor picked up impacts. A dropped object could trigger it, so the backend also checked for radar evidence when scoring submitted fall events.",
       ],
       stats: [
         { value: "3", label: "room-sensing inputs" },
@@ -86,18 +86,16 @@ const nursie: DeepDive = {
       ],
       figures: [
         { src: "/media/nursie/mmwave-radar.webp", caption: "mmWave radar (IWR6843) on its mount", shape: "tall" },
-        { src: "/media/nursie/door-node.webp", caption: "ESP32 door and PIR node", shape: "tall" },
+        { src: "/media/nursie/door-node.webp", caption: "ESP32 and PIR motion sensor", shape: "tall" },
       ],
     },
     {
       kicker: "Alert pipeline",
-      title: "From a floor impact to a nurse's phone",
+      title: "From a submitted fall event to a nurse's phone",
       points: [
-        "Sensors: radar, vibration mat, door and PIR, smartwatch.",
-        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWrt LAN.",
-        "AI triage: Gemini sets intent and priority. ElevenLabs gives residents a voice interface for questions and reminders.",
-        "Persistence: MongoDB keeps each resident's profile, behaviour history, anomaly flags and triage logs.",
-        "Escalation: a phone call to staff and a push to the nurse dashboard for critical events.",
+        "The Flask backend applied fixed rules to falls, voice responses and door events. Gemini prioritized events without a rule.",
+        "A submitted fall event triggered an ElevenLabs voice check. If the resident did not answer or asked for help, Twilio called a nurse.",
+        "Radar detections appeared on the dashboard map. Automatically turning those detections into staff alerts and running the entire workflow on the facility network remained future work.",
       ],
       figures: [{ src: "/media/nursie/dashboard.png", caption: "Nurse dashboard: room overview and the live fall alert", fit: "contain" }],
     },

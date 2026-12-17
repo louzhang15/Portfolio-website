@@ -19,10 +19,10 @@ import { CONTACT, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
   { label: "Intro", id: "chapter-intro" },
+  { label: "Portfolio", id: "chapter-deck" },
   { label: "Experience", id: "chapter-experience" },
   { label: "Wins", id: "chapter-wins" },
   { label: "Lunar Transport", id: "chapter-lunar" },
-  { label: "Portfolio", id: "chapter-deck" },
   { label: "Skills", id: "chapter-skills" },
   { label: "Hardware", id: "chapter-projects" },
   { label: "Software", id: "chapter-software" },
@@ -110,7 +110,7 @@ function ChapterNav() {
     <header
       className="chapter-glass-nav fixed inset-x-0 top-0 z-40 border-b transition-colors duration-300"
       style={{
-        backgroundColor: light ? "rgba(var(--bg-light-rgb),.9)" : "rgba(var(--bg-rgb),.88)",
+        backgroundColor: light ? "rgba(var(--bg-light-rgb),.95)" : "rgba(var(--bg-rgb),.94)",
         borderColor: light ? "var(--border-light)" : "var(--border)",
       }}
     >
@@ -122,7 +122,7 @@ function ChapterNav() {
         Skip to projects
       </a>
       {/* quiet typographic bar: wordmark, text links, a hairline under the current chapter; no pills */}
-      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-3 sm:gap-4 sm:px-5 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
+      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2.5 sm:gap-4 sm:px-5 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
         <Link href="/" className="wide inline-flex min-h-11 items-center justify-self-start whitespace-nowrap text-[15px] tracking-tight max-[359px]:text-[13px]" style={{ color: fg }}>
           Louis Zhang
         </Link>
@@ -156,7 +156,7 @@ function ChapterNav() {
           aria-expanded={menu}
           aria-controls="chapter-menu"
           aria-label={`Sections, currently ${current}`}
-          className="chapter-glass-trigger flex h-11 w-full min-w-11 max-w-36 items-center justify-center gap-1 justify-self-center px-1 text-[12px] min-[1180px]:hidden"
+          className="chapter-glass-trigger flex h-11 w-full min-w-11 max-w-[11rem] items-center justify-center gap-1 justify-self-center px-2 text-[12px] min-[1180px]:hidden"
           style={{ color: menu ? fg : muted }}
         >
           <span className="truncate">{current === "Lunar Transport" ? "Lunar" : current}</span>
@@ -342,10 +342,10 @@ export default function DeviceEcosystem() {
       <Loader static={reduced} />
       <ChapterNav />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
+      <DeckChapter id="chapter-deck" />
       <ExperienceChapter id="chapter-experience" />
       <WinsChapter id="chapter-wins" />
       <LunarChapter id="chapter-lunar" />
-      <DeckChapter id="chapter-deck" />
       {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
       <ProjectsChapter
         id="chapter-projects"

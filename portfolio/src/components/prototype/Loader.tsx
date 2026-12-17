@@ -21,10 +21,10 @@ const LAYERS = ["Band", "Sensors", "Cell", "Board", "Case", "Display", "Glass"];
 
 /* layers drop in one by one, then the finished stack breathes apart and back like the teardown on the page */
 const LOADER_CSS = `
-@keyframes proto-layer-in { from { opacity: 0; transform: translate(-50%, -40px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes proto-layer-in { from { visibility: hidden; transform: translate(-50%, -40px); } to { visibility: visible; transform: translate(-50%, 0); } }
 @keyframes proto-breathe { from { transform: translate(-50%, 0); } to { transform: translate(-50%, calc(var(--i) * -6px)); } }
-.proto-loader .proto-layer { opacity: 0; animation: proto-layer-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, proto-breathe 1.6s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .proto-loader .proto-layer { animation: none; opacity: 1; transform: translate(-50%, 0); } }
+.proto-loader .proto-layer { animation: proto-layer-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both, proto-breathe 1.6s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .proto-loader .proto-layer { animation: none; transform: translate(-50%, 0); } }
 `;
 
 const MIN_MS = 900; // no flash on a warm cache

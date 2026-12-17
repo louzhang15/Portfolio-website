@@ -21,13 +21,19 @@ const STOPS = stopsAttr(holdStops(HOLDS));
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const paragraphs = (s: string) => s.split(/\n\n+/).slice(0, 3);
 
+const logoTileBg = (src: string) =>
+  /tesla/i.test(src) ? "#e82126" : /lockheed/i.test(src) ? "#122446" : /montreal/i.test(src) ? "#ff0000" : "var(--surface-light)";
+
 function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
   return (
     <>
       <div className="flex items-center gap-4">
         {job.image && (
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[12px] border border-[var(--border-light)] bg-[var(--surface-light)]">
-            <img src={job.image} alt={job.title} className="h-full w-full object-contain" />
+          <span
+            className="flex h-12 w-16 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--border-light)]"
+            style={{ backgroundColor: logoTileBg(job.image) }}
+          >
+            <img src={job.image} alt="" className="h-full w-full object-contain" />
           </span>
         )}
         <div>
@@ -61,7 +67,7 @@ function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
 /** Reduced motion: no pinned hinge, roles as a plain list. */
 function StaticRoles({ id }: { id: string }) {
   return (
-    <section id={id} data-theme="light" className="light px-6 md:px-10 xl:px-16 py-28">
+    <section id={id} data-theme="light" className="light border-t border-[var(--border-light)] px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto max-w-3xl">
         <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
 <span className="block">Where I&apos;ve worked.</span>
@@ -98,7 +104,7 @@ function PinnedRoles({ id }: { id: string }) {
   const screenOn = useMap(p, T.screen, [0, 1]);
 
   return (
-    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative" style={{ height: `${110 + jobs.length * 80}svh` }}>
+    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative border-t border-[var(--border-light)]" style={{ height: `${110 + jobs.length * 80}svh` }}>
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14">
         <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-8 lg:gap-10">
           <div className="relative order-2 md:order-1">
