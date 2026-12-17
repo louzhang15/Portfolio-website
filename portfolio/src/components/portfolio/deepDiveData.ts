@@ -1,6 +1,6 @@
 /**
  * Subsystem deep dives for the hardware case studies, from Louis's own material: the portfolio PDF
- * (pages 2–6 Lunar Transport System, 7–8 Nursie, 9–10 Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
+ * (Lunar Transport System, Nursie and Reforestation Robot), the ResQ-Link drawings and pitch deck, and portfolio.json.
  */
 export type Figure = { src: string; caption: string; shape?: "wide" | "tall"; fit?: "cover" | "contain" };
 export type Part = { kicker: string; title: string; points: string[]; stats?: { value: string; label: string }[]; figures?: Figure[] };
@@ -14,7 +14,7 @@ const csa: DeepDive = {
       title: "50+ part interfaces in one 3.1 m envelope",
       points: [
         "Coordinated geometry conflicts between the telescopic, structural and thermal subsystems.",
-        "CATIA V6 parametric assemblies enforced interface constraints and carried design changes to dependent parts.",
+        "CATIA V5 parametric assemblies enforced interface constraints and carried design changes to dependent parts.",
         "GD&T on every critical mating surface: flatness, perpendicularity and true position for manufacturing.",
         "Tolerance stack-up across all telescopic stages checked fit under worst-case dimensional variation.",
         "Design freezes tracked in MS Project across the mechanical, thermal and electrical subsystems.",
@@ -76,8 +76,8 @@ const nursie: DeepDive = {
       title: "Three room-sensing inputs, no cameras",
       points: [
         "The TI IWR6843 mmWave radar observes position and motion without a camera. Abrupt sitting, furnishings and occlusion can complicate its readings.",
-        "A separate ESP32 running FreeRTOS reads a magnetic door sensor and a PIR detector. Those readings add room and movement context over ROS 2.",
-        "The vibration mat senses physical impact. Dropped objects can also trigger it, so the prototype pairs that signal with the radar's motion evidence.",
+        "Two ESP32 boards running FreeRTOS sent vibration and PIR motion readings to ROS 2 over local Wi-Fi. The demo simulated door events.",
+        "The floor sensor picked up impacts. A dropped object could trigger it, so the backend also checked for radar evidence when scoring submitted fall events.",
       ],
       stats: [
         { value: "3", label: "room-sensing inputs" },
@@ -86,18 +86,16 @@ const nursie: DeepDive = {
       ],
       figures: [
         { src: "/media/nursie/mmwave-radar.webp", caption: "mmWave radar (IWR6843) on its mount", shape: "tall" },
-        { src: "/media/nursie/door-node.webp", caption: "ESP32 door and PIR node", shape: "tall" },
+        { src: "/media/nursie/door-node.webp", caption: "ESP32 and PIR motion sensor", shape: "tall" },
       ],
     },
     {
       kicker: "Alert pipeline",
-      title: "From a floor impact to a nurse's phone",
+      title: "From a submitted fall event to a nurse's phone",
       points: [
-        "Sensors: radar, vibration mat, door and PIR, smartwatch.",
-        "Edge node: ESP32 on FreeRTOS fuses the signals and sends ROS 2 messages over the facility's OpenWrt LAN.",
-        "AI triage: Gemini sets intent and priority. ElevenLabs gives residents a voice interface for questions and reminders.",
-        "Persistence: MongoDB keeps each resident's profile, behaviour history, anomaly flags and triage logs.",
-        "Escalation: a phone call to staff and a push to the nurse dashboard for critical events.",
+        "The Flask backend applied fixed rules to falls, voice responses and door events. Gemini prioritized events without a rule.",
+        "A submitted fall event triggered an ElevenLabs voice check. If the resident did not answer or asked for help, Twilio called a nurse.",
+        "Radar detections appeared on the dashboard map. Automatically turning those detections into staff alerts and running the entire workflow on the facility network remained future work.",
       ],
       figures: [{ src: "/media/nursie/dashboard.png", caption: "Nurse dashboard: room overview and the live fall alert", fit: "contain" }],
     },
@@ -189,7 +187,7 @@ const resq: DeepDive = {
       kicker: "Path to production",
       title: "From printed pilot units to molded bands",
       points: [
-        "Pilot units are 3D printed with hand-assembled PCBs, about $100 to $150 each.",
+        "Pilot units are 3D printed with hand-assembled PCBs, about $125 each.",
         "The pilot plan proves the zero-power design in 5,000 live triage cases.",
         "Health Canada Class I/II and ISO 13485 certification come next.",
         "Injection molding tooling brings the unit cost down to the $0.30 target.",
@@ -205,15 +203,15 @@ const pump: DeepDive = {
       kicker: "Assembly",
       title: "9 piston assemblies around one spherical nut",
       points: [
-        "Modelled from the ground up at Polytechnique Montréal, Nov. to Dec. 2024.",
+        "Modelled from the ground up at Polytechnique Montréal, Oct. to Nov. 2024.",
         "Each of the 9 assemblies is a piston and a slipper pad.",
         "A retaining plate holds the slipper pads. A spherical nut centres the plate.",
         "Part geometry and assembly parameters were refined for mechanical durability.",
-        "The exploded-view drawing carries a bilingual French and English BOM and follows standard drafting conventions.",
+        "The exploded-view drawing carries a bill of materials and follows standard drafting conventions.",
       ],
       stats: [
         { value: "9", label: "piston assemblies" },
-        { value: "2", label: "BOM languages" },
+        { value: "21", label: "parts" },
       ],
       figures: [{ src: "/media/axial-piston-pump/exploded-drawing.jpg", caption: "Exploded view with the bill of materials", fit: "contain" }],
     },

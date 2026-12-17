@@ -16,13 +16,12 @@ import {
   FitCamera,
   Layer3D,
   makeCallouts,
-  quantize,
   Studio,
   canvasTexture,
   roundedPlane,
   slab,
   useMaterials,
-  useScreen,
+  useLayeredScreen,
   type CalloutRef,
   type DeviceMotion,
   type Part,
@@ -36,14 +35,14 @@ const GAP = 0.24;
 const N = 8;
 
 export const PHONE_PARTS: Part[] = [
-  { code: "P8", name: "Back glass", spec: "Matte · 0.8 mm" },
-  { code: "P7", name: "Camera modules", spec: "48 MP · OIS · LiDAR" },
-  { code: "P6", name: "Cell", spec: "Li-ion · 4,000 mAh" },
+  { code: "P8", name: "Back glass", spec: "Matte, 0.8 mm" },
+  { code: "P7", name: "Camera modules", spec: "48 MP, OIS, LiDAR" },
+  { code: "P6", name: "Cell", spec: "Li-ion, 4,000 mAh" },
   { code: "P5", name: "Logic board", spec: "10-layer HDI" },
-  { code: "P4", name: "Midframe", spec: "7000-series Al · taptic" },
-  { code: "P3", name: "Frame + buttons", spec: "Anodised Al · antenna" },
-  { code: "P2", name: "OLED panel", spec: "6.1 in · 460 ppi" },
-  { code: "P1", name: "Cover glass", spec: "Ceramic-glass · 0.7 mm" },
+  { code: "P4", name: "Midframe", spec: "7000-series Al, taptic" },
+  { code: "P3", name: "Frame + buttons", spec: "Anodised Al, antenna" },
+  { code: "P2", name: "OLED panel", spec: "6.1 in, 460 ppi" },
+  { code: "P1", name: "Cover glass", spec: "Ceramic-glass, 0.7 mm" },
 ];
 
 /** assembled stacking offset so layers never z-fight before they explode */
@@ -77,20 +76,17 @@ function PhoneModel({ rig, m, lockOn, homeOn, codeOn, diveScale, labels }: Phone
     []
   );
   const cellLabel = useMemo(() => canvasTexture(512, 512, (ctx) => drawCellLabel(ctx, ["Li-ion polymer", "3.87 V 4,000 mAh", "15.48 Wh"])).tex, []);
-  // draw from the same snapped values as the key, so the resting frame matches what was last drawn
-  const state = () => ({
-    lock: quantize(lockOn.get(), 1 / 20),
-    home: quantize(homeOn.get(), 1 / 20),
-    code: quantize(codeOn.get(), 1 / 20),
-  });
-  const screen = useScreen(
+  // each screen state is drawn once and stacked in drawing order (wallpaper, home, lock, code); scrolling only
+  // fades the layers on the GPU, so the transitions cost no redraws or texture uploads
+  const screens = useLayeredScreen(
     540,
     1150,
-    (ctx) => drawPhone(ctx, state()),
-    () => {
-      const s = state();
-      return [s.lock, s.home, s.code].map((v) => v.toFixed(3)).join() + new Date().getMinutes();
-    },
+    [
+      { draw: (ctx) => drawPhone(ctx, { lock: 0, home: 0, code: 0 }), opacity: () => 1 },
+      { draw: (ctx) => drawPhone(ctx, { lock: 0, home: 1, code: 0 }), opacity: () => homeOn.get() },
+      { draw: (ctx) => drawPhone(ctx, { lock: 1, home: 0, code: 0 }), opacity: () => lockOn.get() },
+      { draw: (ctx) => drawPhone(ctx, { lock: 0, home: 0, code: 1 }), opacity: () => codeOn.get() },
+    ],
     1.5 // the camera dives into this screen
   );
 
@@ -215,14 +211,15 @@ function PhoneModel({ rig, m, lockOn, homeOn, codeOn, diveScale, labels }: Phone
       <Layer3D {...L} index={6} anchor={[W / 2 - 0.03, 0, zAt(6)]} label={labels[6]}>
         <group position-z={zAt(6)}>
           <mesh geometry={geo.bezel} material={mat.ink} />
-          <mesh geometry={geo.screen} position-z={0.0035}>
-            <meshBasicMaterial map={screen} toneMapped={false} />
-          </mesh>
+          {screens.map((mat, i) => (
+            <mesh key={i} geometry={geo.screen} position-z={0.0035 + i * 0.0004} material={mat} renderOrder={i} />
+          ))}
         </group>
       </Layer3D>
 
       <Layer3D {...L} index={7} anchor={[W / 2 - 0.02, 0, zAt(7)]} label={labels[7]}>
-        <mesh geometry={geo.glass} material={mat.glass} position-z={zAt(7) + 0.004} />
+        {/* drawn after the screen layers (renderOrder 0-3) so its sheen stays on top */}
+        <mesh geometry={geo.glass} material={mat.glass} position-z={zAt(7) + 0.004} renderOrder={10} />
       </Layer3D>
     </group>
   );

@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { GAME_CONTACT } from "@/data/gameContact";
 import type { Stop, WorldData } from "./driveData";
 import DriveList from "./DriveList";
 import { driveStore, input } from "./driveStore";
@@ -112,12 +113,12 @@ const ARROW_LEFT = "M13 8H3M7.5 3.5 3 8l4.5 4.5";
 const CLOSE = "M4 4l8 8M12 4l-8 8";
 
 const panel = "rounded-[6px] border border-[#1d2321]/12 bg-[#fbfaf6]/92 shadow-[0_1px_2px_rgba(29,35,33,0.06),0_8px_24px_-12px_rgba(29,35,33,0.25)] backdrop-blur-md";
-const control = "min-h-8 rounded-[4px] border border-[#1d2321]/15 bg-white px-1.5 font-label text-[11px] font-semibold text-[#1d2321] hover:border-[#1d2321]/40 active:bg-[#e7ecdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d2321] pointer-coarse:min-h-11 pointer-coarse:min-w-11";
+const control = "min-h-11 rounded-[4px] border border-[#1d2321]/15 bg-white px-1.5 font-label text-[13px] font-semibold text-[#1d2321] hover:border-[#1d2321]/40 active:bg-[#e7ecdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d2321] pointer-coarse:min-w-11";
 
 function StopCard({ stop, visible }: { stop: Stop; visible: boolean }) {
   return (
     <div
-      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-all duration-200 ease-out ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
+      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-[opacity,transform] duration-200 ease-out ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
       aria-live="polite"
     >
       <div className={`${panel} overflow-hidden`}>
@@ -288,13 +289,11 @@ export default function DriveGame({ world }: { world: WorldData }) {
       >
         <div className={`${panel} ${showWelcome ? "pointer-events-auto" : ""} w-full max-w-[440px] bg-[#fbfaf6] p-5 sm:p-6`} role="dialog" aria-label="Welcome">
           <h2 className="font-label text-[1.7rem] font-bold leading-tight text-[#1d2321]">Louis Zhang</h2>
-          <p className="mt-0.5 text-[15px] text-[#3d4441]">Mechanical engineering · Polytechnique Montréal</p>
-          {contact && (
-            <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#a43e21]">
-              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#e4572e]" />
-              {contact.line}
-            </p>
-          )}
+          <p className="mt-0.5 text-[15px] text-[#3d4441]">Mechanical engineering, Polytechnique Montréal</p>
+          <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-[#a43e21]">
+            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-[#e4572e]" />
+            {GAME_CONTACT.availability}
+          </p>
 
           <p className="mt-4 text-sm leading-relaxed text-pretty text-[#3d4441]">
             Explore my work by car: <b className="font-semibold text-[#1d2321]">{world.stops.length} stops</b> with my projects, internships at Tesla, Lockheed Martin
@@ -333,7 +332,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drag toward where you want to go. Tap Map to jump to a stop or Reset to return to the start.</p>
+          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drag anywhere to drive or use the stick in the bottom-left corner. Tap Map to jump to a stop or Reset to return to the start.</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button
@@ -366,7 +365,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         {/* phones: left of the minimap, wrapping if long */}
         <p
           key={district ?? "none"}
-          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[12px] font-semibold uppercase leading-snug tracking-[0.16em] sm:max-w-none text-[#1d2321] transition-opacity duration-300 ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
+          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[13px] font-semibold leading-snug tracking-[0.02em] sm:max-w-none text-[#1d2321] transition-opacity duration-300 ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
         >
           {district ?? ""}
         </p>
@@ -386,7 +385,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.5rem)] z-20 flex justify-center px-4 sm:top-5">
           <div className={`${panel} pointer-events-auto flex max-w-[420px] items-start gap-3 px-4 py-3`} role="status">
             <div className="min-w-0">
-              <p className="font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-[#705000]">All {world.stops.length} found</p>
+              <p className="font-label text-[13px] font-semibold text-[#705000]">All {world.stops.length} found</p>
               <p className="mt-0.5 text-sm leading-snug text-[#1d2321]">
                 Thanks for driving by. The mailbox in the south-west has my email, LinkedIn and GitHub.
               </p>
@@ -399,7 +398,8 @@ export default function DriveGame({ world }: { world: WorldData }) {
       )}
 
       {/* proximity card */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:pb-6">
+      {/* on touch screens the card sits above the fixed stick (bottom-left), so neither covers the other */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pointer-coarse:pb-[calc(env(safe-area-inset-bottom)+8.5rem)] sm:pb-6">
         {shown && <StopCard stop={shown} visible={Boolean(nearby)} />}
       </div>
 
@@ -408,14 +408,14 @@ export default function DriveGame({ world }: { world: WorldData }) {
         className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden px-5 pb-6 transition-opacity duration-700 pointer-fine:block ${nearby || showWelcome || moved ? "opacity-0" : "opacity-100"}`}
       >
         <p className={`${panel} px-3 py-2 font-label text-xs text-[#5b625e]`}>
-          <b className="text-[#1d2321]">WASD</b> or <b className="text-[#1d2321]">arrows</b> to drive · <b className="text-[#1d2321]">Shift</b> boost ·{" "}
-          <b className="text-[#1d2321]">Space</b> drift · <b className="text-[#1d2321]">R</b> reset
+          <b className="text-[#1d2321]">WASD</b> or <b className="text-[#1d2321]">arrows</b> to drive, <b className="text-[#1d2321]">Shift</b> boost,{" "}
+          <b className="text-[#1d2321]">Space</b> drift, <b className="text-[#1d2321]">R</b> reset
         </p>
       </div>
       <div
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 hidden justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden pb-[calc(env(safe-area-inset-bottom)+3.4rem)] pl-[calc(env(safe-area-inset-left)+8.25rem)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
       >
-        <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Drag anywhere to drive</p>
+        <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Push the stick to drive</p>
       </div>
 
       {/* light loading state: no assets to wait for, only the 3D chunk and a first frame */}

@@ -48,7 +48,7 @@ const navItems = [
 const credibilitySignals = [
   {
     label: "Tesla",
-    detail: "LFP Cell Engineering · Megapack",
+    detail: "LFP Cell Engineering, Megapack",
     logo: "/logo/tesla.jpg",
     tone: "text-[#ffb7a6]",
     accent: "#ef4444",
@@ -61,7 +61,7 @@ const credibilitySignals = [
     accent: "#60a5fa",
   },
   {
-    label: "City of Montreal",
+    label: "City of Montréal",
     detail: "Water Testing",
     logo: "/logo/city-of-montreal.gif",
     tone: "text-[#89f5ff]",
@@ -70,7 +70,7 @@ const credibilitySignals = [
 ];
 
 const featuredSignals = [
-  { title: "Lunar Transport System", detail: "PM & Systems Integrator", accent: "#f2d98a" },
+  { title: "Lunar Transport System", detail: "Structure Team Lead", accent: "#f2d98a" },
   { title: "Autonomous Reforestation Robot", detail: "RoboHacks Award", accent: "#7ec850" },
   { title: "ResQ-Link", detail: "Passive NFC disaster-response hardware", accent: "#ff6b8a" },
   { title: "CRM Outreach Tool", detail: "AI + Google Sheets automation", accent: "#59eafb" },

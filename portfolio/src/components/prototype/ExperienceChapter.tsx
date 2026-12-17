@@ -32,7 +32,7 @@ function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
         )}
         <div>
           <h3 className="text-2xl text-[var(--text-on-light)]">{job.title}</h3>
-          <p className="text-[15px] text-[var(--text-on-light-secondary)]">{job.subtitle}</p>
+          <p className="text-[15px] text-[var(--text-on-light-secondary)]">{job.subtitle.split(" · ").join(", ")}</p>
           <p className="mt-1 font-mono text-xs tabular-nums text-[var(--text-on-light-secondary)]">
             {job.date}
             <span className="ml-3">
@@ -63,7 +63,9 @@ function StaticRoles({ id }: { id: string }) {
   return (
     <section id={id} data-theme="light" className="light px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto max-w-3xl">
-        <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)]">Where I&apos;ve worked.</h2>
+        <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+<span className="block">Where I&apos;ve worked.</span>
+</h2>
         <div className="mt-12 space-y-14">
           {jobs.map((job, i) => (
             <article key={job.id}>
@@ -100,7 +102,9 @@ function PinnedRoles({ id }: { id: string }) {
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14">
         <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:gap-8 lg:gap-10">
           <div className="relative order-2 md:order-1">
-            <h2 className="text-[clamp(2rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">Where I&apos;ve worked.</h2>
+            <h2 className="reveal-heading text-[clamp(2rem,4.5vw,3.75rem)] text-[var(--text-on-light)]">
+<span className="block">Where I&apos;ve worked.</span>
+</h2>
             {/* every role sits in the same grid cell, so the block is always as tall as the longest role: the heading
                 and laptop never shift when the company changes, and the swap is instant (no blank frame between roles) */}
             <motion.div

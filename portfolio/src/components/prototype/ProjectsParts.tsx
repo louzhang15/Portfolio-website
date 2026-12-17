@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { DRAWINGS, FOCUS, FRAMING, GROUPS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
+import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, GROUPS, HOOKS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
 import { btnGhostLight, btnPrimaryLight } from "./stage";
 
 export const FILTERS = ["All", ...GROUPS] as const;
@@ -112,7 +112,7 @@ export function Filters({ options, value, onChange }: { options: readonly Group[
             aria-pressed={on}
             aria-label={f}
             onClick={() => onChange(f)}
-            className="min-h-[40px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors hover:text-[var(--text-on-light)] sm:min-h-[34px] sm:px-4"
+            className="min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 text-[13px] font-medium transition-colors hover:text-[var(--text-on-light)] sm:px-4"
             style={on ? { background: "var(--text-on-light)", color: "var(--bg-light)" } : { color: "var(--text-on-light-secondary)" }}
           >
             <span className="sm:hidden">{SHORT[f] ?? f}</span>
@@ -130,16 +130,23 @@ export function Detail({ item }: { item: ProjectItem }) {
   const tradeoff = TRADEOFFS[item.id]?.[0];
   return (
     <div>
-      {/* one line: a long award label truncates instead of wrapping and pushing the rail down */}
-      <div className="flex min-w-0 items-center gap-2">
+      {/* a long award label wraps: a truncated prize name read as a typo */}
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <span className="tag shrink-0">{item.group}</span>
-        {award && <span className="badge-award min-w-0 truncate">{award}</span>}
+        {award && <span className="badge-award min-w-0">{award}</span>}
       </div>
       <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.5rem)] text-[var(--text-on-light)]">{item.title}</h3>
       <p className="mt-1 text-[15px] text-[var(--text-on-light-secondary)]">{context(item.subtitle)}</p>
-      {/* exclusive ranges, so the clamp never depends on utility order: 2 lines on phones, 3 on short windows, 4 on tall */}
-      <p className="phone-roomy-only mt-3 line-clamp-2 max-w-[32rem] text-[15px] leading-[1.55] text-[var(--text-on-light-secondary)] [@media(min-width:640px)_and_(max-height:859px)]:line-clamp-3 [@media(min-width:640px)_and_(min-height:860px)]:line-clamp-4">
-        {summary(item.details, context(item.subtitle))}
+      {/* hand-written hooks are short and show whole from 640px up; generated summaries keep the clamp (2 lines on phones,
+          3 on short windows, 4 on tall), with exclusive ranges so the clamp never depends on utility order */}
+      <p
+        className={`phone-roomy-only mt-3 max-w-[32rem] text-[15px] leading-[1.55] text-[var(--text-on-light-secondary)] ${
+          HOOKS[item.id]
+            ? "max-sm:line-clamp-4 max-sm:[@media(max-height:760px)]:line-clamp-2"
+            : "line-clamp-2 [@media(min-width:640px)_and_(max-height:859px)]:line-clamp-3 [@media(min-width:640px)_and_(min-height:860px)]:line-clamp-4"
+        }`}
+      >
+        {HOOKS[item.id] ?? summary(item.details, context(item.subtitle))}
       </p>
       {item.metrics.length > 0 && (
         <dl className="tall-only xtall-only mt-4 hidden grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[var(--border-light)] bg-[var(--border-light)] sm:grid">
@@ -157,7 +164,7 @@ export function Detail({ item }: { item: ProjectItem }) {
         </dl>
       )}
       {tradeoff && (
-        <p className="tall-only mt-3 hidden max-w-[34rem] border-l-2 border-[var(--accent)] pl-3 text-[14px] leading-[1.5] text-[var(--text-on-light-secondary)] sm:block">
+        <p className="tall-only mt-3 hidden max-w-[34rem] rounded-[10px] bg-[rgba(var(--accent-rgb),0.08)] px-3 py-2 text-[14px] leading-[1.5] text-[var(--text-secondary)] sm:block">
           <span className="font-semibold text-[var(--text-on-light)]">Tradeoff: </span>
           {tradeoff.choice} {tradeoff.why}
         </p>
@@ -202,71 +209,10 @@ export function LatexLogo({ size = 64, color = "var(--text)" }: { size?: number;
   );
 }
 
-const LANE_STATUSES = ["Saved", "Applied", "Phone screen", "Interview", "Offer", "Rejected", "Withdrew", "Ghosted"];
-
-/**
- * Lane as its extension window: cycles, a board of the statuses, Gmail sync. Every column holds the same skeleton
- * cards (clipped by the frame), so nothing reads as a count: no personal application numbers.
- */
-function LaneVisual() {
+function LaneMark() {
   return (
-    <div className="flex h-full flex-col gap-2 bg-[var(--bg-light)] p-3 sm:gap-3 sm:p-5 lg:gap-4 lg:p-7">
-      <div className="flex shrink-0 items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-base font-semibold text-[var(--text)] sm:text-lg lg:text-xl">
-          <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
-          Lane
-        </span>
-        <span className="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)] lg:text-xs">Gmail synced</span>
-      </div>
-      <div className="flex shrink-0 gap-1.5">
-        {/* cycle names as in the Lane README */}
-        {["Summer 2025", "Winter 2026", "Summer 2026"].map((c, i) => (
-          <span
-            key={c}
-            className="whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] lg:px-3 lg:py-1 lg:text-xs"
-            style={i === 0 ? { background: "var(--text)", color: "var(--bg)" } : { color: "var(--text-secondary)", border: "1px solid var(--border-hover)" }}
-          >
-            {c}
-          </span>
-        ))}
-      </div>
-      <div className="grid min-h-0 flex-1 grid-cols-4 gap-1.5 sm:gap-2.5 lg:gap-3">
-        {LANE_STATUSES.slice(1, 5).map((st, i) => (
-          <div key={st} className="flex min-h-0 flex-col gap-1.5 overflow-hidden rounded-[10px] border border-[var(--border)] bg-white p-1.5 sm:gap-2 sm:p-2.5 lg:p-3">
-            <span className="shrink-0 truncate text-[10px] font-medium leading-tight text-[var(--text-secondary)] sm:text-[11px] lg:text-[13px]">{st}</span>
-            {[0, 1, 2, 3, 4, 5].map((k) => (
-              <span key={k} className="flex shrink-0 flex-col gap-1 rounded-md border border-[var(--border)] p-1.5 lg:gap-1.5 lg:p-2.5">
-                <span className="h-1.5 w-4/5 rounded-full lg:h-2" style={{ background: i === 3 && k === 0 ? "var(--accent)" : "var(--border-hover)" }} />
-                <span className="h-1.5 w-1/2 rounded-full bg-[var(--border)] lg:h-2" />
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-      <div className="flex shrink-0 items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] lg:text-xs">
-        <span className="truncate">{LANE_STATUSES.length} statuses, Saved to Offer</span>
-        <span className="shrink-0">Sankey chart · CSV export</span>
-      </div>
-    </div>
-  );
-}
-
-/** Rail-sized Lane tile, like the LaTeX logo tile. */
-function LaneMini() {
-  return (
-    <span className="flex h-full w-full flex-col justify-center gap-1.5 bg-[var(--bg-light)] px-3">
-      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text)]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        Lane
-      </span>
-      <span className="grid grid-cols-4 gap-1">
-        {[0, 1, 2, 3].map((k) => (
-          <span key={k} className="flex h-6 flex-col gap-0.5 rounded-[3px] border border-[var(--border)] bg-white p-0.5">
-            <span className="h-1 rounded-full" style={{ background: k === 3 ? "var(--accent)" : "var(--border-hover)" }} />
-            <span className="h-1 w-2/3 rounded-full bg-[var(--border)]" />
-          </span>
-        ))}
-      </span>
+    <span className="flex h-full w-full items-center justify-center bg-[#1f1d1a]">
+      <img src="/logo/lane.svg" alt="" className="h-[66%] w-[66%] object-contain" />
     </span>
   );
 }
@@ -312,7 +258,7 @@ function LatexVisual() {
       <div className="flex min-h-0 flex-col overflow-hidden rounded-[8px] bg-[var(--mat-graphite)] p-2.5 sm:p-4 lg:p-5">
         <span className="flex shrink-0 items-center justify-between gap-2">
           <LatexLogo size={22} color="#fff" />
-          <span className="text-[10px] text-white/60 sm:text-[11px] lg:text-xs">PDF + .tex out</span>
+          <span className="text-[10px] text-white/60 sm:text-[11px] lg:text-xs">LaTeX template</span>
         </span>
         <pre className="mt-2 min-h-0 flex-1 overflow-hidden font-mono text-[9px] leading-[1.6] text-white/80 sm:text-[11px] lg:mt-3 lg:text-[13px]">
           {TEX.map((l, k) => (
@@ -329,7 +275,7 @@ function LatexVisual() {
 /** `eager` only for the one image on screen; the static list's images load as they scroll in. */
 export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: boolean }) {
   const drawing = DRAWINGS.has(item.id);
-  const crop = FRAMING[item.id];
+  const contain = CONTAINED_PREVIEWS.has(item.id);
   const load = { loading: eager ? ("eager" as const) : ("lazy" as const), decoding: eager ? ("auto" as const) : ("async" as const) };
   return (
     <div
@@ -341,19 +287,10 @@ export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: b
         <div className="flex h-full w-full items-center justify-center p-2 sm:p-3">
           <img src={item.image} alt={item.title} {...load} className="max-h-full max-w-full rounded-[6px] bg-white object-contain shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]" />
         </div>
-      ) : item.image && crop ? (
-        // a named region of a wide screenshot, filling the frame instead of a cropped strip of empty canvas
-        <img
-          src={item.image}
-          alt={item.title}
-          {...load}
-          className="absolute left-0 top-0 h-auto max-w-none"
-          style={{ width: `${100 / crop.w}%`, transform: `translate(-${crop.x * 100}%, -${crop.y * 100}%)` }}
-        />
       ) : item.image ? (
-        <img src={item.image} alt={item.title} {...load} className="h-full w-full object-cover" style={{ objectPosition: FOCUS[item.id] ?? "center" }} />
+        <img src={item.image} alt={item.title} {...load} className={`h-full w-full ${contain ? "object-contain" : "object-cover"}`} style={contain ? undefined : { objectPosition: FOCUS[item.id] ?? "center" }} />
       ) : item.visual === "lane" ? (
-        <LaneVisual />
+        <LaneMark />
       ) : item.visual === "latex" ? (
         <LatexVisual />
       ) : null}
@@ -404,7 +341,8 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
     go(move);
   };
   return (
-    <div ref={box} className="relative overflow-hidden" style={{ maskImage: mask, WebkitMaskImage: mask }}>
+    // overflow-clip: focusing a thumb cannot scroll the box (overflow-hidden did, doubling the translateX shift)
+    <div ref={box} className="relative overflow-clip" style={{ maskImage: mask, WebkitMaskImage: mask }}>
       <ol
         aria-label="Projects"
         onKeyDown={onKey}
@@ -413,6 +351,8 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
       >
         {list.map((item, i) => {
           const on = i === active;
+          const drawing = DRAWINGS.has(item.id);
+          const contain = CONTAINED_PREVIEWS.has(item.id);
           const groupStart = i === 0 || list[i - 1].group !== item.group;
           return (
             // every tile is exactly THUMB wide; the group divider sits in the gap, so it never narrows a tile
@@ -433,36 +373,27 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
               >
                 <span
                   className="relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden rounded-[10px] border bg-[var(--surface-light)] transition-[border-color,opacity] duration-300"
-                  style={{ borderColor: on ? "var(--accent)" : "var(--border-light)", opacity: on ? 1 : 0.6 }}
+                  style={{ borderColor: on ? "var(--accent)" : "var(--border-light)", opacity: on ? 1 : 0.72 }}
                 >
-                  {item.image && FRAMING[item.id] ? (
+                  {item.image ? (
                     <img
                       src={item.image}
                       alt=""
                       loading="lazy"
                       decoding="async"
-                      className="absolute left-0 top-0 h-auto max-w-none"
-                      style={{ width: `${100 / FRAMING[item.id].w}%`, transform: `translate(-${FRAMING[item.id].x * 100}%, -${FRAMING[item.id].y * 100}%)` }}
-                    />
-                  ) : item.image ? (
-                    <img
-                      src={item.image}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className={`h-full w-full ${DRAWINGS.has(item.id) ? "bg-white object-contain p-1" : "object-cover"}`}
-                      style={DRAWINGS.has(item.id) ? undefined : { objectPosition: FOCUS[item.id] ?? "center" }}
+                      className={`h-full w-full ${drawing ? "bg-white object-contain p-1" : contain ? "bg-[var(--mat-ink)] object-contain" : "object-cover"}`}
+                      style={drawing || contain ? undefined : { objectPosition: FOCUS[item.id] ?? "center" }}
                     />
                   ) : item.visual === "latex" ? (
                     <span className="flex h-full w-full items-center justify-center bg-[var(--bg-light)]">
                       <LatexLogo size={26} />
                     </span>
                   ) : (
-                    <LaneMini />
+                    <LaneMark />
                   )}
                 </span>
                 <span
-                  className="phone-tall-only mt-2 block truncate text-[13px] leading-5 transition-colors group-hover:text-[var(--text-on-light)]"
+                  className="phone-tall-only mt-2 line-clamp-2 text-[13px] leading-[18px] transition-colors group-hover:text-[var(--text-on-light)]"
                   style={{ color: on ? "var(--text-on-light)" : "var(--text-on-light-secondary)" }}
                 >
                   {item.title}

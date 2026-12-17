@@ -154,9 +154,6 @@ export default function PhysicsConstellation({ projects }: { projects: Portfolio
 
       <div className="relative mx-auto grid max-w-6xl gap-10 px-6 py-16 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
         <div>
-          <div className="mb-4 text-xs font-label uppercase tracking-widest text-cyan-200/70">
-            Project Physics
-          </div>
           <h2 className="font-headline text-3xl font-extrabold leading-tight sm:text-5xl">
             A live map of the work, pulled to the core.
           </h2>

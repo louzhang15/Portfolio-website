@@ -5,9 +5,16 @@
 import type { District, Stop } from "./driveData";
 import { WORLD_RADIUS } from "./driveStore";
 
-export type Circle = { x: number; z: number; r: number };
+export type Circle = { x: number; z: number; r: number; prop?: Prop };
 export type Segment = { ax: number; az: number; bx: number; bz: number };
-export type Prop = { x: number; z: number; s: number; rot: number; tint: number };
+export type Prop = {
+  x: number;
+  z: number;
+  s: number;
+  rot: number;
+  tint: number;
+  fall?: { x: number; z: number; elapsed: number; clearance: number };
+};
 
 export const ROAD_WIDTH = 4.2;
 export const NAME_Z = -11;
@@ -121,8 +128,8 @@ export function buildScenery(stops: Stop[], segments: Segment[], plazas: Circle[
 /** static circles the car bounces off: landmarks, trunks, rocks */
 export function buildColliders(stops: Stop[], trees: Prop[], rocks: Prop[]): Circle[] {
   const out: Circle[] = stops.map((s) => ({ x: s.x, z: s.z, r: STOP_SOLID[s.kind] }));
-  for (const t of trees) if (Math.hypot(t.x, t.z) < WORLD_RADIUS + 2) out.push({ x: t.x, z: t.z, r: 0.45 * t.s });
-  for (const r of rocks) out.push({ x: r.x, z: r.z, r: 0.75 * r.s });
+  for (const t of trees) if (Math.hypot(t.x, t.z) < WORLD_RADIUS + 2) out.push({ x: t.x, z: t.z, r: 0.45 * t.s, prop: t });
+  for (const r of rocks) out.push({ x: r.x, z: r.z, r: 0.75 * r.s, prop: r });
   return out;
 }
 

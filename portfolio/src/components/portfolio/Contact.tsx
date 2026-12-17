@@ -1,27 +1,18 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { GitBranch, Mail, Anchor } from "lucide-react";
+import { GitBranch, Mail, Gamepad2 } from "lucide-react";
 import Link from "next/link";
 
 export default function Contact() {
   return (
     <section id="contact" className="py-24 px-6">
       <div className="mx-auto max-w-3xl text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-        >
-          <div className="text-xs font-label tracking-widest uppercase text-[var(--color-primary)] mb-4">
-            Contact
-          </div>
+        <div>
           <h2 className="font-headline text-4xl font-extrabold text-[var(--color-on-surface)] mb-4">
             Let&apos;s connect
           </h2>
           <p className="text-[var(--color-on-surface-variant)] mb-10 max-w-md mx-auto leading-relaxed">
-            Whether you&apos;re looking for an engineering intern, want to collaborate on a project, or just want to say hi — reach out.
+            Whether you&apos;re looking for an engineering intern, want to collaborate on a project, or just want to say hi, reach out.
           </p>
 
           <div className="flex flex-wrap justify-center gap-4">
@@ -59,11 +50,11 @@ export default function Contact() {
               href="/game"
               className="inline-flex items-center gap-2 rounded-full border border-[var(--color-primary)]/30 bg-[var(--color-primary)]/10 px-6 py-3 text-sm font-semibold text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/20"
             >
-              <Anchor className="h-4 w-4" />
-              Play the Game Version
+              <Gamepad2 className="h-4 w-4" />
+              Play the 3D game
             </Link>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

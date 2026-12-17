@@ -8,7 +8,7 @@ import { InternLogos, OpenTo, btnGhostDark, btnPrimaryLight } from "./stage";
 
 const SKILLS: [string, string[]][] = [
   ["Software", ["Python", "TypeScript", "React", "Next.js", "LLM agents", "SQL"]],
-  ["Mechanical design", ["SolidWorks", "CATIA V6", "GD&T", "DFM / DFA", "FEA (Ansys)"]],
+  ["Mechanical design", ["SolidWorks", "CATIA V5", "GD&T", "DFM / DFA", "FEA (Ansys)"]],
   ["Electronics", ["Arduino", "ESP32", "Raspberry Pi", "ROS 2", "PLC / HMI"]],
   ["Manufacturing", ["CNC machining", "Root-cause analysis", "Equipment design"]],
 ];
@@ -57,7 +57,9 @@ export function StaticSkills({ id }: { id: string }) {
     <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto grid max-w-[1352px] items-center gap-12 lg:grid-cols-2">
         <div>
-          <h2 className="text-[clamp(2.25rem,4.5vw,3.75rem)]">What I work with.</h2>
+          <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+<span className="block">What I work with.</span>
+</h2>
           <dl className="mt-8 space-y-6">
             {SKILLS.map(([area, tools]) => (
               <div key={area}>

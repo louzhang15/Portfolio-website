@@ -1,4 +1,6 @@
+import { GAME_CONTACT } from "@/data/gameContact";
 import data from "@/data/portfolio.json";
+import { DRAGON_HERO } from "@/components/portfolio/deepDives/dragon-robot-build";
 
 const SECTOR_DISPLAY: Record<string, string> = {
   "Internship Shores": "Internships",
@@ -22,7 +24,7 @@ export type PortfolioItem = {
   demo: string | null;
   image: string | null;
   gallery: string[];
-  documents: { label: string; href: string }[];
+  documents: { label: string; href: string; download?: boolean }[];
   links: { label: string; href: string; kind?: "demo" | "github" | "document" | "media" }[];
   metrics: string[];
   accent: string;
@@ -33,17 +35,21 @@ export type PortfolioItem = {
 type RawPortfolioItem = Omit<PortfolioItem, "slug" | "gallery" | "documents" | "metrics" | "accent" | "date" | "sortOrder">;
 
 export const fullPortfolioPageTitles = [
-  "Contents and contact",
+  "Profile and skills",
+  "Interactive Robot",
+  "Interactive Robot, design decisions",
+  "Interactive Robot, CAD and fabrication",
+  "Interactive Robot, calculations and tests",
+  "Interactive Robot, wiring and firmware",
   "Lunar Transport System",
-  "Concept selection and rail interfaces",
-  "Design iterations and material trade-offs",
-  "Rail analysis and bench tests",
-  "Mechatronics and prototype integration",
-  "Nursie",
-  "Alert pipeline and proposed validation",
-  "Autonomous Reforestation Robot",
-  "Servo iteration and timing",
-];
+  "Lunar Transport System, structural checks and tube wall",
+  "Lunar Transport System, integration and prototype",
+  "Lunar Transport System, design decisions",
+  "Lunar Transport System, rail analysis and bench tests",
+  "Nursie, AI nurse assistant",
+  "Nursie, alert pipeline and outcomes",
+  "Autonomous reforestation robot",
+] as const;
 
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
   (_, index) => `/media/portfolio-pages/full/page-${String(index + 1).padStart(2, "0")}.jpg`,
@@ -55,6 +61,12 @@ export const fullPortfolioDocument = {
 };
 
 export const portfolioPdfPage = (pageNumber: number) => `${fullPortfolioDocument.href}#page=${pageNumber}`;
+
+// Resolve by title so the links follow their sections when the deck is reordered.
+function portfolioSection(title: (typeof fullPortfolioPageTitles)[number]) {
+  const page = fullPortfolioPageTitles.indexOf(title) + 1;
+  return { label: `Engineering portfolio (PDF, page ${page})`, href: portfolioPdfPage(page) };
+}
 
 const slugById: Record<string, string> = {
   "I-4": "city-of-montreal",
@@ -70,6 +82,7 @@ const slugById: Record<string, string> = {
   "P-12": "lazycare",
   "P-13": "interview-assistant",
   "P-14": "trace",
+  "P-15": "dragon-robot",
 };
 
 const hiddenSkillItemIds = new Set();
@@ -88,7 +101,7 @@ const mediaById: Record<
   "I-1": { accent: "#d3222a", emoji: "Cell", date: "June – Aug. 2026", sortOrder: 1 },
   "P-1": {
     image: "/media/csa/prototype-overview.jpg",
-    documents: [{ label: "Lunar Transport System in the portfolio PDF", href: portfolioPdfPage(2) }],
+    documents: [portfolioSection("Lunar Transport System")],
     links: [
       {
         label: "Watch the transport demo",
@@ -101,7 +114,7 @@ const mediaById: Record<
         kind: "demo",
       },
     ],
-    metrics: ["7 engineering students led", "5/5 decision matrices won by our concept", "42% less volume stowed for launch", "1.90\u00a0mm largest wheel clearance, target under 2\u00a0mm"],
+    metrics: ["Led a team of 7 engineering students", "Concept scores: tube 251, rover 206, zipline 197", "42% smaller when packed for launch", "Prototype wheel gap 1.90\u00a0mm, inside the 2\u00a0mm target"],
     accent: "#1b6fff",
     emoji: "Moon",
   },
@@ -113,9 +126,9 @@ const mediaById: Record<
     emoji: "CAD",
   },
   "P-3": {
-    image: fullPortfolioPages[8],
-    gallery: fullPortfolioPages.slice(8, 10),
-    documents: [{ label: "Reforestation Robot in the portfolio PDF", href: portfolioPdfPage(9) }],
+    image: "/media/robohacks/robot-held.jpg",
+    gallery: ["/media/robohacks/robot-held.jpg", "/media/robohacks/robot-top.jpg"],
+    documents: [portfolioSection("Autonomous reforestation robot")],
     metrics: ["24-hour build", "5th overall", "Autonomous line following"],
     accent: "#4f9d32",
     emoji: "Robot",
@@ -128,17 +141,31 @@ const mediaById: Record<
       { label: "Drawings", href: "/media/resq-link/drawings-dashboard.pdf" },
       { label: "Business model", href: "/media/resq-link/business-model-canvas.pdf" },
     ],
-    metrics: ["Passive NFC", "IP68 design target", "$1.50 hardware target", "Offline mesh sync"],
+    metrics: ["Passive NFC", "IP68 design target", "$1.50 hardware target", "Proposed offline mesh sync"],
     accent: "#c73655",
     emoji: "Rescue",
   },
   "P-5": {
-    image: fullPortfolioPages[6],
-    gallery: fullPortfolioPages.slice(6, 8),
-    documents: [{ label: "Nursie in the portfolio PDF", href: portfolioPdfPage(7) }],
-    metrics: ["3 room-sensing inputs", "No cameras", "Local OpenWrt LAN", "Best Use of ElevenLabs"],
+    image: "/media/nursie/deep/dashboard-alert.webp",
+    gallery: ["/media/nursie/mmwave-radar.webp", "/media/nursie/door-node.webp", "/media/nursie/vibration-node.webp"],
+    documents: [portfolioSection("Nursie, AI nurse assistant")],
+    metrics: ["No cameras", "8.4 cm radar range resolution", "0.3 s detector trigger, scripted test", "Best Use of ElevenLabs"],
     accent: "#7b4fd6",
     emoji: "Care",
+  },
+  "P-15": {
+    image: DRAGON_HERO,
+    // the finished-robot photos already show in the timeline's last stage, so no separate gallery
+    gallery: [],
+    links: [{ label: "Watch the test video", href: "https://youtube.com/shorts/owFSyaaGRc8", kind: "media" }],
+    documents: [
+      portfolioSection("Interactive Robot"),
+      { label: "Spec booklet (PDF, in French)", href: "/media/dragon/dragon-robot-spec-booklet.pdf", download: true },
+    ],
+    date: "Aug. – Dec. 2026",
+    metrics: ["1,498.5 g weighed, limit 1,500 g", "$311.23 of the $400 budget", "375 points measured off the track", "4 functions shown in the filmed test"],
+    accent: "#b4532a",
+    emoji: "Dragon",
   },
   "P-9": {
     image: "/media/crm/dashboard.webp",
@@ -157,7 +184,7 @@ const mediaById: Record<
   "P-12": {
     image: "/media/diagrams/lazycare.webp",
     gallery: ["/media/diagrams/lazycare.webp"],
-    metrics: ["FastAPI service", "Fine-tuned TinyLlama", "Conversation history"],
+    metrics: ["FastAPI service", "TinyLlama 1.1B", "Conversation history"],
     accent: "#2f855a",
     emoji: "AI",
   },
@@ -217,6 +244,11 @@ const hydrate = (item: RawPortfolioItem): PortfolioItem => {
   const media = mediaById[item.id] ?? {};
 
   const cleanSector = clean(item.sector);
+  const demoLabel = item.demo?.startsWith("https://devpost.com/")
+    ? "Devpost"
+    : item.demo?.startsWith("https://www.youtube.com/")
+      ? "Watch demo"
+      : "View demo";
   return {
     ...item,
     slug: slugById[item.id] ?? item.id.toLowerCase(),
@@ -232,8 +264,8 @@ const hydrate = (item: RawPortfolioItem): PortfolioItem => {
     documents: media.documents ?? [],
     links: [
       ...(media.links ?? []),
-      ...(item.demo ? [{ label: "Live demo", href: item.demo, kind: "demo" as const }] : []),
-      ...(item.github ? [{ label: "GitHub", href: item.github, kind: "github" as const }] : []),
+      ...(item.demo ? [{ label: demoLabel, href: item.demo, kind: "demo" as const }] : []),
+      ...(item.github ? [{ label: item.github === GAME_CONTACT.github ? "GitHub profile" : "GitHub", href: item.github, kind: "github" as const }] : []),
     ],
     metrics: media.metrics ?? [],
     accent: media.accent ?? "#00656f",
@@ -256,7 +288,49 @@ export const activeProjects: PortfolioItem[] = rawProjects.map(hydrate);
 export const projects = activeProjects;
 export const featuredProjects: PortfolioItem[] = activeProjects.slice(0, 5);
 
-export const allPortfolioItems: PortfolioItem[] = [...activeProjects, ...internships].filter(
+const side = (item: Pick<PortfolioItem, "id" | "slug" | "title" | "subtitle" | "details" | "skills" | "metrics" | "github">): PortfolioItem => ({
+  status: "active",
+  emoji: "",
+  demo: null,
+  image: null,
+  gallery: [],
+  documents: [],
+  links: item.github ? [{ label: "GitHub", href: item.github, kind: "github" }] : [],
+  accent: "var(--accent)",
+  sortOrder: 99,
+  sector: "Side projects",
+  displaySector: "Software",
+  date: "May 2026",
+  ...item,
+});
+
+/** Side projects: not in portfolio.json, so /game and the older pages leave them out. Facts from each repo. */
+export const sideProjects: PortfolioItem[] = [
+  side({
+    id: "S-1",
+    slug: "lane",
+    title: "Lane",
+    subtitle: "Chrome extension",
+    details:
+      "A Chrome extension for keeping internship applications organised across recruitment cycles. It syncs application and rejection emails from Gmail, moves each application through eight statuses from Saved to Offer, shows the whole pipeline as a Sankey chart, and exports any cycle to CSV.",
+    skills: ["React", "TypeScript", "Vite", "Recharts", "Chrome MV3", "Gmail OAuth"],
+    metrics: ["8 application statuses", "Gmail auto-sync", "CSV import and export"],
+    github: "https://github.com/louzhang15/Job-Application-Status-Chrome-Extension",
+  }),
+  side({
+    id: "S-2",
+    slug: "latexify-resume",
+    title: "LaTeXify Resume",
+    subtitle: "Web app",
+    details:
+      "Upload a resume as a PDF or Word file and get it back in Jake's LaTeX template. A FastAPI backend extracts the text, structures it with Gemini, then renders and compiles the LaTeX into a PDF plus the .tex source. Nothing is stored.",
+    skills: ["Python", "FastAPI", "Gemini API", "LaTeX", "Jinja", "Next.js", "Docker"],
+    metrics: ["2 input formats (PDF, DOCX)", "2 outputs (PDF and .tex)", "0 files stored"],
+    github: "https://github.com/louzhang15/Latex---resume-converter",
+  }),
+];
+
+export const allPortfolioItems: PortfolioItem[] = [...activeProjects, ...sideProjects, ...internships].filter(
   (item) => item.status === "active"
 );
 
