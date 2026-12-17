@@ -200,6 +200,27 @@
       "image": null
     },
     {
+      "id": "P-15",
+      "title": "Lola the Dragon",
+      "subtitle": "Team 11 · MEC2105 Integrated Project II · Polytechnique Montréal · Dec. 2026",
+      "sector": "Robotics & IoT",
+      "status": "active",
+      "emoji": "🐉",
+      "skills": [
+        "ESP32",
+        "C++ (Arduino, PlatformIO)",
+        "DRV8833 motor drivers",
+        "MG90S servos",
+        "LiPo power",
+        "Laser-cut plywood",
+        "3D printing (PETG)"
+      ],
+      "details": "A remote-controlled dragon robot built by team 11 in MEC2105, Integrated Project II at Polytechnique Montréal, for the children of Le Phare, a pediatric palliative care home. Lola drives, flaps its wings, blows bubbles and lays an egg. The wireless controller has five 60 mm arcade buttons, large enough for children with limited motor control to press.\n\nI wrote the robot's firmware. One ESP32 runs 4 wheel motors, 2 wing servos, the egg servo and the bubble pump in a non-blocking 5 ms loop. One white button carries three actions by counting taps. A Wi-Fi phone page let us test and tune every setting live, without reflashing.\n\nAll four functions worked in a filmed test on Nov. 17, 2026, off the official track. Stopping inside the circles, lining up on the targets, getting bubbles through the targets and dropping the egg in the target were not verified yet.",
+      "github": "https://github.com/louzhang15/Dragon---Mini-Captsone-2",
+      "demo": null,
+      "image": null
+    },
+    {
       "id": "P-10",
       "title": "Milestone Node",
       "subtitle": "Engineering Checkpoint",
