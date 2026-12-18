@@ -533,6 +533,21 @@ html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
   writing-mode: vertical-rl;
   rotate: 180deg;
 }
+@keyframes proto-rail-label-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proto .scroll-rail-label {
+    animation: proto-rail-label-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}
 
 /* ---------------------------------------------------------------- phones: cheaper compositing while scrolling
    iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
