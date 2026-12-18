@@ -15,7 +15,6 @@ export default function ScrollProgressRail({
   chapters: ReadonlyArray<RailChapter>;
 }) {
   const fillRef = useRef<HTMLSpanElement>(null);
-  const pctRef = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
 
   useEffect(() => {
@@ -26,10 +25,6 @@ export default function ScrollProgressRail({
       frame = 0;
       const probe = window.innerHeight * 0.5;
       const scrollY = window.scrollY;
-      const maxScroll = Math.max(
-        0,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
 
       let nextActive = 0;
       chapters.forEach((c, i) => {
@@ -41,9 +36,6 @@ export default function ScrollProgressRail({
       if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
         nextActive = chapters.length - 1;
       }
-
-      const overallRatio = maxScroll > 0 ? clamp01(scrollY / maxScroll) : 0;
-      const overallPct = Math.round(overallRatio * 100);
 
       let railFill = 1;
       if (chapters.length > 1 && nextActive < chapters.length - 1) {
@@ -63,9 +55,6 @@ export default function ScrollProgressRail({
 
       if (fillRef.current) {
         fillRef.current.style.transform = `scaleY(${railFill})`;
-      }
-      if (pctRef.current) {
-        pctRef.current.textContent = `${String(overallPct).padStart(2, "0")}%`;
       }
       setActive((prev) => (prev === nextActive ? prev : nextActive));
     };
@@ -89,20 +78,12 @@ export default function ScrollProgressRail({
   return (
     <nav
       aria-label="Page scroll progress"
-      className="fixed left-3 top-1/2 z-30 hidden w-8 -translate-y-1/2 flex-col items-center gap-2.5 xl:flex"
+      className="fixed left-3 top-1/2 z-30 hidden w-7 -translate-y-1/2 flex-col items-center gap-4 xl:flex"
     >
-      <span
-        ref={pctRef}
-        aria-hidden="true"
-        className="font-mono text-[10px] font-semibold tabular-nums tracking-wider text-[var(--text-secondary)]"
-      >
-        00%
-      </span>
-
-      <div className="relative flex h-[236px] w-7 flex-col items-center justify-between">
+      <div className="relative flex h-[208px] w-7 flex-col items-center justify-between">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-3 left-1/2 top-3 w-[2px] -translate-x-1/2 rounded-full bg-[var(--border-hover)]"
+          className="pointer-events-none absolute bottom-3 left-1/2 top-3 w-px -translate-x-1/2 bg-[var(--border-hover)]"
         />
         <span
           ref={fillRef}
@@ -114,11 +95,11 @@ export default function ScrollProgressRail({
         {chapters.map((c, i) => {
           const isActive = i === active;
           const isPast = i < active;
-          const dotClass = isActive
-            ? "h-2.5 w-2.5 rounded-full bg-[var(--accent)] ring-2 ring-[var(--bg)] shadow-[0_0_0_1px_var(--accent)] transition-transform duration-200"
+          const tickClass = isActive
+            ? "h-[2px] w-3.5 rounded-full bg-[var(--accent)] transition-[width,background-color] duration-200"
             : isPast
-              ? "h-1.5 w-1.5 rounded-full bg-[var(--accent)] opacity-80 transition-transform duration-200 group-hover:scale-125"
-              : "h-1.5 w-1.5 rounded-full border border-[var(--text-tertiary)] bg-[var(--bg)] transition-transform duration-200 group-hover:scale-125 group-hover:border-[var(--text)]";
+              ? "h-px w-1.5 rounded-full bg-[var(--accent)] transition-[width,background-color] duration-200 group-hover:w-3"
+              : "h-px w-1.5 rounded-full bg-[var(--border-hover)] transition-[width,background-color] duration-200 group-hover:w-3 group-hover:bg-[var(--text)]";
           return (
             <a
               key={c.id}
@@ -127,21 +108,20 @@ export default function ScrollProgressRail({
               aria-current={isActive ? "location" : undefined}
               className="group relative z-10 flex h-6 w-7 items-center justify-center rounded-full"
             >
-              <span aria-hidden="true" className={dotClass} />
+              <span aria-hidden="true" className={tickClass} />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute left-full ml-2 flex -translate-x-1 items-center gap-1.5 whitespace-nowrap rounded-[var(--radius-md)] border border-[var(--border-hover)] bg-[var(--mat-graphite)] px-2.5 py-1 font-mono text-[11px] font-medium text-[var(--mat-alu-hi)] opacity-0 shadow-md transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                className="pointer-events-none absolute left-full ml-2 -translate-x-1 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--mat-graphite)] px-2.5 py-1 text-[11px] font-medium tracking-wide text-[var(--mat-alu-hi)] opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
               >
-                {String(i + 1).padStart(2, "0")} · {c.label}
+                {c.label}
               </span>
             </a>
           );
         })}
       </div>
 
-      <span aria-hidden="true" className="h-3 w-px bg-[var(--border-hover)]" />
-      <span className="scroll-rail-label select-none font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--accent-on-light)]">
-        {String(active + 1).padStart(2, "0")} · {shortLabel(currentLabel)}
+      <span className="scroll-rail-label select-none font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]">
+        {shortLabel(currentLabel)}
       </span>
     </nav>
   );
