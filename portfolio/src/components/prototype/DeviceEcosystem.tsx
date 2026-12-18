@@ -55,6 +55,9 @@ function useChapterPosition() {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= probe) active = i;
       });
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        active = tracked.length - 1;
+      }
       const el = document.getElementById(tracked[active]);
       const rect = el?.getBoundingClientRect();
       const span = rect ? Math.max(1, rect.height - window.innerHeight) : 1;
@@ -227,7 +230,7 @@ function ChapterNav() {
         </>
       )}
       {/* progress through the current chapter: a hairline, not a stripe */}
-      <div ref={bar} className="absolute inset-x-0 bottom-[-1px] h-px origin-left bg-[var(--accent)] opacity-70" style={{ transform: "scaleX(0)" }} />
+      <div ref={bar} className="absolute inset-x-0 bottom-[-1px] hidden h-px origin-left bg-[var(--accent)] opacity-70 xl:block" style={{ transform: "scaleX(0)" }} />
     </header>
   );
 }
