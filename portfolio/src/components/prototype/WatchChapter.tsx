@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef } from "react";
 import { useMap, type Motion } from "./devices";
+import MagneticPull from "./MagneticPull";
 import { LUNAR_PROJECT_HREF } from "./projectData";
 import { AVAILABILITY, BeatCopy, DeviceStage, HeroBlueprint, btnGhostDark, btnPrimaryLight, withPads, useSmoothProgress, holdStops, stopsAttr, type Hold } from "./stage";
 
@@ -36,9 +37,11 @@ const beats = withPads([
     status: AVAILABILITY,
     actions: (
       <>
-        <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
-          Lunar case study
-        </Link>
+        <MagneticPull>
+          <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
+            Lunar case study
+          </Link>
+        </MagneticPull>
         <a className={btnGhostDark} href="#chapter-deck">
           Portfolio book
         </a>

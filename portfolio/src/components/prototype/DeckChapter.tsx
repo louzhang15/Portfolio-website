@@ -4,6 +4,7 @@ import { useMotionValueEvent, useTransform } from "framer-motion";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPdfPage } from "@/lib/portfolio";
 import BookDeck, { PH, PW, SPREADS } from "./BookDeck";
+import MagneticPull from "./MagneticPull";
 import { openPortfolioPdf, portfolioScan } from "@/components/PdfOverlay";
 import { btnGhostLight, btnPrimaryLight, useSmoothProgress, useReducedMotionSafe, stopsAttr } from "./stage";
 
@@ -114,9 +115,11 @@ function Intro() {
         Browse the 14-page Louis Zhang - Portfolio PDF (Lunar Transport System, Nursie, Reforestation &amp; Interactive Robots) or scroll down to read each project.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <a className={btnPrimaryLight} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer">
-          Open the PDF
-        </a>
+        <MagneticPull>
+          <a className={btnPrimaryLight} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer">
+            Open the PDF
+          </a>
+        </MagneticPull>
         <a className={btnGhostLight} href={fullPortfolioDocument.href} download={fullPortfolioDocument.downloadName}>
           Download PDF
         </a>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, GROUPS, HOOKS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
+import TiltCard from "./TiltCard";
 import { btnGhostLight, btnPrimaryLight } from "./stage";
 
 export const FILTERS = ["All", ...GROUPS] as const;
@@ -278,13 +279,16 @@ export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: b
   const contain = CONTAINED_PREVIEWS.has(item.id);
   const load = { loading: eager ? ("eager" as const) : ("lazy" as const), decoding: eager ? ("auto" as const) : ("async" as const) };
   return (
-    <div
+    <TiltCard
+      maxDeg={3}
       // drawings sit as a sheet on a drafting-grid desk; screenshots get a dark mat behind any letterboxing
-      className={`relative aspect-[16/10] max-h-[24svh] w-full max-md:[@media(max-height:760px)]:max-h-[18svh] overflow-hidden rounded-[20px] border border-[var(--border-light)] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.3)] md:max-h-[calc(100svh-330px)] ${item.image && !drawing ? "bg-[var(--mat-ink)]" : "bg-[var(--bg-light)]"}`}
-      style={drawing ? { backgroundImage: GRID, backgroundSize: "16px 16px" } : undefined}
+      className={`aspect-[16/10] max-h-[24svh] w-full max-md:[@media(max-height:760px)]:max-h-[18svh] overflow-hidden rounded-[20px] border border-[var(--border-light)] shadow-[0_24px_48px_-28px_rgba(0,0,0,0.3)] md:max-h-[calc(100svh-330px)] ${item.image && !drawing ? "bg-[var(--mat-ink)]" : "bg-[var(--bg-light)]"}`}
     >
       {item.image && drawing ? (
-        <div className="flex h-full w-full items-center justify-center p-2 sm:p-3">
+        <div
+          className="flex h-full w-full items-center justify-center p-2 sm:p-3"
+          style={{ backgroundImage: GRID, backgroundSize: "16px 16px" }}
+        >
           <img src={item.image} alt={item.title} {...load} className="max-h-full max-w-full rounded-[6px] bg-white object-contain shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]" />
         </div>
       ) : item.image ? (
@@ -294,7 +298,7 @@ export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: b
       ) : item.visual === "latex" ? (
         <LatexVisual />
       ) : null}
-    </div>
+    </TiltCard>
   );
 }
 
