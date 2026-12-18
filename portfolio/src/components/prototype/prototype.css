@@ -505,6 +505,35 @@ html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
   }
 }
 
+/* ---------------------------------------------------------------- lunar transit scroll-linked track & side rail */
+.proto .lunar-wagon-carrier {
+  transform: translate3d(calc(50% - 68px), 0, 0);
+}
+@keyframes proto-wagon-ride {
+  from {
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100% - 148px), 0, 0);
+  }
+}
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .proto .lunar-transit-stage {
+      view-timeline: --lunar-transit block;
+    }
+    .proto .lunar-wagon-carrier {
+      animation: proto-wagon-ride linear both;
+      animation-timeline: --lunar-transit;
+      animation-range: entry 15% exit 85%;
+    }
+  }
+}
+.proto .scroll-rail-label {
+  writing-mode: vertical-rl;
+  rotate: 180deg;
+}
+
 /* ---------------------------------------------------------------- phones: cheaper compositing while scrolling
    iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
    Touch screens keep the bar's 90% fill without the blur; the look is the same at a glance and scrolling stays at 60 fps. */
