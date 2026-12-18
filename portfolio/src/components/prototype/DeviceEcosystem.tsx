@@ -14,6 +14,7 @@ import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
 import MagneticPull from "./MagneticPull";
+import ScrollProgressRail from "./ScrollProgressRail";
 import StepNav from "./StepNav";
 import VerifiedSpecsStrip from "./VerifiedSpecsStrip";
 import { CONTACT, FooterBlueprint, OpenTo, SOCIAL, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
@@ -336,6 +337,7 @@ export default function DeviceEcosystem() {
       <span data-token-source className="on-dark hidden" />
       <Loader static={reduced} />
       <ChapterNav />
+      <ScrollProgressRail chapters={stepChapters} />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
       <DeckChapter id="chapter-deck" />
       <VerifiedSpecsStrip />
