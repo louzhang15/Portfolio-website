@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, Download, FileText, GitBranch, ExternalLink } 
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import type { PortfolioItem } from "@/lib/portfolio";
-import { CONTACT, OpenTo } from "@/components/prototype/stage";
+import { CONTACT, OpenTo, SOCIAL } from "@/components/prototype/stage";
 import { DRAWINGS, FOCUS, photoFor } from "@/components/prototype/projectData";
 import LunarEngineering from "./LunarEngineering";
 import "@/components/prototype/prototype.css";
@@ -341,16 +341,27 @@ function Footer() {
           <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)]">Let&apos;s build the next one.</h2>
           <OpenTo className="mt-5" />
         </div>
-        <div className="flex flex-wrap items-center gap-x-6 text-[15px] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center">
           <a href={`mailto:${CONTACT.email}`} className="link font-medium">
             {CONTACT.email}
           </a>
-          <a href={CONTACT.linkedin} target="_blank" rel="noopener noreferrer" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
-            LinkedIn<span className="sr-only"> (opens in a new tab)</span>
-          </a>
-          <a href={CONTACT.github} target="_blank" rel="noopener noreferrer" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
-            GitHub<span className="sr-only"> (opens in a new tab)</span>
-          </a>
+          <div className="flex items-center gap-2.5">
+            {SOCIAL.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${s.label} (opens in a new tab)`}
+                title={s.label}
+                className="flex h-11 w-11 items-center justify-center rounded-[12px] border border-[var(--border)] text-[var(--text)] transition-[transform,background-color,color,border-color] duration-300 hover:-translate-y-0.5 hover:border-[var(--text)] hover:bg-[var(--text)] hover:text-[var(--bg)]"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d={s.path} />
+                </svg>
+              </a>
+            ))}
+          </div>
           <Link href="/#chapter-projects" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
             All projects
           </Link>
