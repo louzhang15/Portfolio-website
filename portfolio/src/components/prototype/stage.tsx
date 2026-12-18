@@ -350,16 +350,16 @@ export const CONTACT = {
 };
 
 /**
- * The hero's cursor reveal: a blueprint grid that shows only in a soft pool around the pointer, which trails it with
- * a little lag so the pool feels liquid. Mouse-type pointers only, off under reduced motion, gone once the page
- * scrolls past the hero. The loop writes CSS variables (no React state) and stops as soon as the pool settles.
+ * Pointer-lag blueprint spotlight: a CAD drafting grid revealed softly around mouse cursors,
+ * updating CSS variables and an optional desktop coordinate readout without React re-renders.
  */
-export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
-  const ref = useRef<HTMLDivElement>(null);
+function useBlueprintTracker(
+  gridRef: React.RefObject<HTMLDivElement | null>,
+  coordRef?: React.RefObject<HTMLDivElement | null>,
+) {
   const still = useReducedMotionSafe();
-  const fade = useMap(progress, [0, 0.08], [1, 0]);
   useEffect(() => {
-    const el = ref.current;
+    const el = gridRef.current;
     if (!el || still || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const at = { x: 0, y: 0 };
     const to = { x: 0, y: 0 };
@@ -370,25 +370,37 @@ export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
       at.y += (to.y - at.y) * 0.14;
       el.style.setProperty("--bx", `${at.x.toFixed(1)}px`);
       el.style.setProperty("--by", `${at.y.toFixed(1)}px`);
+      if (coordRef?.current) {
+        coordRef.current.textContent = `X ${String(Math.max(0, Math.round(at.x))).padStart(4, "0")} · Y ${String(Math.max(0, Math.round(at.y))).padStart(4, "0")} PX`;
+      }
       raf = Math.abs(to.x - at.x) + Math.abs(to.y - at.y) > 0.5 ? requestAnimationFrame(tick) : 0;
     };
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
       const r = el.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
+        if (shown) {
+          shown = false;
+          el.style.setProperty("--bo", "0");
+          if (coordRef?.current) coordRef.current.style.opacity = "0";
+        }
+        return;
+      }
       to.x = e.clientX - r.left;
       to.y = e.clientY - r.top;
       if (!shown) {
-        // first contact: start the pool under the pointer instead of sliding in from the corner
         at.x = to.x;
         at.y = to.y;
         shown = true;
         el.style.setProperty("--bo", "1");
+        if (coordRef?.current) coordRef.current.style.opacity = "0.75";
       }
       if (!raf) raf = requestAnimationFrame(tick);
     };
     const leave = () => {
       shown = false;
       el.style.setProperty("--bo", "0");
+      if (coordRef?.current) coordRef.current.style.opacity = "0";
     };
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
@@ -397,10 +409,28 @@ export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", leave);
     };
-  }, [still]);
+  }, [gridRef, coordRef, still]);
+}
+
+export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const coordRef = useRef<HTMLDivElement>(null);
+  const fade = useMap(progress, [0, 0.08], [1, 0]);
+  useBlueprintTracker(ref, coordRef);
   return (
     <motion.div aria-hidden="true" style={{ opacity: fade }} className="pointer-events-none absolute inset-0">
       <div ref={ref} className="hero-blueprint absolute inset-0" />
+      <div
+        ref={coordRef}
+        className="pointer-events-none absolute bottom-6 right-8 hidden font-mono text-[11px] tabular-nums tracking-[0.12em] text-[var(--text-tertiary)] transition-opacity duration-300 lg:block"
+        style={{ opacity: 0 }}
+      />
     </motion.div>
   );
+}
+
+export function FooterBlueprint() {
+  const ref = useRef<HTMLDivElement>(null);
+  useBlueprintTracker(ref);
+  return <div ref={ref} aria-hidden="true" className="hero-blueprint pointer-events-none absolute inset-0" />;
 }

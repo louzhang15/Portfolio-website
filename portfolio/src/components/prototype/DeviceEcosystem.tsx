@@ -14,7 +14,8 @@ import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
 import StepNav from "./StepNav";
-import { CONTACT, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
+import VerifiedSpecsStrip from "./VerifiedSpecsStrip";
+import { CONTACT, FooterBlueprint, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
@@ -274,8 +275,9 @@ function FooterRecap() {
 
 function ContactFooter() {
   return (
-    <footer id={CONTACT_ID} data-theme="light" className="white relative border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
-      <div className="mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+    <footer id={CONTACT_ID} data-theme="light" className="white relative overflow-hidden border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
+      <FooterBlueprint />
+      <div className="relative z-10 mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <div>
           <h2 className="reveal-heading max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">
 <span className="block">Let&apos;s build the next one.</span>
@@ -343,6 +345,7 @@ export default function DeviceEcosystem() {
       <ChapterNav />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
       <DeckChapter id="chapter-deck" />
+      <VerifiedSpecsStrip />
       <ExperienceChapter id="chapter-experience" />
       <WinsChapter id="chapter-wins" />
       <LunarChapter id="chapter-lunar" />

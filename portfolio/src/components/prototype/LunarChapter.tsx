@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getPortfolioItemBySlug } from "@/lib/portfolio";
+import LunarCutawayWipe from "./LunarCutawayWipe";
 import { LUNAR_PROJECT_HREF, LUNAR_PROJECT_SLUG } from "./projectData";
 
 export default function LunarChapter({ id }: { id: string }) {
@@ -33,19 +33,7 @@ export default function LunarChapter({ id }: { id: string }) {
             Explore the design process
           </Link>
         </div>
-        <figure className="overflow-hidden rounded-xl border border-[var(--border-light)] bg-[var(--surface-light)]">
-          <Image
-            src="/media/csa/prototype-overview.jpg"
-            width={800}
-            height={706}
-            sizes="(min-width: 1024px) 52vw, (min-width: 768px) 46vw, 100vw"
-            alt="Foil-lined bench prototype with its rail-guided wagon and control wiring exposed"
-            className="aspect-[4/3] w-full object-cover object-center"
-          />
-          <figcaption className="border-t border-[var(--border-light)] px-4 py-3 text-sm text-[var(--text-secondary)]">
-            The structure team’s bench prototype, with the wagon and rail interface exposed.
-          </figcaption>
-        </figure>
+        <LunarCutawayWipe />
       </div>
     </section>
   );
