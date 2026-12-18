@@ -13,6 +13,7 @@ import { StaticIntro, StaticSkills } from "./StaticDevices";
 import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
+import MagneticPull from "./MagneticPull";
 import StepNav from "./StepNav";
 import VerifiedSpecsStrip from "./VerifiedSpecsStrip";
 import { CONTACT, FooterBlueprint, OpenTo, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
@@ -169,15 +170,17 @@ function ChapterNav() {
             arrows; Contact is in the sections menu and at the foot of the page */}
         <div className="flex items-center gap-1 justify-self-end sm:gap-3 md:gap-5">
           {/* the game is the other way in: always on screen, so nobody has to find it in the footer */}
-          <Link
-            href="/game"
-            aria-label="Play the 3D game, the portfolio as a driving game"
-            className="nav-game group relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] font-semibold transition-[background-color,transform] duration-200 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[''] hover:-translate-y-px sm:px-3 lg:min-h-[34px]"
-          >
-            <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[359px]:hidden" strokeWidth={2} />
-            <span className="relative max-sm:hidden">Play the 3D game</span>
-            <span className="relative sm:hidden">Play</span>
-          </Link>
+          <MagneticPull strength={3.5}>
+            <Link
+              href="/game"
+              aria-label="Play the 3D game, the portfolio as a driving game"
+              className="nav-game group relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] font-semibold transition-[background-color,transform] duration-200 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[''] hover:-translate-y-px sm:px-3 lg:min-h-[34px]"
+            >
+              <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[359px]:hidden" strokeWidth={2} />
+              <span className="relative max-sm:hidden">Play the 3D game</span>
+              <span className="relative sm:hidden">Play</span>
+            </Link>
+          </MagneticPull>
           <StepNav chapters={stepChapters} color={muted} className="chapter-step-controls" />
           <a
             href="#contact"
@@ -287,11 +290,13 @@ function ContactFooter() {
           </p>
           <OpenTo className="mt-6" />
           {/* typographic contact: the address itself is the call to action, no button chrome */}
-          <a href={`mailto:${CONTACT.email}`} className="group mt-10 flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
-            <span className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
-              {CONTACT.email}
-            </span>
-          </a>
+          <MagneticPull strength={4} className="mt-10 max-w-full">
+            <a href={`mailto:${CONTACT.email}`} className="group flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
+              <span className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
+                {CONTACT.email}
+              </span>
+            </a>
+          </MagneticPull>
           {/* the marks themselves are the links: recognisable at a glance, quieter than a row of labelled buttons */}
           <ul className="mt-8 flex flex-wrap items-center gap-3 text-[15px] font-medium">
             {SOCIAL.map((s) => (

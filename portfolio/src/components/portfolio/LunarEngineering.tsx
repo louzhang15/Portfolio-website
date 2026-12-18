@@ -3,7 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { PortfolioItem } from "@/lib/portfolio";
 import { ScrollX } from "./deepDives/TechTimeline";
-import { chapters, chapterNumber, leadStats, leadDuties, TIMELINE_DAYS, phases, milestones, months, concepts, TOP_SCORE, massLedger, MAX_KG, reviews, railProblems, interfaces, checks, reportFlags, myFlags, type ChapterId } from "./lunarData";
+import { chapters, chapterNumber, leadStats, leadDuties, TIMELINE_DAYS, phases, milestones, months, concepts, TOP_SCORE, reviews, railProblems, interfaces, checks, reportFlags, myFlags, type ChapterId } from "./lunarData";
+import LunarMassChart from "./LunarMassChart";
 
 // Every number on this page comes from the structure team's design records (Polytechnique Montréal, AER/MEC1110, winter 2025).
 
@@ -176,26 +177,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
         title="Three design reviews"
         lede={<p>Each review exposed a problem the next version had to solve. Mass is the clearest record: it fell when we switched to aluminum, then rose when the thermal team’s wall requirement landed.</p>}
       >
-        <figure>
-          <dl className="space-y-4">
-            {massLedger.map((row) => (
-              <div key={row.label} className="grid items-center gap-x-6 gap-y-1 md:grid-cols-[14rem_minmax(0,1fr)_7.5rem]">
-                <dt>
-                  <span className="block font-medium text-[var(--text)]">{row.label}</span>
-                  <span className="block text-sm text-[var(--text-tertiary)]">{row.detail}</span>
-                </dt>
-                <div aria-hidden className="h-3">
-                  <div
-                    className={`h-full rounded-full ${row.proposed ? "border-2 border-dashed border-[var(--accent-on-light)]" : "bg-[var(--text)]"}`}
-                    style={{ width: `${(row.kg / MAX_KG) * 100}%` }}
-                  />
-                </div>
-                <dd className="wide whitespace-nowrap text-xl tabular-nums text-[var(--text)] md:text-right">{row.proposed ? "≈ " : ""}{row.kg} kg</dd>
-              </div>
-            ))}
-          </dl>
-          <figcaption className="mt-4 text-sm text-[var(--text-tertiary)]">Concept review slide 5, Stage 2 review slide 8, Stage 3 report abstract and table 2.</figcaption>
-        </figure>
+        <LunarMassChart />
 
         <ol className="mt-14 grid gap-8 lg:grid-cols-3 lg:gap-6">
           {reviews.map((r, i) => (

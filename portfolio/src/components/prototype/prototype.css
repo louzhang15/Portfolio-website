@@ -472,6 +472,39 @@ html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
   cursor: ew-resize;
 }
 
+/* ---------------------------------------------------------------- interactive tilt cards & spring-back CTAs */
+.proto .tilt-card {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.proto .tilt-sheen {
+  background: radial-gradient(280px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, 0.16), transparent 72%);
+  opacity: var(--so, 0);
+  transition: opacity 220ms ease-out;
+  pointer-events: none;
+}
+.proto .magnetic-pull {
+  display: inline-flex;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .proto .tilt-card {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.55s ease-out;
+    transition-timing-function: linear(0, 0.42 14%, 0.88 29%, 1.06 44%, 1.02 60%, 0.99 76%, 1);
+  }
+  .proto .tilt-card[data-tilting="true"] {
+    transition: transform 90ms ease-out;
+  }
+  .proto .magnetic-pull {
+    transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    transition: transform 0.5s ease-out;
+    transition-timing-function: linear(0, 0.48 15%, 1.07 36%, 0.98 58%, 1.01 78%, 1);
+  }
+  .proto .magnetic-pull[data-pulling="true"] {
+    transition: transform 80ms ease-out;
+  }
+}
+
 /* ---------------------------------------------------------------- phones: cheaper compositing while scrolling
    iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
    Touch screens keep the bar's 90% fill without the blur; the look is the same at a glance and scrolling stays at 60 fps. */

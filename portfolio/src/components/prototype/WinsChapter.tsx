@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { ALSO_COMPETED, COMMUNITY, DRAWINGS, FOCUS, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
+import TiltCard from "./TiltCard";
 
 /** A photo or screenshot from the winning project. */
 function WinImage({ slug, alt }: { slug: string; alt: string }) {
@@ -113,9 +114,9 @@ export default function WinsChapter({ id }: { id: string }) {
           {WINS.map((w) => (
             <li key={w.event}>
               <Link href={`/portfolio/${w.slug}`} className="group flex h-full flex-col">
-                <span className="relative block aspect-[3/2] shrink-0 overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
+                <TiltCard maxDeg={3.5} className="aspect-[3/2] shrink-0 overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
                   <WinImage slug={w.slug} alt={w.project} />
-                </span>
+                </TiltCard>
                 <span className="mt-5 flex items-baseline justify-between gap-4 text-sm text-[var(--text-on-light-secondary)]">
                   <span>{w.event}</span>
                   <span className="shrink-0 tabular-nums">{w.date}</span>
