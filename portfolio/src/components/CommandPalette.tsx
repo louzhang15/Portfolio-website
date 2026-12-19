@@ -46,7 +46,6 @@ const SECTION_ITEMS: PaletteItem[] = [
   { id: "sec-deck", group: "Sections", title: "Portfolio Book", subtitle: "14-page flipbook & PDF", badge: "Section", keywords: "pdf book resume flipbook", kind: "hash", href: "/#chapter-deck" },
   { id: "sec-exp", group: "Sections", title: "Experience", subtitle: "Tesla, Lockheed Martin, City of Montréal", badge: "Section", keywords: "work internships career laptop", kind: "hash", href: "/#chapter-experience" },
   { id: "sec-wins", group: "Sections", title: "Wins & Recognition", subtitle: "HackHarvard, ConUHacks X, RoboHacks", badge: "Section", keywords: "awards prizes scholarships", kind: "hash", href: "/#chapter-wins" },
-  { id: "sec-map", group: "Sections", title: "Interactive Location Map", subtitle: "Montréal, Harvard University & Sparks, NV", badge: "Map", keywords: "map locations travel tesla sparks nevada harvard montreal", kind: "hash", href: "/#chapter-map" },
   { id: "sec-lunar", group: "Sections", title: "Lunar Transport", subtitle: "Canadian Space Agency LEAP showcase", badge: "Section", keywords: "csa moon leap tube cutaway", kind: "hash", href: "/#chapter-lunar" },
   { id: "sec-skills", group: "Sections", title: "Skills", subtitle: "CAD, FEA, embedded, software", badge: "Section", keywords: "tools stack catia solidworks phone", kind: "hash", href: "/#chapter-skills" },
   { id: "sec-hw", group: "Sections", title: "Hardware Projects", subtitle: "Robotics, CAD, mechanisms & PCB", badge: "Section", keywords: "mechanical hardware robotics", kind: "hash", href: "/#chapter-projects" },

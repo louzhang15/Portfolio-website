@@ -7,7 +7,6 @@ import { openCommandPalette } from "@/components/CommandPalette";
 import "./prototype.css";
 import DeckChapter from "./DeckChapter";
 import ExperienceChapter from "./ExperienceChapter";
-import JourneyMap from "./JourneyMap";
 import LunarChapter from "./LunarChapter";
 import PhoneChapter from "./PhoneChapter";
 import ProjectsChapter from "./ProjectsChapter";
@@ -469,7 +468,6 @@ export default function DeviceEcosystem() {
       <VerifiedSpecsStrip />
       <ExperienceChapter id="chapter-experience" />
       <WinsChapter id="chapter-wins" />
-      <JourneyMap id="chapter-map" />
       <LunarChapter id="chapter-lunar" />
       {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
       <ProjectsChapter
