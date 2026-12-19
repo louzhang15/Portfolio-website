@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 import { useLayoutEffect, useRef, useState } from "react";
 import { allProjects, type Group } from "./projectData";
@@ -11,7 +12,7 @@ const STEP = [0.05, 0.97];
 /** Scroll length per project, so a filtered list gets a shorter track rather than coarse steps. */
 const VH_PER_PROJECT = 32;
 
-type Props = { id: string; groups: Group[]; title: string; intro: string };
+type Props = { id: string; groups: Group[]; title: string; intro: string; canvasHref?: string };
 
 /** One chapter per kind of work (hardware, software), each stepping through its own projects. */
 export default function ProjectsChapter(props: Props) {
@@ -20,14 +21,26 @@ export default function ProjectsChapter(props: Props) {
 }
 
 /** Reduced motion: every project grouped in a plain list. */
-function StaticProjects({ id, groups, title, intro }: Props) {
+function StaticProjects({ id, groups, title, intro, canvasHref }: Props) {
   return (
     <section id={id} data-theme="light" className="light border-t border-[var(--border-light)] px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto max-w-[1352px]">
-        <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
-<span className="block">{title}</span>
-</h2>
-        <p className="mt-3 max-w-[34rem] text-[1.0625rem] text-[var(--text-on-light-secondary)]">{intro}</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+              <span className="block">{title}</span>
+            </h2>
+            <p className="mt-3 max-w-[34rem] text-[1.0625rem] text-[var(--text-on-light-secondary)]">{intro}</p>
+          </div>
+          {groups.length === 1 && canvasHref && (
+            <Link
+              href={canvasHref}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
+            >
+              Infinite canvas ↗
+            </Link>
+          )}
+        </div>
         {groups.map((g) => (
           <div key={g} className="mt-16">
             <h3 className="text-2xl">{g}</h3>
@@ -46,7 +59,7 @@ function StaticProjects({ id, groups, title, intro }: Props) {
   );
 }
 
-function PinnedProjects({ id, groups, title, intro }: Props) {
+function PinnedProjects({ id, groups, title, intro, canvasHref }: Props) {
   const scope = allProjects.filter((p) => groups.includes(p.group));
   const ref = useRef<HTMLElement>(null);
   const [filter, setFilter] = useState<Filter>("All");
@@ -108,7 +121,16 @@ function PinnedProjects({ id, groups, title, intro }: Props) {
 </h2>
             <p className="xtall-only mt-1 hidden max-w-[34rem] text-[15px] text-[var(--text-on-light-secondary)] sm:block">{intro}</p>
           </div>
-          {groups.length > 1 && <Filters options={groups} value={filter} onChange={changeFilter} />}
+          {groups.length > 1 ? (
+            <Filters options={groups} value={filter} onChange={changeFilter} />
+          ) : canvasHref ? (
+            <Link
+              href={canvasHref}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
+            >
+              Infinite canvas ↗
+            </Link>
+          ) : null}
         </div>
         <div className="mx-auto mt-3 grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-4 px-6 md:px-10 xl:px-16 md:mt-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-8 lg:gap-12">
           {/* every project's copy is stacked in one grid cell, so the block is always as tall as the tallest one
