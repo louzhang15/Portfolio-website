@@ -307,7 +307,10 @@ function ContactFooter() {
                 </a>
               </li>
             ))}
-            <li className="ml-4">
+            <li className="ml-4 flex items-center gap-5">
+              <Link href="/gallery" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
+                Project canvas
+              </Link>
               <a href="/game" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
                 Game version
               </a>
@@ -353,6 +356,7 @@ export default function DeviceEcosystem() {
         groups={["Hardware & robotics"]}
         title="Hardware projects."
         intro="Built, machined, wired and tested: CAD, FEA, embedded control and fabrication."
+        canvasHref="/gallery"
       />
       <ProjectsChapter
         id="chapter-software"
