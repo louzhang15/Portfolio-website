@@ -108,7 +108,7 @@ export default function VerifiedSpecsStrip() {
           {STATS.map((s, i) => (
             <div
               key={s.label}
-              className={`py-5 ${i % 2 === 1 ? "pl-5 max-lg:border-l max-lg:border-[var(--border-light)]" : "pr-5"} ${i >= 2 ? "max-lg:border-t max-lg:border-[var(--border-light)]" : ""} ${i > 0 ? "lg:border-l lg:border-[var(--border-light)] lg:pl-6" : ""} lg:pr-6`}
+              className={`py-5 transition-colors duration-200 hover:bg-[var(--bg-light)]/60 ${i % 2 === 1 ? "pl-5 max-lg:border-l max-lg:border-[var(--border-light)]" : "pr-5"} ${i >= 2 ? "max-lg:border-t max-lg:border-[var(--border-light)]" : ""} ${i > 0 ? "lg:border-l lg:border-[var(--border-light)] lg:pl-6" : ""} lg:pr-6`}
             >
               <dt className="text-sm font-medium text-[var(--text)]">{s.label}</dt>
               <dd className="mt-1.5 font-mono text-[1.35rem] font-medium tracking-tight text-[var(--accent-on-light)] tabular-nums sm:text-3xl">

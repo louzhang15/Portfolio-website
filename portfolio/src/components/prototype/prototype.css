@@ -547,6 +547,45 @@ html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
   .proto .scroll-rail-label {
     animation: proto-rail-label-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
+  .proto .hero-glass-action:active,
+  .proto .nav-game:active {
+    transform: scale(0.975);
+  }
+}
+
+.proto .copy-tip {
+  opacity: 0;
+}
+.proto .copy-button[data-copied] + .copy-tip,
+.proto .copy-button[data-failed] + .copy-tip {
+  opacity: 1;
+}
+
+/* ---------------------------------------------------------------- interactive journey map */
+@keyframes proto-map-pulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+@keyframes proto-arc-dash {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .proto .map-pin-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: proto-map-pulse 1.9s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+  }
+  .proto .map-flight-arc {
+    animation: proto-arc-dash 2.2s linear infinite;
+  }
 }
 
 /* ---------------------------------------------------------------- phones: cheaper compositing while scrolling

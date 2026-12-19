@@ -21,18 +21,21 @@
   background-size: 16px 16px;
 }
 
-/* Brand tile backgrounds scoped here so TSX remains free of hard-coded hex values. */
-.proto .gallery-brand-tesla {
-  background-color: #e82126;
-}
-.proto .gallery-brand-lockheed {
-  background-color: #122446;
-}
-.proto .gallery-brand-montreal {
-  background-color: #ff0000;
-}
+/* Brand tile background scoped here so TSX remains free of hard-coded hex values. */
 .proto .gallery-brand-lane {
   background-color: #1f1d1a;
+}
+
+/* Subtle glide inside the homepage preview porthole */
+@media (prefers-reduced-motion: no-preference) {
+  .proto .gallery-preview-mosaic {
+    transition: transform 520ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .proto .group:hover .gallery-preview-mosaic {
+    transform: translate3d(-10px, -6px, 0) scale(1.02);
+  }
 }
 
 /* Card hover and focus motion */
