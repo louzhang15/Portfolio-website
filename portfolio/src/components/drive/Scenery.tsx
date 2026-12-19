@@ -1,7 +1,7 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { ROAD_WIDTH, type Circle, type Prop, type Segment } from "./worldLayout";
@@ -31,6 +31,10 @@ export function Ground({ segments, plazas }: { segments: Segment[]; plazas: Circ
     parts.forEach((g) => g.dispose());
     return merged;
   }, [segments, plazas]);
+
+  useEffect(() => () => {
+    roads?.dispose();
+  }, [roads]);
 
   return (
     <group>

@@ -5,7 +5,7 @@
  */
 import * as THREE from "three";
 import { CAR_RADIUS } from "./carPhysics";
-import { car, driveStore, WORLD_RADIUS } from "./driveStore";
+import { car, driveFxBus, driveStore, WORLD_RADIUS } from "./driveStore";
 import { BOWLING, type BodyKind, type BodySpec } from "./extrasLayout";
 import type { Circle } from "./worldLayout";
 
@@ -119,6 +119,7 @@ export function stepBodies(list: Body[], dt: number, colliders: Circle[]) {
         const back = (j * sp.mass) / CAR_MASS;
         car.vx -= nx * back * 0.6;
         car.vz -= nz * back * 0.6;
+        if (rel > 3) driveFxBus.emit("impact", Math.min(0.45, rel / 26));
       }
     }
 
@@ -215,7 +216,9 @@ export function stepBodies(list: Body[], dt: number, colliders: Circle[]) {
   if (pins) {
     if (down === pins && !bowl.struck) {
       bowl.struck = true;
-      driveStore.toast("Strike!");
+      driveStore.addStrike();
+      const count = driveStore.getStrikes();
+      driveStore.toast(count > 1 ? `Strike! ×${count}` : "Strike!");
     }
     const carAway = car.x > BOWLING.laneFromX + 3 || Math.abs(car.z - BOWLING.z) > 7;
     bowl.rest = down > 0 && carAway && carSpeed >= 0 ? bowl.rest + dt : 0;

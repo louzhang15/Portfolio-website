@@ -1,468 +1,718 @@
-export type MapView = "na" | "mtl";
+import { projectRegion, type MapRegion } from "./journeyMapGeo";
+
+export type { MapRegion };
 export type MapFilter = "All" | "Internships" | "Hackathons" | "Community";
 export type MapMilestoneCategory = Exclude<MapFilter, "All">;
 
+export type LogoSpec =
+  | { kind: "image"; src: string; alt: string; bg?: string; bleed?: boolean }
+  | { kind: "harvard-crest"; alt: string; bg?: string };
+
 export type MapMilestone = {
+  id: string;
   title: string;
   role: string;
   date: string;
+  shortDate: string;
+  sortKey: string;
+  year: number;
   category: MapMilestoneCategory;
   detail: string;
   href?: string;
+  logo: LogoSpec;
+  previewImage?: string;
+  highlight?: string;
 };
 
 export type MapPin = {
   id: string;
-  view: MapView;
+  region: MapRegion;
   name: string;
   shortName: string;
+  dateRange: string;
   locationLabel: string;
   coordsLabel: string;
   distanceNote?: string;
   lat: number;
   lon: number;
+  /** Projected SVG coordinate (0..1000, 0..560). Slightly nudged only where dense pins would collide at 1× zoom. */
   x: number;
   y: number;
-  labelOffset: { dx: number; dy: number; anchor: "start" | "middle" | "end" };
-  zoomToView?: MapView;
+  labelSide: "top" | "bottom" | "left" | "right";
+  zoomToRegion?: MapRegion;
+  logo: LogoSpec;
+  /** Secondary logos shown in the stacked Montréal cluster badge on the North America overview. */
+  clusterLogos?: LogoSpec[];
   milestones: MapMilestone[];
 };
 
-export const MAP_W = 800;
-export const MAP_H = 460;
-
-type Bounds = { minLon: number; maxLon: number; minLat: number; maxLat: number };
-
-const toMercator = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-
-const makeProjector = (bounds: Bounds) => {
-  const minM = toMercator(bounds.minLat);
-  const maxM = toMercator(bounds.maxLat);
-  return (lon: number, lat: number): [number, number] => {
-    const x = ((lon - bounds.minLon) / (bounds.maxLon - bounds.minLon)) * MAP_W;
-    const y = ((maxM - toMercator(lat)) / (maxM - minM)) * MAP_H;
-    return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+const makePin = (
+  region: MapRegion,
+  pin: Omit<MapPin, "region" | "x" | "y"> & { nudgeX?: number; nudgeY?: number }
+): MapPin => {
+  const [px, py] = projectRegion(region, pin.lon, pin.lat);
+  const { nudgeX = 0, nudgeY = 0, ...rest } = pin;
+  return {
+    ...rest,
+    region,
+    x: Math.round((px + nudgeX) * 10) / 10,
+    y: Math.round((py + nudgeY) * 10) / 10,
   };
 };
 
-const polyPath = (pts: ReadonlyArray<[number, number]>, project: (lon: number, lat: number) => [number, number], close = true) =>
-  pts
-    .map(([lon, lat], i) => {
-      const [x, y] = project(lon, lat);
-      return `${i === 0 ? "M" : "L"}${x} ${y}`;
-    })
-    .join(" ") + (close ? " Z" : "");
+// Shared verified same-origin logo specs (public/logo/*)
+export const LOGOS = {
+  tesla: { kind: "image", src: "/logo/tesla.jpg", alt: "Tesla", bg: "#e31937", bleed: true },
+  lockheed: { kind: "image", src: "/logo/lockheed-star.png", alt: "Lockheed Martin", bg: "#112142", bleed: true },
+  cityMtl: { kind: "image", src: "/logo/city-of-montreal.gif", alt: "City of Montréal", bg: "#e60000", bleed: true },
+  accenture: { kind: "image", src: "/logo/accenture-mark.png", alt: "Accenture", bg: "#ffffff" },
+  poly: { kind: "image", src: "/logo/polytechnique-mark.png", alt: "Polytechnique Montréal", bg: "#ffffff" },
+  upstart: { kind: "image", src: "/logo/upstart.png", alt: "UpStart", bg: "#19223f", bleed: true },
+  gdg: { kind: "image", src: "/logo/gdg.png", alt: "Google Developer Group", bg: "#ffffff" },
+  quebec: { kind: "image", src: "/logo/quebec-mark.png", alt: "Government of Québec", bg: "#ffffff" },
+  hackConcordia: { kind: "image", src: "/logo/hackconcordia.png", alt: "HackConcordia", bg: "#111111" },
+  scs: { kind: "image", src: "/logo/scs-concordia.png", alt: "SCS Concordia", bg: "#ffffff" },
+  mchacks: { kind: "image", src: "/logo/mchacks.png", alt: "McHacks", bg: "#ffffff" },
+  udemhacks: { kind: "image", src: "/logo/udemhacks.png", alt: "UdeMHacks", bg: "#000000", bleed: true },
+  brebeuf: { kind: "image", src: "/logo/brebeufhx.png", alt: "BrébeufHx", bg: "#ffffff" },
+  mpc: { kind: "image", src: "/logo/mpc-hacks.png", alt: "MPC Hacks", bg: "#ffffff" },
+  harvard: { kind: "harvard-crest", alt: "Harvard University", bg: "#a51c30" },
+} as const satisfies Record<string, LogoSpec>;
 
-// North America projection (Sparks NV to Atlantic Canada, Northern Mexico to Hudson Bay)
-export const NA_BOUNDS: Bounds = { minLon: -128, maxLon: -58, minLat: 24, maxLat: 56 };
-const projectNA = makeProjector(NA_BOUNDS);
-
-const NA_CONTINENT: [number, number][] = [
-  [-127.8, 54.0], [-125.0, 50.5], [-124.7, 48.3], [-124.1, 46.2], [-124.4, 42.5],
-  [-122.9, 38.5], [-122.4, 37.5], [-120.6, 34.5], [-117.1, 32.5], [-114.5, 29.0],
-  [-110.5, 23.0], [-107.0, 23.0], [-104.5, 20.0], [-97.5, 22.0], [-97.2, 26.0],
-  [-94.5, 29.5], [-89.5, 29.1], [-85.5, 29.9], [-83.0, 29.2], [-81.5, 25.2],
-  [-80.1, 25.8], [-80.5, 28.5], [-81.3, 30.8], [-79.8, 32.8], [-75.8, 35.4],
-  [-75.5, 38.8], [-74.0, 40.6], [-71.8, 41.3], [-70.0, 41.8], [-70.8, 42.9],
-  [-67.0, 44.8], [-64.0, 44.5], [-60.0, 46.0], [-61.8, 47.0], [-64.5, 48.8],
-  [-68.0, 49.0], [-64.0, 50.3], [-57.0, 51.5], [-57.0, 56.5], [-77.0, 56.5],
-  [-79.5, 51.5], [-82.5, 52.8], [-85.0, 55.2], [-94.0, 56.5], [-127.8, 56.5],
-];
-
-const NA_GREAT_LAKES: [number, number][][] = [
-  // Superior
-  [[-92.1, 46.8], [-90.0, 47.8], [-87.5, 48.8], [-84.8, 47.5], [-84.6, 46.5], [-87.5, 46.5], [-90.8, 46.7]],
-  // Michigan + Huron
-  [[-87.8, 42.0], [-87.0, 45.0], [-85.5, 45.8], [-83.5, 46.2], [-80.5, 45.2], [-81.7, 43.2], [-82.5, 43.0], [-83.8, 44.0], [-85.0, 45.2], [-86.3, 44.0], [-86.8, 42.1]],
-  // Erie
-  [[-83.3, 41.7], [-81.2, 42.6], [-78.9, 42.9], [-79.2, 42.2], [-81.8, 41.5]],
-  // Ontario
-  [[-79.8, 43.2], [-77.6, 44.0], [-76.0, 44.2], [-76.5, 43.4], [-79.2, 43.2]],
-];
-
-const US_CA_BORDER: [number, number][] = [
-  [-123.3, 49.0], [-95.2, 49.0], [-92.5, 48.3], [-89.5, 48.0], [-84.5, 46.5],
-  [-82.4, 43.0], [-79.0, 42.9], [-76.2, 44.2], [-74.8, 45.0], [-71.5, 45.0],
-  [-70.3, 45.5], [-67.8, 47.2], [-67.0, 44.8],
-];
-
-export const NA_LAND_PATH = polyPath(NA_CONTINENT, projectNA);
-export const NA_LAKES_PATHS = NA_GREAT_LAKES.map((l) => polyPath(l, projectNA));
-export const NA_BORDER_PATH = polyPath(US_CA_BORDER, projectNA, false);
-
-// Montréal Island detail projection
-export const MTL_BOUNDS: Bounds = { minLon: -73.76, maxLon: -73.50, minLat: 45.445, maxLat: 45.56 };
-const projectMTL = makeProjector(MTL_BOUNDS);
-
-const MTL_ISLAND: [number, number][] = [
-  [-73.765, 45.468], [-73.738, 45.448], [-73.685, 45.440], [-73.635, 45.432],
-  [-73.595, 45.435], [-73.562, 45.465], [-73.548, 45.495], [-73.542, 45.518],
-  [-73.525, 45.545], [-73.502, 45.570], [-73.550, 45.570], [-73.610, 45.562],
-  [-73.665, 45.548], [-73.715, 45.528], [-73.758, 45.512], [-73.768, 45.490],
-];
-
-const LAVAL_NORTH: [number, number][] = [
-  [-73.768, 45.528], [-73.715, 45.542], [-73.665, 45.560], [-73.630, 45.572],
-  [-73.768, 45.572],
-];
-
-const SOUTH_SHORE: [number, number][] = [
-  [-73.535, 45.438], [-73.512, 45.475], [-73.498, 45.520], [-73.492, 45.570],
-  [-73.505, 45.570], [-73.518, 45.535], [-73.528, 45.495], [-73.555, 45.452],
-  [-73.575, 45.438],
-];
-
-const MOUNT_ROYAL: [number, number][] = [
-  [-73.605, 45.502], [-73.598, 45.512], [-73.584, 45.509], [-73.580, 45.500],
-  [-73.592, 45.494],
-];
-
-export const MTL_ISLAND_PATH = polyPath(MTL_ISLAND, projectMTL);
-export const MTL_LAVAL_PATH = polyPath(LAVAL_NORTH, projectMTL);
-export const MTL_SOUTH_SHORE_PATH = polyPath(SOUTH_SHORE, projectMTL);
-export const MTL_PARK_PATH = polyPath(MOUNT_ROYAL, projectMTL);
-
-const buildPin = (
-  projector: (lon: number, lat: number) => [number, number],
-  pin: Omit<MapPin, "x" | "y">
-): MapPin => {
-  const [x, y] = projector(pin.lon, pin.lat);
-  return { ...pin, x, y };
+export const REGION_META: Record<
+  MapRegion,
+  { label: string; shortLabel: string; subtitle: string; scaleNote: string; focusX: number; focusY: number }
+> = {
+  na: {
+    label: "North America",
+    shortLabel: "North America",
+    subtitle: "3 hubs · 2024 – 2026",
+    scaleNote: "Continental overview",
+    focusX: 500,
+    focusY: 280,
+  },
+  mtl: {
+    label: "Montréal, Québec",
+    shortLabel: "Montréal",
+    subtitle: "Island of Montréal · 9 venues",
+    scaleNote: "~20 km across",
+    focusX: 575,
+    focusY: 280,
+  },
+  sparks: {
+    label: "Sparks, Nevada",
+    shortLabel: "Sparks, NV",
+    subtitle: "Reno–Sparks & Tahoe-Reno Industrial Center",
+    scaleNote: "~70 km across",
+    focusX: 540,
+    focusY: 265,
+  },
+  harvard: {
+    label: "Cambridge, Massachusetts",
+    shortLabel: "Cambridge, MA",
+    subtitle: "Harvard Square & Charles River Basin",
+    scaleNote: "~14 km across",
+    focusX: 465,
+    focusY: 265,
+  },
 };
 
+// ---------------------------------------------------------------- North America Overview Pins
 export const NA_PINS: readonly MapPin[] = [
-  buildPin(projectNA, {
-    id: "sparks-nv",
-    view: "na",
+  makePin("na", {
+    id: "na-sparks",
     name: "Tesla — Gigafactory Nevada",
     shortName: "Sparks, NV",
+    dateRange: "Jun. – Aug. 2026",
     locationLabel: "Sparks, Nevada, USA",
-    coordsLabel: "39.5349° N, 119.7527° W",
+    coordsLabel: "39.5380° N, 119.4390° W",
     distanceNote: "3,890 km west of Montréal",
     lat: 39.5349,
     lon: -119.7527,
-    labelOffset: { dx: 13, dy: 4, anchor: "start" },
+    labelSide: "bottom",
+    zoomToRegion: "sparks",
+    logo: LOGOS.tesla,
     milestones: [
       {
+        id: "tesla-giga",
         title: "Tesla",
         role: "Manufacturing Engineering Intern · LFP Cell Engineering",
         date: "June – Aug. 2026",
+        shortDate: "Jun '26",
+        sortKey: "2026-06",
+        year: 2026,
         category: "Internships",
         detail: "Cell production processes, PLC/HMI controls, equipment design, and root-cause analysis for utility-scale Megapack LFP battery lines.",
         href: "/portfolio/tesla",
+        logo: LOGOS.tesla,
+        highlight: "Gigafactory Nevada",
       },
     ],
   }),
-  buildPin(projectNA, {
-    id: "harvard-ma",
-    view: "na",
+  makePin("na", {
+    id: "na-harvard",
     name: "Harvard University",
     shortName: "Cambridge, MA",
+    dateRange: "Oct. 2026",
     locationLabel: "Cambridge, Massachusetts, USA",
     coordsLabel: "42.3770° N, 71.1167° W",
     distanceNote: "410 km south of Montréal",
     lat: 42.377,
     lon: -71.1167,
-    labelOffset: { dx: 0, dy: 22, anchor: "middle" },
+    labelSide: "bottom",
+    zoomToRegion: "harvard",
+    logo: LOGOS.harvard,
     milestones: [
       {
+        id: "hackharvard-trace",
         title: "HackHarvard 2026 — Trace",
         role: "1st Place · Best Data-Driven Agent (Chalk Prize)",
         date: "Oct. 2026",
+        shortDate: "Oct '26",
+        sortKey: "2026-10-1",
+        year: 2026,
         category: "Hackathons",
         detail: "Wildfire and flood simulation agent delivering 8.7 h median warning, 92% flood-free evacuation routes, and 85% burn-area match.",
         href: "/portfolio/trace",
+        logo: LOGOS.harvard,
+        previewImage: "/media/drive/trace.webp",
+        highlight: "1st Place · Chalk Prize",
       },
     ],
   }),
-  buildPin(projectNA, {
-    id: "montreal-qc",
-    view: "na",
+  makePin("na", {
+    id: "na-montreal",
     name: "Montréal, Québec",
     shortName: "Montréal, QC",
+    dateRange: "2024 – 2026",
     locationLabel: "Island of Montréal, Canada",
     coordsLabel: "45.5017° N, 73.5673° W",
     distanceNote: "Home base · 9 venues on the island",
     lat: 45.5017,
     lon: -73.5673,
-    labelOffset: { dx: 0, dy: -16, anchor: "middle" },
-    zoomToView: "mtl",
+    labelSide: "top",
+    zoomToRegion: "mtl",
+    logo: LOGOS.lockheed,
+    clusterLogos: [LOGOS.lockheed, LOGOS.cityMtl, LOGOS.accenture, LOGOS.poly],
     milestones: [
       {
+        id: "na-mtl-lockheed",
         title: "Lockheed Martin Canada",
         role: "Mechanical Engineering Intern · Ship Integration",
         date: "Jan. – Apr. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-1",
+        year: 2026,
         category: "Internships",
         detail: "Saint-Laurent campus engineering internship focused on naval ship systems integration.",
         href: "/portfolio/lockheed-martin",
+        logo: LOGOS.lockheed,
       },
       {
+        id: "na-mtl-city",
         title: "City of Montréal",
         role: "Engineering Intern · Water Department",
         date: "May – Aug. 2025",
+        shortDate: "May '25",
+        sortKey: "2025-05",
+        year: 2025,
         category: "Internships",
         detail: "Water quality monitoring and geospatial pipelines for municipal infrastructure.",
         href: "/portfolio/city-of-montreal",
+        logo: LOGOS.cityMtl,
       },
       {
+        id: "na-mtl-accenture",
         title: "Accenture Montréal",
         role: "Apprentice · Accent on the Community",
         date: "Jan. – Apr. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-2",
+        year: 2026,
         category: "Community",
         detail: "Pro-bono consulting and CRM Outreach Tool for agriculture startups.",
         href: "/portfolio/crm-outreach-tool",
+        logo: LOGOS.accenture,
       },
       {
-        title: "Hackathons, Speaking & Judging",
-        role: "ConUHacks X · RoboHacks · McHacks · UdeMHacks · BrébeufHx · MPC Hacks · Hack Découverte",
+        id: "na-mtl-campus",
+        title: "Campuses, Wins & Judging",
+        role: "Polytechnique · Concordia · McGill · UdeM · Brébeuf · MPC Hacks",
         date: "2024 – 2026",
+        shortDate: "2024–26",
+        sortKey: "2026-11",
+        year: 2026,
         category: "Hackathons",
-        detail: "Zoom into the Montréal Island map to inspect every campus, win, talk, and judged hackathon.",
+        detail: "Jump into the Island of Montréal map to inspect all 9 venues, dates, and logos.",
+        logo: LOGOS.poly,
       },
     ],
   }),
 ];
 
+// ---------------------------------------------------------------- Island of Montréal Local Pins
 export const MTL_PINS: readonly MapPin[] = [
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-lockheed",
-    view: "mtl",
     name: "Lockheed Martin Canada",
     shortName: "Lockheed Martin",
+    dateRange: "Jan. – Apr. 2026",
     locationLabel: "Saint-Laurent, Montréal",
     coordsLabel: "45.4988° N, 73.7155° W",
     lat: 45.4988,
     lon: -73.7155,
-    labelOffset: { dx: 0, dy: -14, anchor: "middle" },
+    nudgeX: 0,
+    nudgeY: -10,
+    labelSide: "top",
+    logo: LOGOS.lockheed,
     milestones: [
       {
-        title: "Lockheed Martin",
+        id: "lockheed-intern",
+        title: "Lockheed Martin Canada",
         role: "Mechanical Engineering Intern · Ship Integration",
         date: "Jan. – Apr. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-1",
+        year: 2026,
         category: "Internships",
         detail: "Worked on naval vessel systems integration and mechanical engineering deliverables in Saint-Laurent.",
         href: "/portfolio/lockheed-martin",
+        logo: LOGOS.lockheed,
+        highlight: "Saint-Laurent",
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-brebeuf",
-    view: "mtl",
     name: "Collège Jean-de-Brébeuf",
     shortName: "BrébeufHx",
+    dateRange: "Jan. 2024",
     locationLabel: "Côte-des-Neiges, Montréal",
     coordsLabel: "45.5020° N, 73.6350° W",
     lat: 45.502,
     lon: -73.635,
-    labelOffset: { dx: -12, dy: 4, anchor: "end" },
+    nudgeX: -48,
+    nudgeY: 22,
+    labelSide: "bottom",
+    logo: LOGOS.brebeuf,
     milestones: [
       {
+        id: "brebeufhx-interview",
         title: "BrébeufHx — Interview Assistant",
         role: "Hackathon Project · Voice & NLP",
         date: "Jan. 2024",
+        shortDate: "Jan '24",
+        sortKey: "2024-01",
+        year: 2024,
         category: "Hackathons",
-        detail: "Built a voice-driven mock interview assistant with real-time NLP feedback in a team of 3.",
+        detail: "Voice-driven mock interview assistant with Whisper transcription and real-time NLP scoring.",
         href: "/portfolio/interview-assistant",
+        logo: LOGOS.brebeuf,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-udem",
-    view: "mtl",
     name: "Université de Montréal",
-    shortName: "UdeM",
+    shortName: "UdeMHacks",
+    dateRange: "Mar. 2025",
     locationLabel: "Côte-des-Neiges, Montréal",
     coordsLabel: "45.5120° N, 73.6185° W",
     lat: 45.512,
     lon: -73.6185,
-    labelOffset: { dx: 0, dy: -14, anchor: "middle" },
+    nudgeX: -22,
+    nudgeY: -44,
+    labelSide: "top",
+    logo: LOGOS.udemhacks,
     milestones: [
       {
+        id: "udemhacks-lazycare",
         title: "UdeMHacks — LazyCare",
         role: "Hackathon Project · FastAPI & TinyLlama",
         date: "Mar. 2025",
+        shortDate: "Mar '25",
+        sortKey: "2025-03",
+        year: 2025,
         category: "Hackathons",
         detail: "Lightweight conversational health assistant backed by FastAPI and TinyLlama 1.1B.",
         href: "/portfolio/lazycare",
+        logo: LOGOS.udemhacks,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-poly",
-    view: "mtl",
     name: "Polytechnique Montréal",
     shortName: "Polytechnique",
+    dateRange: "2024 – 2026",
     locationLabel: "Mount Royal Campus, Montréal",
     coordsLabel: "45.5040° N, 73.6060° W",
     lat: 45.504,
     lon: -73.606,
-    labelOffset: { dx: 0, dy: 20, anchor: "middle" },
+    nudgeX: -8,
+    nudgeY: -6,
+    labelSide: "left",
+    logo: LOGOS.poly,
     milestones: [
       {
+        id: "poly-lunar",
         title: "Lunar Transport System (CSA LEAP)",
         role: "Structure Team Lead · 7-person team",
         date: "Jan. – Apr. 2025",
+        shortDate: "Jan '25",
+        sortKey: "2025-01",
+        year: 2025,
         category: "Hackathons",
         detail: "3 m telescoping aluminum tube between lunar greenhouse and habitat (42% launch volume savings).",
         href: "/portfolio/lunar-transport-system",
+        logo: LOGOS.poly,
+        highlight: "CSA LEAP",
       },
       {
-        title: "Interactive Robot",
-        role: "Mechanical Design, Integration & Testing",
-        date: "Aug. – Dec. 2026",
+        id: "poly-pump",
+        title: "Axial Piston Pump",
+        role: "Hydraulic System Design · CATIA V5",
+        date: "Oct. – Nov. 2024",
+        shortDate: "Oct '24",
+        sortKey: "2024-10",
+        year: 2024,
         category: "Hackathons",
-        detail: "1,498.5 g interactive robotic dragon built for Le Phare pediatric palliative care home.",
-        href: "/portfolio/dragon-robot",
+        detail: "21-part exploded assembly with 9 piston slipper pads and spherical nut modelled in CATIA.",
+        href: "/portfolio/axial-piston-pump",
+        logo: LOGOS.poly,
       },
       {
+        id: "poly-resq",
         title: "UpStart 2026 — ResQ-Link",
         role: "Passive NFC Triage Bracelet",
         date: "Feb. 2026",
+        shortDate: "Feb '26",
+        sortKey: "2026-02",
+        year: 2026,
         category: "Hackathons",
         detail: "Battery-free NFC bracelet with overmolded IP68 target seal and proposed offline mesh sync.",
         href: "/portfolio/resq-link",
+        logo: LOGOS.upstart,
       },
       {
+        id: "poly-gdg",
         title: "VP Events · GDG on Campus",
         role: "Student Leadership & Scholarships",
         date: "Jan. – Apr. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-4",
+        year: 2026,
         category: "Community",
-        detail: "Organized technical events; awarded Bourse Perspective Québec ($20k) and Gaudreault Scholarship ($2.5k).",
+        detail: "Planned chapter technical events; awarded Bourse Perspective Québec ($20k) and Gaudreault Scholarship ($2.5k).",
+        logo: LOGOS.gdg,
+      },
+      {
+        id: "poly-dragon",
+        title: "Interactive Robot",
+        role: "Mechanical Design, Integration & Testing",
+        date: "Fall 2026",
+        shortDate: "Fall '26",
+        sortKey: "2026-09",
+        year: 2026,
+        category: "Hackathons",
+        detail: "1,498.5 g interactive robotic dragon built for Le Phare pediatric palliative care home.",
+        href: "/portfolio/dragon-robot",
+        logo: LOGOS.poly,
+        highlight: "Le Phare",
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-mpc",
-    view: "mtl",
     name: "MPC Hacks",
     shortName: "MPC Hacks",
-    locationLabel: "Westmount / Central Montréal",
+    dateRange: "May 2026",
+    locationLabel: "Central Montréal",
     coordsLabel: "45.4830° N, 73.6100° W",
     lat: 45.483,
     lon: -73.61,
-    labelOffset: { dx: 0, dy: 20, anchor: "middle" },
+    nudgeX: -14,
+    nudgeY: 42,
+    labelSide: "bottom",
+    logo: LOGOS.mpc,
     milestones: [
       {
+        id: "mpc-judge",
         title: "MPC Hacks — Judge",
         role: "Hackathon Judge",
         date: "May 2026",
+        shortDate: "May '26",
+        sortKey: "2026-05",
+        year: 2026,
         category: "Community",
         detail: "Evaluated student teams' engineering builds, live demos, and technical trade-offs.",
+        logo: LOGOS.mpc,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-concordia",
-    view: "mtl",
     name: "Concordia University",
     shortName: "Concordia",
+    dateRange: "2025 – 2026",
     locationLabel: "Downtown SGW Campus, Montréal",
     coordsLabel: "45.4940° N, 73.5815° W",
     lat: 45.494,
     lon: -73.5815,
-    labelOffset: { dx: 0, dy: 20, anchor: "middle" },
+    nudgeX: -10,
+    nudgeY: 8,
+    labelSide: "bottom",
+    logo: LOGOS.hackConcordia,
     milestones: [
       {
+        id: "conuhacks-nursie",
         title: "ConUHacks X — Nursie",
         role: "Winner · Best Use of ElevenLabs",
         date: "Jan. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-3",
+        year: 2026,
         category: "Hackathons",
         detail: "Camera-free mmWave radar fall-detection system with voice alerting.",
         href: "/portfolio/nursie",
+        logo: LOGOS.hackConcordia,
+        highlight: "Winner",
       },
       {
+        id: "robohacks-seed",
         title: "RoboHacks 2025 — Reforestation Robot",
         role: "Unexpected Expedition Award · 5th Overall",
         date: "Feb. 2025",
+        shortDate: "Feb '25",
+        sortKey: "2025-02",
+        year: 2025,
         category: "Hackathons",
         detail: "24-hour autonomous line-following robot with seed dispenser.",
         href: "/portfolio/reforestation-robot",
+        logo: LOGOS.hackConcordia,
+        highlight: "5th Overall",
       },
       {
+        id: "scs-speaker",
         title: "SCS Concordia — Guest Speaker",
         role: "Speaker · 100 students",
         date: "Oct. 2026",
+        shortDate: "Oct '26",
+        sortKey: "2026-10-2",
+        year: 2026,
         category: "Community",
         detail: "Shared practical engineering strategies for landing tech internships.",
+        logo: LOGOS.scs,
       },
       {
+        id: "hackdecouverte-judge",
         title: "Hack Découverte — Judge",
         role: "Hackathon Judge (HackConcordia)",
         date: "Nov. 2026",
+        shortDate: "Nov '26",
+        sortKey: "2026-11",
+        year: 2026,
         category: "Community",
         detail: "Judged CEGEP and high school student hackathon teams.",
+        logo: LOGOS.hackConcordia,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-mcgill",
-    view: "mtl",
     name: "McGill University",
     shortName: "McGill",
+    dateRange: "Jan. 2026",
     locationLabel: "Downtown Campus, Montréal",
     coordsLabel: "45.5110° N, 73.5750° W",
     lat: 45.511,
     lon: -73.575,
-    labelOffset: { dx: 0, dy: -14, anchor: "middle" },
+    nudgeX: -8,
+    nudgeY: -44,
+    labelSide: "top",
+    logo: LOGOS.mchacks,
     milestones: [
       {
+        id: "mchacks-mechprep",
         title: "McHacks 13 — MechPrep",
         role: "Hackathon Project · Interactive CAD & AI",
         date: "Jan. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-5",
+        year: 2026,
         category: "Hackathons",
         detail: "Mechanical engineering interview prep platform featuring interactive CAD models and AI evaluation.",
         href: "/portfolio/mechprep",
+        logo: LOGOS.mchacks,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-accenture",
-    view: "mtl",
     name: "Accenture Montréal",
     shortName: "Accenture",
+    dateRange: "Jan. – Apr. 2026",
     locationLabel: "Ville-Marie, Downtown Montréal",
     coordsLabel: "45.4975° N, 73.5610° W",
     lat: 45.4975,
     lon: -73.561,
-    labelOffset: { dx: 13, dy: 4, anchor: "start" },
+    nudgeX: 30,
+    nudgeY: 20,
+    labelSide: "right",
+    logo: LOGOS.accenture,
     milestones: [
       {
+        id: "accenture-crm",
         title: "Accent on the Community",
         role: "Apprentice · CRM Outreach Tool",
         date: "Jan. – Apr. 2026",
+        shortDate: "Jan '26",
+        sortKey: "2026-01-2",
+        year: 2026,
         category: "Community",
         detail: "Pro-bono consulting under NDA: mapped market segments, scored nine revenue ideas, and shipped a CRM outreach tool for agriculture startups.",
         href: "/portfolio/crm-outreach-tool",
+        logo: LOGOS.accenture,
       },
     ],
   }),
-  buildPin(projectMTL, {
+  makePin("mtl", {
     id: "mtl-city",
-    view: "mtl",
     name: "City of Montréal",
     shortName: "City of Montréal",
+    dateRange: "May – Aug. 2025",
     locationLabel: "Old Montréal / Ville-Marie",
     coordsLabel: "45.5140° N, 73.5490° W",
     lat: 45.514,
     lon: -73.549,
-    labelOffset: { dx: 10, dy: -11, anchor: "start" },
+    nudgeX: 38,
+    nudgeY: -22,
+    labelSide: "right",
+    logo: LOGOS.cityMtl,
     milestones: [
       {
+        id: "city-water",
         title: "City of Montréal",
         role: "Engineering Intern · Water Department",
         date: "May – Aug. 2025",
+        shortDate: "May '25",
+        sortKey: "2025-05",
+        year: 2025,
         category: "Internships",
         detail: "Water quality monitoring and geospatial data pipelines for municipal infrastructure management.",
         href: "/portfolio/city-of-montreal",
+        logo: LOGOS.cityMtl,
       },
     ],
   }),
 ];
 
+// ---------------------------------------------------------------- Sparks / Reno, NV Local Pins
+export const SPARKS_PINS: readonly MapPin[] = [
+  makePin("sparks", {
+    id: "sparks-giga",
+    name: "Tesla — Gigafactory Nevada",
+    shortName: "Gigafactory NV",
+    dateRange: "June – Aug. 2026",
+    locationLabel: "Sparks · Tahoe-Reno Industrial Center, NV",
+    coordsLabel: "39.5380° N, 119.4390° W",
+    distanceNote: "3,890 km west of Montréal · Along I-80",
+    lat: 39.538,
+    lon: -119.439,
+    labelSide: "top",
+    logo: LOGOS.tesla,
+    milestones: [
+      {
+        id: "sparks-tesla-intern",
+        title: "Tesla",
+        role: "Manufacturing Engineering Intern · LFP Cell Engineering",
+        date: "June – Aug. 2026",
+        shortDate: "Jun '26",
+        sortKey: "2026-06",
+        year: 2026,
+        category: "Internships",
+        detail: "Cell production processes, PLC/HMI controls, equipment design, and root-cause analysis for utility-scale Megapack LFP battery lines.",
+        href: "/portfolio/tesla",
+        logo: LOGOS.tesla,
+        highlight: "LFP Cell Engineering",
+      },
+    ],
+  }),
+  makePin("sparks", {
+    id: "sparks-downtown",
+    name: "Sparks / Reno",
+    shortName: "Sparks, NV",
+    dateRange: "Summer 2026",
+    locationLabel: "Washoe County, Nevada",
+    coordsLabel: "39.5349° N, 119.7527° W",
+    lat: 39.5349,
+    lon: -119.7527,
+    labelSide: "left",
+    logo: LOGOS.tesla,
+    milestones: [
+      {
+        id: "sparks-base",
+        title: "Summer 2026 Living Base",
+        role: "Reno–Sparks Basin · ~35 min west of Gigafactory",
+        date: "June – Aug. 2026",
+        shortDate: "Summer '26",
+        sortKey: "2026-06-2",
+        year: 2026,
+        category: "Internships",
+        detail: "Commuted east along I-80 from Sparks to the Tahoe-Reno Industrial Center beside the Truckee River.",
+        logo: LOGOS.tesla,
+      },
+    ],
+  }),
+];
+
+// ---------------------------------------------------------------- Cambridge / Boston, MA Local Pins
+export const HARVARD_PINS: readonly MapPin[] = [
+  makePin("harvard", {
+    id: "harvard-yard",
+    name: "Harvard University",
+    shortName: "Harvard Yard",
+    dateRange: "Oct. 2026",
+    locationLabel: "Cambridge, Massachusetts, USA",
+    coordsLabel: "42.3770° N, 71.1167° W",
+    distanceNote: "410 km south of Montréal",
+    lat: 42.377,
+    lon: -71.1167,
+    labelSide: "top",
+    logo: LOGOS.harvard,
+    milestones: [
+      {
+        id: "harvard-trace",
+        title: "HackHarvard 2026 — Trace",
+        role: "1st Place · Best Data-Driven Agent (Chalk Prize)",
+        date: "Oct. 2026",
+        shortDate: "Oct '26",
+        sortKey: "2026-10-1",
+        year: 2026,
+        category: "Hackathons",
+        detail: "Wildfire and flood simulation agent delivering 8.7 h median warning, 92% flood-free evacuation routes, and 85% burn-area match.",
+        href: "/portfolio/trace",
+        logo: LOGOS.harvard,
+        previewImage: "/media/drive/trace.webp",
+        highlight: "1st Place · Chalk Prize",
+      },
+    ],
+  }),
+];
+
+export const PINS_BY_REGION: Record<MapRegion, readonly MapPin[]> = {
+  na: NA_PINS,
+  mtl: MTL_PINS,
+  sparks: SPARKS_PINS,
+  harvard: HARVARD_PINS,
+};
+
+// ---------------------------------------------------------------- Flight Arcs (North America)
 export type FlightArc = {
   id: string;
   d: string;
   label: string;
+  dateLabel: string;
   lx: number;
   ly: number;
 };
@@ -473,8 +723,9 @@ const makeArc = (
   to: MapPin,
   lift: number,
   label: string,
+  dateLabel: string,
   labelDx = 0,
-  labelDy = -8
+  labelDy = -12
 ): FlightArc => {
   const mx = (from.x + to.x) / 2;
   const my = (from.y + to.y) / 2 - lift;
@@ -484,43 +735,57 @@ const makeArc = (
     id,
     d: `M${from.x} ${from.y} Q${mx} ${my} ${to.x} ${to.y}`,
     label,
+    dateLabel,
     lx,
     ly,
   };
 };
 
-const mtlHub = NA_PINS.find((p) => p.id === "montreal-qc")!;
-const sparksHub = NA_PINS.find((p) => p.id === "sparks-nv")!;
-const harvardHub = NA_PINS.find((p) => p.id === "harvard-ma")!;
+const mtlHub = NA_PINS.find((p) => p.id === "na-montreal")!;
+const sparksHub = NA_PINS.find((p) => p.id === "na-sparks")!;
+const harvardHub = NA_PINS.find((p) => p.id === "na-harvard")!;
 
 export const NA_ARCS: readonly FlightArc[] = [
-  makeArc("arc-tesla", mtlHub, sparksHub, 88, "3,890 km"),
-  makeArc("arc-harvard", mtlHub, harvardHub, 18, "410 km", 38, 6),
+  makeArc("arc-tesla", mtlHub, sparksHub, 92, "3,890 km", "Jun '26", -8, -10),
+  makeArc("arc-harvard", mtlHub, harvardHub, 22, "410 km", "Oct '26", 86, 10),
 ];
 
-export const TOUR_STOPS: readonly { view: MapView; pinId: string }[] = [
-  { view: "na", pinId: "sparks-nv" },
-  { view: "na", pinId: "harvard-ma" },
-  { view: "mtl", pinId: "mtl-lockheed" },
-  { view: "mtl", pinId: "mtl-city" },
-  { view: "mtl", pinId: "mtl-accenture" },
-  { view: "mtl", pinId: "mtl-concordia" },
-  { view: "mtl", pinId: "mtl-poly" },
-];
+// ---------------------------------------------------------------- Chronological Timeline (2024 -> 2026)
+export type TimelineStop = {
+  id: string;
+  region: MapRegion;
+  pinId: string;
+  milestoneId: string;
+  year: number;
+  shortDate: string;
+  label: string;
+  city: string;
+  category: MapMilestoneCategory;
+  logo: LogoSpec;
+  sortKey: string;
+};
 
-export const QUICK_JUMPS: readonly { label: string; view: MapView; pinId: string }[] = [
-  { label: "Sparks, NV", view: "na", pinId: "sparks-nv" },
-  { label: "Harvard", view: "na", pinId: "harvard-ma" },
-  { label: "Lockheed Martin", view: "mtl", pinId: "mtl-lockheed" },
-  { label: "City of Montréal", view: "mtl", pinId: "mtl-city" },
-  { label: "Accenture", view: "mtl", pinId: "mtl-accenture" },
-  { label: "Concordia", view: "mtl", pinId: "mtl-concordia" },
-  { label: "Polytechnique", view: "mtl", pinId: "mtl-poly" },
-  { label: "McGill", view: "mtl", pinId: "mtl-mcgill" },
+export const TIMELINE_STOPS: readonly TimelineStop[] = [
+  { id: "tl-brebeuf", region: "mtl", pinId: "mtl-brebeuf", milestoneId: "brebeufhx-interview", year: 2024, shortDate: "Jan '24", label: "BrébeufHx", city: "Montréal", category: "Hackathons", logo: LOGOS.brebeuf, sortKey: "2024-01" },
+  { id: "tl-pump", region: "mtl", pinId: "mtl-poly", milestoneId: "poly-pump", year: 2024, shortDate: "Oct '24", label: "Axial Pump", city: "Montréal", category: "Hackathons", logo: LOGOS.poly, sortKey: "2024-10" },
+  { id: "tl-lunar", region: "mtl", pinId: "mtl-poly", milestoneId: "poly-lunar", year: 2025, shortDate: "Jan '25", label: "CSA LEAP", city: "Montréal", category: "Hackathons", logo: LOGOS.poly, sortKey: "2025-01" },
+  { id: "tl-robo", region: "mtl", pinId: "mtl-concordia", milestoneId: "robohacks-seed", year: 2025, shortDate: "Feb '25", label: "RoboHacks", city: "Montréal", category: "Hackathons", logo: LOGOS.hackConcordia, sortKey: "2025-02" },
+  { id: "tl-udem", region: "mtl", pinId: "mtl-udem", milestoneId: "udemhacks-lazycare", year: 2025, shortDate: "Mar '25", label: "UdeMHacks", city: "Montréal", category: "Hackathons", logo: LOGOS.udemhacks, sortKey: "2025-03" },
+  { id: "tl-city", region: "mtl", pinId: "mtl-city", milestoneId: "city-water", year: 2025, shortDate: "May '25", label: "City of Montréal", city: "Montréal", category: "Internships", logo: LOGOS.cityMtl, sortKey: "2025-05" },
+  { id: "tl-lockheed", region: "mtl", pinId: "mtl-lockheed", milestoneId: "lockheed-intern", year: 2026, shortDate: "Jan '26", label: "Lockheed Martin", city: "Saint-Laurent", category: "Internships", logo: LOGOS.lockheed, sortKey: "2026-01-1" },
+  { id: "tl-accenture", region: "mtl", pinId: "mtl-accenture", milestoneId: "accenture-crm", year: 2026, shortDate: "Jan '26", label: "Accenture", city: "Downtown", category: "Community", logo: LOGOS.accenture, sortKey: "2026-01-2" },
+  { id: "tl-conuhacks", region: "mtl", pinId: "mtl-concordia", milestoneId: "conuhacks-nursie", year: 2026, shortDate: "Jan '26", label: "ConUHacks X", city: "Concordia", category: "Hackathons", logo: LOGOS.hackConcordia, sortKey: "2026-01-3" },
+  { id: "tl-mchacks", region: "mtl", pinId: "mtl-mcgill", milestoneId: "mchacks-mechprep", year: 2026, shortDate: "Jan '26", label: "McHacks 13", city: "McGill", category: "Hackathons", logo: LOGOS.mchacks, sortKey: "2026-01-4" },
+  { id: "tl-upstart", region: "mtl", pinId: "mtl-poly", milestoneId: "poly-resq", year: 2026, shortDate: "Feb '26", label: "UpStart", city: "Polytechnique", category: "Hackathons", logo: LOGOS.upstart, sortKey: "2026-02" },
+  { id: "tl-mpc", region: "mtl", pinId: "mtl-mpc", milestoneId: "mpc-judge", year: 2026, shortDate: "May '26", label: "MPC Hacks", city: "Judge", category: "Community", logo: LOGOS.mpc, sortKey: "2026-05" },
+  { id: "tl-tesla", region: "sparks", pinId: "sparks-giga", milestoneId: "sparks-tesla-intern", year: 2026, shortDate: "Jun '26", label: "Tesla", city: "Sparks, NV", category: "Internships", logo: LOGOS.tesla, sortKey: "2026-06" },
+  { id: "tl-harvard", region: "harvard", pinId: "harvard-yard", milestoneId: "harvard-trace", year: 2026, shortDate: "Oct '26", label: "HackHarvard", city: "Cambridge, MA", category: "Hackathons", logo: LOGOS.harvard, sortKey: "2026-10-1" },
+  { id: "tl-scs", region: "mtl", pinId: "mtl-concordia", milestoneId: "scs-speaker", year: 2026, shortDate: "Oct '26", label: "SCS Concordia", city: "Speaker", category: "Community", logo: LOGOS.scs, sortKey: "2026-10-2" },
+  { id: "tl-hd", region: "mtl", pinId: "mtl-concordia", milestoneId: "hackdecouverte-judge", year: 2026, shortDate: "Nov '26", label: "Hack Découverte", city: "Judge", category: "Community", logo: LOGOS.hackConcordia, sortKey: "2026-11" },
 ];
 
 export const pinMatchesFilter = (pin: MapPin, filter: MapFilter): boolean => {
   if (filter === "All") return true;
-  if (pin.id === "montreal-qc") return true;
+  if (pin.id === "na-montreal") return true;
   return pin.milestones.some((m) => m.category === filter);
 };

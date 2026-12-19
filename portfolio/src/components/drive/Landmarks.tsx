@@ -182,6 +182,9 @@ function Exhibits({ stops, wins }: { stops: Stop[]; wins: Stop[] }) {
     ].map(([x, y]) => new THREE.Vector2(x, y));
     return new THREE.LatheGeometry(pts, 12);
   }, []);
+  useEffect(() => () => {
+    cup.dispose();
+  }, [cup]);
 
   useLayoutEffect(() => {
     const p = plinths.current;
