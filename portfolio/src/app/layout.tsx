@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
+import ClickSparks from "@/components/ClickSparks";
+import CommandPalette from "@/components/CommandPalette";
 import VideoOverlay from "@/components/MediaOverlay";
 import PdfOverlay from "@/components/PdfOverlay";
 import "./globals.css";
@@ -74,6 +76,8 @@ export default function RootLayout({
         {children}
         <VideoOverlay />
         <PdfOverlay />
+        <ClickSparks />
+        <CommandPalette />
         <Analytics />
         <SpeedInsights />
       </body>

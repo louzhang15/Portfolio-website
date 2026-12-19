@@ -1,11 +1,13 @@
 "use client";
 
-import { CarFront } from "lucide-react";
+import { CarFront, Check, Copy, Search } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { openCommandPalette } from "@/components/CommandPalette";
 import "./prototype.css";
 import DeckChapter from "./DeckChapter";
 import ExperienceChapter from "./ExperienceChapter";
+import JourneyMap from "./JourneyMap";
 import LunarChapter from "./LunarChapter";
 import PhoneChapter from "./PhoneChapter";
 import ProjectsChapter from "./ProjectsChapter";
@@ -14,6 +16,7 @@ import WatchChapter from "./WatchChapter";
 import WinsChapter from "./WinsChapter";
 import Loader from "./Loader";
 import MagneticPull from "./MagneticPull";
+import ProjectCanvasPreview from "./ProjectCanvasPreview";
 import ScrollProgressRail from "./ScrollProgressRail";
 import StepNav from "./StepNav";
 import VerifiedSpecsStrip from "./VerifiedSpecsStrip";
@@ -129,9 +132,20 @@ function ChapterNav() {
       </a>
       {/* quiet typographic bar: wordmark, text links, a hairline under the current chapter; no pills */}
       <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2.5 sm:gap-4 sm:px-5 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
-        <Link href="/" className="wide inline-flex min-h-11 items-center justify-self-start whitespace-nowrap text-[15px] tracking-tight max-[359px]:text-[13px]" style={{ color: fg }}>
-          Louis Zhang
-        </Link>
+        <div className="flex items-center gap-2.5 justify-self-start">
+          <Link href="/" className="wide inline-flex min-h-11 items-center whitespace-nowrap text-[15px] tracking-tight max-[359px]:text-[13px]" style={{ color: fg }}>
+            Louis Zhang
+          </Link>
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open quick search (Command K)"
+            className="hidden h-8 items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[rgba(var(--bg-rgb),0.72)] px-2.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)] min-[1180px]:inline-flex"
+          >
+            <Search aria-hidden="true" className="h-3.5 w-3.5" />
+            <kbd className="font-mono text-[10px]">⌘K</kbd>
+          </button>
+        </div>
         <nav aria-label="Chapters" className="hidden h-full items-stretch min-[1180px]:flex">
           {chapters.map((c, i) => {
             const on = i === active;
@@ -268,6 +282,105 @@ function FooterRecap() {
   );
 }
 
+let lastCopyMessage = "";
+
+function CopyEmailButton() {
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
+  const timerRef = useRef<number | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    const report = (button: HTMLButtonElement, ok: boolean) => {
+      const tip = tipRef.current;
+      if (!tip) return;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      let message = ok ? "Copied" : "Copy failed";
+      if (message === lastCopyMessage) message += "\u00A0";
+      lastCopyMessage = message;
+      tip.textContent = "";
+      void button.offsetWidth;
+      button.setAttribute(ok ? "data-copied" : "data-failed", "");
+      setCopied(ok);
+      requestAnimationFrame(() => {
+        tip.textContent = message;
+      });
+      timerRef.current = window.setTimeout(() => {
+        button.removeAttribute("data-copied");
+        button.removeAttribute("data-failed");
+        setCopied(false);
+        tip.textContent = "";
+        timerRef.current = null;
+      }, 2000);
+    };
+
+    const runCopy = async (button: HTMLButtonElement, target: Element | null) => {
+      const text = target?.textContent?.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        report(button, true);
+      } catch {
+        report(button, false);
+      }
+    };
+
+    const hasCommandEvent = typeof window !== "undefined" && "CommandEvent" in window;
+    if (hasCommandEvent) {
+      const onCommand = (event: Event) => {
+        const ce = event as Event & { command?: string; source?: Element | null; target?: EventTarget | null };
+        if (ce.command !== "--copy" || ce.source !== btnRef.current) return;
+        void runCopy(ce.source as HTMLButtonElement, ce.target as Element | null);
+      };
+      document.addEventListener("command", onCommand, true);
+      return () => {
+        if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+        document.removeEventListener("command", onCommand, true);
+      };
+    }
+
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented) return;
+      const button = (event.target as Element | null)?.closest('button[command="--copy"]');
+      if (!button || button !== btnRef.current) return;
+      const targetId = button.getAttribute("commandfor");
+      const target = targetId ? document.getElementById(targetId) : null;
+      void runCopy(button as HTMLButtonElement, target);
+    };
+    document.addEventListener("click", onClick);
+    return () => {
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+
+  return (
+    <span className="relative inline-flex items-center gap-2">
+      <button
+        ref={btnRef}
+        type="button"
+        {...({ command: "--copy", commandfor: "contact-email-value" } as Record<string, string>)}
+        className="copy-button inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
+      >
+        {copied ? (
+          <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-on-light)]" />
+        ) : (
+          <Copy aria-hidden="true" className="h-3.5 w-3.5" />
+        )}
+        <span>Copy</span>
+        <span className="sr-only"> email address</span>
+      </button>
+      <span
+        ref={tipRef}
+        role="status"
+        className="copy-tip pointer-events-none rounded-[6px] bg-[var(--mat-graphite)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--mat-alu-hi)] transition-opacity duration-150"
+      />
+    </span>
+  );
+}
+
 function ContactFooter() {
   return (
     <footer id={CONTACT_ID} data-theme="light" className="white relative overflow-hidden border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
@@ -282,13 +395,19 @@ function ContactFooter() {
           </p>
           <OpenTo className="mt-6" />
           {/* typographic contact: the address itself is the call to action, no button chrome */}
-          <MagneticPull strength={4} className="mt-10 max-w-full">
-            <a href={`mailto:${CONTACT.email}`} className="group flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
-              <span className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]">
-                {CONTACT.email}
-              </span>
-            </a>
-          </MagneticPull>
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <MagneticPull strength={4} className="max-w-full">
+              <a href={`mailto:${CONTACT.email}`} className="group flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
+                <span
+                  id="contact-email-value"
+                  className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]"
+                >
+                  {CONTACT.email}
+                </span>
+              </a>
+            </MagneticPull>
+            <CopyEmailButton />
+          </div>
           {/* the marks themselves are the links: recognisable at a glance, quieter than a row of labelled buttons */}
           <ul className="mt-8 flex flex-wrap items-center gap-3 text-[15px] font-medium">
             {SOCIAL.map((s) => (
@@ -345,10 +464,12 @@ export default function DeviceEcosystem() {
       <ChapterNav />
       <ScrollProgressRail chapters={stepChapters} />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
+      <ProjectCanvasPreview />
       <DeckChapter id="chapter-deck" />
       <VerifiedSpecsStrip />
       <ExperienceChapter id="chapter-experience" />
       <WinsChapter id="chapter-wins" />
+      <JourneyMap id="chapter-map" />
       <LunarChapter id="chapter-lunar" />
       {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
       <ProjectsChapter

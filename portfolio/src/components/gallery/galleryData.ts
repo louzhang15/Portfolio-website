@@ -1,27 +1,19 @@
-import { internships } from "@/lib/portfolio";
 import { DRAWINGS, FOCUS, allProjects } from "@/components/prototype/projectData";
 
 export const CARD_W = 360;
 export const CARD_H = 264;
-export const CELL_W = 430;
-export const CELL_H = 330;
-export const STAGGER_Y = 82;
-export const COLS = 4;
-export const ROWS = 4;
+export const TILE_W = 2050;
+export const TILE_H = 1050;
 
-export const TILE_W = COLS * CELL_W; // 1720
-export const TILE_H = ROWS * CELL_H; // 1320
+// Centers Interactive Robot flanked by Lunar Transport System & Trace on desktop and mobile.
+export const INITIAL_CAM_X = 1025;
+export const INITIAL_CAM_Y = 535;
 
-// Centers the 4 flagship items: Lunar Transport System, Trace, Interactive Robot, Tesla
-export const INITIAL_CAM_X = TILE_W / 2; // 860
-export const INITIAL_CAM_Y = TILE_H / 2 + STAGGER_Y / 2; // 701
-
-export type GalleryCategory = "All" | "Hardware" | "Software" | "Internships";
+export type GalleryCategory = "All" | "Hardware" | "Software";
 export const GALLERY_CATEGORIES: readonly GalleryCategory[] = [
   "All",
   "Hardware",
   "Software",
-  "Internships",
 ];
 
 export type GalleryCardData = {
@@ -39,39 +31,34 @@ export type GalleryCardData = {
   brandClass?: string;
   unoptimized?: boolean;
   visual?: "lane" | "latex";
-  col: number;
-  row: number;
   x: number;
   y: number;
 };
 
 type SlotSpec = {
   id: string;
-  col: number;
-  row: number;
+  x: number;
+  y: number;
 };
 
+// Hole-free 4 + 5 + 4 toroidal brick-wall mosaic inside [0..2050] x [0..1050]
 const LAYOUT_SLOTS: readonly SlotSpec[] = [
-  // Row 0
-  { id: "P-2", col: 0, row: 0 },
-  { id: "I-2", col: 1, row: 0 },
-  { id: "P-5", col: 2, row: 0 },
-  { id: "P-11", col: 3, row: 0 },
-  // Row 1 (center top)
-  { id: "P-3", col: 0, row: 1 },
-  { id: "P-1", col: 1, row: 1 },
-  { id: "P-14", col: 2, row: 1 },
-  { id: "P-9", col: 3, row: 1 },
-  // Row 2 (center bottom)
-  { id: "P-4", col: 0, row: 2 },
-  { id: "P-15", col: 1, row: 2 },
-  { id: "I-1", col: 2, row: 2 },
-  { id: "I-4", col: 3, row: 2 },
-  // Row 3
-  { id: "S-2", col: 0, row: 3 },
-  { id: "P-12", col: 1, row: 3 },
-  { id: "S-1", col: 2, row: 3 },
-  { id: "P-13", col: 3, row: 3 },
+  // Row 0 (4 cards, pitch 512.5px)
+  { id: "P-2", x: 76, y: 35 },
+  { id: "P-4", x: 589, y: 55 },
+  { id: "P-11", x: 1101, y: 35 },
+  { id: "P-9", x: 1614, y: 55 },
+  // Row 1 (5 flagship cards, pitch 410px)
+  { id: "P-3", x: 25, y: 403 },
+  { id: "P-1", x: 435, y: 383 },
+  { id: "P-15", x: 845, y: 403 },
+  { id: "P-14", x: 1255, y: 383 },
+  { id: "P-5", x: 1665, y: 403 },
+  // Row 2 (4 cards, pitch 512.5px, brick-shifted +60px)
+  { id: "S-2", x: 136, y: 753 },
+  { id: "P-12", x: 649, y: 733 },
+  { id: "S-1", x: 1161, y: 753 },
+  { id: "P-13", x: 1674, y: 733 },
 ];
 
 const BADGE_BY_ID: Record<string, string> = {
@@ -81,9 +68,6 @@ const BADGE_BY_ID: Record<string, string> = {
 };
 
 const BRAND_CLASS_BY_ID: Record<string, string> = {
-  "I-1": "gallery-brand-tesla",
-  "I-2": "gallery-brand-lockheed",
-  "I-4": "gallery-brand-montreal",
   "S-1": "gallery-brand-lane",
 };
 
@@ -120,29 +104,6 @@ export function getGalleryCards(): GalleryCardData[] {
       brandClass: BRAND_CLASS_BY_ID[p.id],
       unoptimized: isLane,
       visual: p.visual,
-      col: 0,
-      row: 0,
-      x: 0,
-      y: 0,
-    });
-  }
-
-  for (const job of internships) {
-    if (job.status !== "active") continue;
-    byId.set(job.id, {
-      id: job.id,
-      slug: job.slug,
-      href: `/portfolio/${job.slug}`,
-      title: job.title,
-      subtitle: job.subtitle.split("·").map((s) => s.trim()).join(" · "),
-      category: "Internships",
-      metric: job.date || undefined,
-      image: job.image,
-      fit: "brand",
-      brandClass: BRAND_CLASS_BY_ID[job.id],
-      unoptimized: job.id === "I-4" || Boolean(job.image?.endsWith(".gif")),
-      col: 0,
-      row: 0,
       x: 0,
       y: 0,
     });
@@ -152,14 +113,10 @@ export function getGalleryCards(): GalleryCardData[] {
   for (const slot of LAYOUT_SLOTS) {
     const base = byId.get(slot.id);
     if (!base) continue;
-    const x = slot.col * CELL_W + (CELL_W - CARD_W) / 2;
-    const y = slot.row * CELL_H + (slot.col % 2 === 1 ? STAGGER_Y : 0) + (CELL_H - CARD_H) / 2;
     out.push({
       ...base,
-      col: slot.col,
-      row: slot.row,
-      x,
-      y,
+      x: slot.x,
+      y: slot.y,
     });
   }
 

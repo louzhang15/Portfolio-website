@@ -4,7 +4,7 @@ import { getGalleryCards } from "@/components/gallery/galleryData";
 
 const title = "Project Canvas";
 const description =
-  "Infinite draggable canvas showcasing Louis Zhang's hardware, robotics, software, and internship work at Tesla, Lockheed Martin, and the City of Montréal.";
+  "Infinite draggable canvas showcasing all 13 of Louis Zhang's hardware, robotics, and software engineering projects.";
 
 export const metadata: Metadata = {
   title,

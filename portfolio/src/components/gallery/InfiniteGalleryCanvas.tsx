@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowUpRight, CarFront, Minus, Plus, RotateCcw } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CarFront, Minus, Plus, RotateCcw, Search } from "lucide-react";
+import { openCommandPalette } from "@/components/CommandPalette";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -30,23 +31,17 @@ const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 1.35;
 const ZOOM_STEP = 0.15;
 const DRAG_THRESHOLD_PX = 6;
-const MINIMAP_SCALE = 0.1;
-const MINIMAP_W = TILE_W * MINIMAP_SCALE; // 172
-const MINIMAP_H = TILE_H * MINIMAP_SCALE; // 132
+const MINIMAP_SCALE = 0.09;
+const MINIMAP_W = Math.round(TILE_W * MINIMAP_SCALE); // 185
+const MINIMAP_H = Math.round(TILE_H * MINIMAP_SCALE); // 95
 
 const TILE_OFFSETS: readonly number[] = [-1, 0, 1];
 
-const SHORT_CATEGORY: Record<GalleryCategory, string> = {
-  All: "All",
-  Hardware: "HW",
-  Software: "SW",
-  Internships: "Work",
-};
-
-const getInitialCamera = (vw: number) =>
-  vw < 640
-    ? { x: 645, y: 577, zoom: 0.78 }
-    : { x: INITIAL_CAM_X, y: INITIAL_CAM_Y, zoom: 1 };
+const getInitialCamera = (vw: number) => ({
+  x: INITIAL_CAM_X,
+  y: INITIAL_CAM_Y,
+  zoom: vw < 640 ? 0.78 : 1,
+});
 
 const wrap = (v: number, size: number) => ((v % size) + size) % size;
 
@@ -726,7 +721,11 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
   const handleFilterClick = (cat: GalleryCategory) => {
     setFilter(cat);
     const count = cat === "All" ? cards.length : cards.filter((c) => c.category === cat).length;
-    setStatusMsg(`Showing ${count} ${cat === "All" ? "projects and internships" : cat.toLowerCase()}`);
+    setStatusMsg(
+      cat === "All"
+        ? `Showing all ${count} projects`
+        : `Showing ${count} ${cat.toLowerCase()} projects`
+    );
     markInteracted();
   };
 
@@ -760,6 +759,9 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
         >
           <div
             ref={worldRef}
+            style={{
+              transform: `translate3d(${720 - INITIAL_CAM_X}px, ${450 - INITIAL_CAM_Y}px, 0) scale(1)`,
+            }}
             className="absolute left-0 top-0 origin-top-left will-change-transform"
           >
             {TILE_OFFSETS.map((ty) =>
@@ -826,6 +828,15 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
             >
               Drag or scroll to pan
             </span>
+            <button
+              type="button"
+              onClick={openCommandPalette}
+              aria-label="Open quick search (Command K)"
+              className="hidden min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.88)] px-3 text-[12px] font-medium text-[var(--text-secondary)] shadow-sm backdrop-blur-md transition-colors hover:border-[var(--border-light-hover)] hover:text-[var(--text)] sm:inline-flex"
+            >
+              <Search aria-hidden="true" className="h-3.5 w-3.5" />
+              <kbd className="font-mono text-[10px]">⌘K</kbd>
+            </button>
             <Link
               href="/game"
               className="nav-game hidden min-h-11 items-center gap-2 px-3.5 text-[13px] font-semibold transition-transform hover:-translate-y-px sm:inline-flex"
@@ -853,10 +864,9 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
                 aria-pressed={filter === cat}
                 aria-label={cat}
                 onClick={() => handleFilterClick(cat)}
-                className="inline-flex shrink-0 items-center justify-center rounded-[8px] px-2.5 text-[12px] font-medium text-[var(--text-secondary)] transition-colors sm:px-3"
+                className="inline-flex shrink-0 items-center justify-center rounded-[8px] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors sm:px-3.5"
               >
-                <span className="sm:hidden">{SHORT_CATEGORY[cat]}</span>
-                <span className="hidden sm:inline">{cat}</span>
+                {cat}
               </button>
             ))}
           </div>
