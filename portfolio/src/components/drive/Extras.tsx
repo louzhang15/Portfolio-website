@@ -1,10 +1,12 @@
 "use client";
 
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { bodyTransform, createBodies, stepBodies, type Body } from "./bodies";
-import { BOWLING, type BodyKind, type BodySpec } from "./extrasLayout";
+import { driveStore } from "./driveStore";
+import { BOWLING, RAMPS, type BodyKind, type BodySpec } from "./extrasLayout";
+import { PALETTE } from "./palette";
 import type { Circle, Prop } from "./worldLayout";
 
 const tmp = new THREE.Object3D();
@@ -23,6 +25,10 @@ export function Toys({ specs, colliders }: { specs: BodySpec[]; colliders: Circl
     return g;
   }, []);
   const cone = useMemo(() => new THREE.ConeGeometry(0.3, 0.84, 10), []);
+  useEffect(() => () => {
+    pin.dispose();
+    cone.dispose();
+  }, [pin, cone]);
 
   const write = () => {
     const s = state.current;
@@ -124,18 +130,60 @@ const placeLamp = (p: Prop, o: THREE.Object3D, c: THREE.Color) => {
   o.position.set(p.x, 2.9, p.z);
   c.set("#fff1c9");
 };
+const placeLampPool = (p: Prop, o: THREE.Object3D, c: THREE.Color) => {
+  o.position.set(p.x, 0.04, p.z);
+  o.rotation.set(-Math.PI / 2, 0, 0);
+  c.set("#ffd98a");
+};
 
-/** grass, flowers, street lamps and the bowling lane: decoration only, five draw calls */
+/** grass, flowers, street lamps, glow pools, boost ramps, and the bowling lane */
 export function Details({ tufts, flowers, lamps }: { tufts: Prop[]; flowers: Prop[]; lamps: Prop[] }) {
   const t = useRef<THREE.InstancedMesh>(null);
   const f = useRef<THREE.InstancedMesh>(null);
   const posts = useRef<THREE.InstancedMesh>(null);
   const heads = useRef<THREE.InstancedMesh>(null);
+  const pools = useRef<THREE.InstancedMesh>(null);
+  const poolMat = useRef<THREE.MeshBasicMaterial>(null);
+  const poolOpacity = useRef(0);
   useInstanced(t, tufts, placeTuft);
   useInstanced(f, flowers, placeFlower);
   useInstanced(posts, lamps, placePost);
   useInstanced(heads, lamps, placeLamp);
+  useInstanced(pools, lamps, placeLampPool);
   const laneLen = BOWLING.laneFromX - BOWLING.laneToX;
+
+  // Soft radial light-pool texture for street lamps (zero external assets)
+  const poolTex = useMemo(() => {
+    const c = document.createElement("canvas");
+    c.width = 64;
+    c.height = 64;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 32);
+      g.addColorStop(0, "rgba(255, 224, 154, 0.85)");
+      g.addColorStop(0.45, "rgba(255, 224, 154, 0.35)");
+      g.addColorStop(1, "rgba(255, 224, 154, 0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }, []);
+
+  useEffect(() => () => {
+    poolTex.dispose();
+  }, [poolTex]);
+
+  useFrame((_, delta) => {
+    const pm = poolMat.current;
+    if (!pm) return;
+    const atm = driveStore.getAtmosphere();
+    const target = atm === "dusk" ? 0.55 : atm === "golden" ? 0.24 : 0;
+    poolOpacity.current += (target - poolOpacity.current) * (1 - Math.exp(-4 * Math.min(delta, 1 / 30)));
+    pm.opacity = poolOpacity.current;
+    pm.visible = poolOpacity.current > 0.005;
+  });
 
   return (
     <group>
@@ -155,6 +203,31 @@ export function Details({ tufts, flowers, lamps }: { tufts: Prop[]; flowers: Pro
         <boxGeometry args={[0.36, 0.3, 0.36]} />
         <meshBasicMaterial toneMapped={false} />
       </instancedMesh>
+      <instancedMesh ref={pools} args={[undefined, undefined, Math.max(1, lamps.length)]}>
+        <circleGeometry args={[3.6, 20]} />
+        <meshBasicMaterial ref={poolMat} map={poolTex} transparent opacity={0} depthWrite={false} visible={false} polygonOffset polygonOffsetFactor={-3} />
+      </instancedMesh>
+      {/* Boost pads & mini jump ramps on open road spokes */}
+      {RAMPS.map((rp) => (
+        <group key={rp.id} position={[rp.x, 0.04, rp.z]} rotation-y={rp.heading}>
+          <group position-y={rp.kind === "ramp" ? 0.2 : 0.03} rotation-x={rp.kind === "ramp" ? -0.11 : 0}>
+            <mesh receiveShadow>
+              <boxGeometry args={[rp.halfW * 2, rp.kind === "ramp" ? 0.14 : 0.06, rp.halfL * 2]} />
+              <meshLambertMaterial color={rp.kind === "ramp" ? "#2b302e" : "#3a403d"} />
+            </mesh>
+            {[-1.05, 0, 1.05].map((oz, i) => (
+              <mesh
+                key={i}
+                position={[0, rp.kind === "ramp" ? 0.08 : 0.04, oz]}
+                rotation-x={-Math.PI / 2}
+              >
+                <coneGeometry args={[0.46, 0.56, 3]} />
+                <meshBasicMaterial color={i === 1 ? PALETTE.gold : PALETTE.car} toneMapped={false} />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      ))}
       {/* bowling lane: a pale strip with gutters */}
       <mesh position={[(BOWLING.laneFromX + BOWLING.laneToX) / 2, 0.02, BOWLING.z]} rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[laneLen, BOWLING.width]} />

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { type KeyboardEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type KeyboardEvent, type MouseEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Stop, WorldData } from "./driveData";
-import { car, SCREEN_RIGHT, SCREEN_UP, WORLD_RADIUS } from "./driveStore";
+import { car, driveStore, SCREEN_RIGHT, SCREEN_UP, WORLD_RADIUS } from "./driveStore";
+import { BOWLING } from "./extrasLayout";
 import { PALETTE } from "./palette";
-import { buildRoads, ROAD_WIDTH, STOP_TRIGGER } from "./worldLayout";
+import { getCachedRoads, ROAD_WIDTH, STOP_TRIGGER } from "./worldLayout";
 
 /** world -> map units, oriented like the 3D view (screen up = map up) */
 const project = (x: number, z: number) => [x * SCREEN_RIGHT.x + z * SCREEN_RIGHT.z, -(x * SCREEN_UP.x + z * SCREEN_UP.z)] as const;
@@ -15,6 +16,9 @@ export function teleportTo(stop: Stop) {
   const back = STOP_TRIGGER[stop.kind] - 1.6;
   car.x = stop.x - SCREEN_UP.x * back;
   car.z = stop.z - SCREEN_UP.z * back;
+  car.y = 0;
+  car.vy = 0;
+  car.airborne = false;
   car.vx = 0;
   car.vz = 0;
   car.speed = 0;
@@ -22,23 +26,63 @@ export function teleportTo(stop: Stop) {
   car.moved = true;
 }
 
-/** full map: every stop is a button that drops the car right there */
+type MapFilter = "all" | "unvisited" | Stop["kind"];
+const FILTER_PILLS: readonly { id: MapFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "unvisited", label: "Unvisited" },
+  { id: "internship", label: "Internships" },
+  { id: "project", label: "Projects" },
+  { id: "win", label: "Wins" },
+  { id: "community", label: "Community" },
+];
+
+/** full map: every stop is a button that drops the car right there, with filters + backdrop light-dismiss */
 export default function MapOverlay({ world, visited, onClose }: { world: WorldData; visited: ReadonlySet<string>; onClose: () => void }) {
-  const roads = useMemo(() => buildRoads(world.districts, world.stops), [world]);
+  const roads = useMemo(() => getCachedRoads(world), [world]);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  // after a jump, the keyboard goes back to the world (so Enter opens the stop), not to the Map button
   const jumped = useRef(false);
+  const [filter, setFilter] = useState<MapFilter>("all");
+  const [hot, setHot] = useState<string | null>(null);
+
   const jump = (stop: Stop) => {
     teleportTo(stop);
     jumped.current = true;
     onClose();
   };
-  // the stop under the pointer or keyboard focus, in the list or on the map: its pin grows and gets a name card
-  const [hot, setHot] = useState<string | null>(null);
+
+  const trackNext = () => {
+    let best: Stop | null = null;
+    let bestD = Infinity;
+    for (const s of world.stops) {
+      if (visited.has(s.id)) continue;
+      const d = Math.hypot(s.x - car.x, s.z - car.z);
+      if (d < bestD) {
+        best = s;
+        bestD = d;
+      }
+    }
+    if (best) {
+      driveStore.setCompassMode(best.id);
+      driveStore.toast(`Guide → ${best.title}`);
+    } else {
+      driveStore.setCompassMode("auto");
+    }
+    onClose();
+  };
+
   const R = WORLD_RADIUS + 6;
   const hotStop = hot ? world.stops.find((s) => s.id === hot) : undefined;
   const [cx, cy] = project(car.x, car.z);
+  const [b1x, b1y] = project(BOWLING.laneFromX, BOWLING.z);
+  const [b2x, b2y] = project(BOWLING.laneToX, BOWLING.z);
+
+  const matches = (s: Stop) => {
+    if (filter === "all") return true;
+    if (filter === "unvisited") return !visited.has(s.id);
+    return s.kind === filter;
+  };
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -69,12 +113,27 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
       const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, a[href]");
       const first = controls[0];
       const last = controls[controls.length - 1];
-      // Keep Tab cycling through the map, including past the ends of the scrollable list.
       if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
         event.preventDefault();
         (event.shiftKey ? last : first)?.focus();
       }
     }
+  }
+
+  // Fallback light-dismiss for Safari / browsers lacking native <dialog closedby="any">
+  function handleBackdropClick(event: MouseEvent<HTMLDialogElement>) {
+    if (event.target !== dialogRef.current) return;
+    const panel = panelRef.current;
+    if (panel) {
+      const rect = panel.getBoundingClientRect();
+      const inside =
+        rect.top <= event.clientY &&
+        event.clientY <= rect.top + rect.height &&
+        rect.left <= event.clientX &&
+        event.clientX <= rect.left + rect.width;
+      if (inside) return;
+    }
+    onClose();
   }
 
   const featured = world.stops.find((s) => s.featureImage && s.href);
@@ -85,25 +144,47 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
     { title: "Community", kind: "community" },
     { title: "Contact", kind: "contact" },
   ];
+  const unvisitedCount = world.stops.length - visited.size;
 
   return (
     <dialog
       ref={dialogRef}
+      {...({ closedby: "any" } as Record<string, string>)}
       aria-labelledby="world-map-title"
       onKeyDown={handleKeyDown}
+      onClick={handleBackdropClick}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
       className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-[#1d2321]/40 p-3 text-[#1d2321] backdrop-blur-sm open:flex backdrop:bg-transparent md:p-6"
     >
-      <div className="grid h-full w-full max-w-[1080px] grid-rows-[auto_clamp(150px,30dvh,260px)_minmax(0,1fr)] overflow-hidden rounded-[8px] border border-[#1d2321]/15 bg-[#fbfaf6] shadow-2xl md:h-[min(680px,100%)] md:grid-cols-[minmax(0,1.2fr)_minmax(320px,1fr)] md:grid-rows-[auto_minmax(0,1fr)]">
+      <div
+        ref={panelRef}
+        className="grid h-full w-full max-w-[1080px] grid-rows-[auto_clamp(150px,30dvh,260px)_minmax(0,1fr)] overflow-hidden rounded-[8px] border border-[#1d2321]/15 bg-[#fbfaf6] shadow-2xl md:h-[min(680px,100%)] md:grid-cols-[minmax(0,1.2fr)_minmax(340px,1fr)] md:grid-rows-[auto_minmax(0,1fr)]"
+      >
         <header className="flex items-center justify-between gap-3 border-b border-[#1d2321]/15 px-4 py-2 md:col-span-2 md:px-6">
-          <h2 id="world-map-title" className="font-label text-xl font-bold tracking-tight">World map</h2>
-          <button ref={closeRef} type="button" onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[4px] px-3 font-label text-sm font-semibold text-[#3d4441] hover:bg-[#1d2321]/5 hover:text-[#1d2321] focus-visible:outline-[#1d2321]">
-            Close
-            <kbd aria-hidden className="hidden rounded-[3px] border border-[#1d2321]/20 px-1 font-sans text-[10px] font-medium leading-4 text-[#5b625e] pointer-fine:inline">Esc</kbd>
-          </button>
+          <div className="flex items-center gap-3">
+            <h2 id="world-map-title" className="font-label text-xl font-bold tracking-tight">World map</h2>
+            <span className="font-label text-xs font-semibold tabular-nums text-[#5b625e]">
+              {visited.size}/{world.stops.length} found
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            {unvisitedCount > 0 && (
+              <button
+                type="button"
+                onClick={trackNext}
+                className="hidden min-h-9 items-center gap-1.5 rounded-[4px] border border-[#e4572e]/35 bg-[#e4572e]/10 px-3 font-label text-xs font-bold text-[#a43e21] hover:bg-[#e4572e]/20 sm:inline-flex"
+              >
+                Track next unvisited
+              </button>
+            )}
+            <button ref={closeRef} type="button" onClick={onClose} className="inline-flex min-h-11 min-w-11 items-center gap-2 rounded-[4px] px-3 font-label text-sm font-semibold text-[#3d4441] hover:bg-[#1d2321]/5 hover:text-[#1d2321] focus-visible:outline-[#1d2321]">
+              Close
+              <kbd aria-hidden className="hidden rounded-[3px] border border-[#1d2321]/20 px-1 font-sans text-[10px] font-medium leading-4 text-[#5b625e] pointer-fine:inline">Esc</kbd>
+            </button>
+          </div>
         </header>
         <div className="flex min-h-0 flex-col border-b border-[#1d2321]/15 bg-[#e7ecdf] p-2 md:border-r md:border-b-0 md:p-4">
           <svg aria-hidden viewBox={`${-R} ${-R} ${R * 2} ${R * 2}`} className="block min-h-0 w-full flex-1">
@@ -117,21 +198,23 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               const [x, y] = project(p.x, p.z);
               return <circle key={i} cx={x} cy={y} r={p.r} fill={PALETTE.road} />;
             })}
+            {/* Bowling lane marker */}
+            <line x1={b1x} y1={b1y} x2={b2x} y2={b2y} stroke="#e9d9b8" strokeWidth={2.8} strokeLinecap="round" />
             {world.stops.map((s) => {
               const [x, y] = project(s.x, s.z);
               const seen = visited.has(s.id);
               const on = hot === s.id;
+              const match = matches(s);
               return (
                 <g
                   key={s.id}
                   transform={`translate(${x} ${y})`}
                   className="cursor-pointer motion-safe:transition-opacity motion-safe:duration-150"
-                  style={{ opacity: hot && !on ? 0.45 : 1 }}
+                  style={{ opacity: !match ? 0.18 : hot && !on ? 0.45 : 1 }}
                   onClick={() => jump(s)}
                   onPointerEnter={() => setHot(s.id)}
                   onPointerLeave={() => setHot((h) => (h === s.id ? null : h))}
                 >
-                  {/* a larger invisible hit area: the pins are small on a phone */}
                   <circle r={7} fill="transparent" />
                   {s.id === featured?.id && <circle r={5.7} fill="none" stroke={s.accent} strokeWidth={1} />}
                   <circle
@@ -152,15 +235,40 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
             </g>
             {hotStop && <PinCard stop={hotStop} r={R} />}
           </svg>
-          <p className="ml-2 flex shrink-0 items-center gap-2 font-label text-xs font-semibold text-[#3d4441]">
-            <span className="h-2 w-2 rounded-full bg-[#1d2321] ring-2 ring-[#1d2321]/25" aria-hidden />
-            You are here
-          </p>
+          <div className="mx-2 flex shrink-0 items-center justify-between gap-2 font-label text-xs font-semibold text-[#3d4441]">
+            <span className="flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#1d2321] ring-2 ring-[#1d2321]/25" aria-hidden />
+              You are here
+            </span>
+            <span className="text-[11px] font-medium text-[#5b625e]">Bowling lane shown west of spawn</span>
+          </div>
         </div>
         <section className="flex min-h-0 min-w-0 flex-col" aria-labelledby="map-locations-title">
-          <h3 id="map-locations-title" className="shrink-0 border-b border-[#1d2321]/10 px-4 py-3 font-label text-sm font-bold md:px-5">Locations</h3>
+          <div className="shrink-0 border-b border-[#1d2321]/10 px-3 py-2.5 md:px-4">
+            <h3 id="map-locations-title" className="sr-only">Locations</h3>
+            <div role="group" aria-label="Filter stops" className="flex flex-wrap gap-1">
+              {FILTER_PILLS.map((p) => {
+                const on = filter === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setFilter(p.id)}
+                    className={`min-h-8 rounded-[4px] border px-2.5 font-label text-[11px] font-semibold transition-colors ${
+                      on
+                        ? "border-[#1d2321] bg-[#1d2321] text-[#fbfaf6]"
+                        : "border-[#1d2321]/15 bg-white text-[#3d4441] hover:border-[#1d2321]/40"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 md:px-4">
-            {featured?.href && (
+            {featured?.href && matches(featured) && (
               <section className="mx-1 mt-3 rounded-[5px] border border-[#1d2321]/20 bg-white p-3" aria-label="Featured engineering project">
                 <h4 className="font-label text-base font-bold">{featured.title}</h4>
                 <p className="mt-0.5 font-label text-[12px] font-semibold text-[#5b625e]">{featured.kicker}</p>
@@ -175,7 +283,7 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               </section>
             )}
             {groups.map((g) => {
-              const items = world.stops.filter((s) => s.kind === g.kind && s.id !== featured?.id);
+              const items = world.stops.filter((s) => s.kind === g.kind && s.id !== featured?.id && matches(s));
               if (!items.length) return null;
               return (
                 <section key={g.kind} className="pt-4">

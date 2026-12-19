@@ -3,11 +3,11 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GAME_CONTACT } from "@/data/gameContact";
 import type { Stop, WorldData } from "./driveData";
 import DriveList from "./DriveList";
-import { driveStore, input } from "./driveStore";
+import { type Atmosphere, car, driveStore, hydrateDriveSession, input, saveDriveSession } from "./driveStore";
 import MapOverlay from "./MapOverlay";
 import Minimap from "./Minimap";
 import TouchStick from "./TouchStick";
@@ -37,6 +37,15 @@ const subscribeCaps = (cb: () => void) => {
 };
 const getCaps = (): Caps => (!hasWebGL() ? "nogl" : window.matchMedia(REDUCED).matches ? "reduced" : "drive");
 const getServerCaps = (): Caps => "unknown";
+
+const SM_QUERY = "(min-width: 640px)";
+const subscribeSm = (cb: () => void) => {
+  const mq = window.matchMedia(SM_QUERY);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
+};
+const getIsSm = () => window.matchMedia(SM_QUERY).matches;
+const getServerIsSm = () => true;
 
 const KEYS: Record<string, "up" | "down" | "left" | "right" | "boost" | "drift"> = {
   KeyW: "up",
@@ -75,6 +84,14 @@ function useKeyboard(active: boolean, onEnter: () => void, onMap: () => void) {
         onMap();
       } else if (e.code === "KeyR" && !e.repeat) {
         input.reset = true;
+      } else if (e.code === "KeyH" && !e.repeat) {
+        input.horn = true;
+      } else if (e.code === "KeyL" && !e.repeat) {
+        driveStore.cycleAtmosphere();
+      } else if (e.code === "KeyV" && !e.repeat) {
+        driveStore.toggleSound();
+      } else if (e.code === "KeyG" && !e.repeat) {
+        driveStore.toggleCompass();
       } else if (e.code === "Enter" && !e.repeat && !(e.target instanceof HTMLButtonElement || e.target instanceof HTMLAnchorElement)) {
         onEnter();
       }
@@ -113,12 +130,65 @@ const ARROW_LEFT = "M13 8H3M7.5 3.5 3 8l4.5 4.5";
 const CLOSE = "M4 4l8 8M12 4l-8 8";
 
 const panel = "rounded-[6px] border border-[#1d2321]/12 bg-[#fbfaf6]/92 shadow-[0_1px_2px_rgba(29,35,33,0.06),0_8px_24px_-12px_rgba(29,35,33,0.25)] backdrop-blur-md";
-const control = "min-h-11 rounded-[4px] border border-[#1d2321]/15 bg-white px-1.5 font-label text-[13px] font-semibold text-[#1d2321] hover:border-[#1d2321]/40 active:bg-[#e7ecdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d2321] pointer-coarse:min-w-11";
+const control = "min-h-10 rounded-[4px] border border-[#1d2321]/15 bg-white px-2 font-label text-[12px] font-semibold text-[#1d2321] hover:border-[#1d2321]/40 active:bg-[#e7ecdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d2321] pointer-coarse:min-h-11 pointer-coarse:min-w-11";
+const utilBtn = "min-h-8 rounded-[4px] border border-[#1d2321]/12 bg-white/85 px-1.5 font-label text-[10.5px] font-semibold text-[#3d4441] transition-colors hover:border-[#1d2321]/35 hover:text-[#1d2321] pointer-coarse:min-h-10";
+
+const ATM_LABEL = { day: "Day", golden: "Golden", dusk: "Dusk" } as const;
+
+/** Zero-rerender live speed & boost bar driven directly through DOM refs */
+function TelemetryPill({ hidden }: { hidden: boolean }) {
+  const speedRef = useRef<HTMLSpanElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  const badgeRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (document.hidden || now - last < 50) return;
+      last = now;
+      const kmh = Math.round(Math.abs(car.speed) * 2.4);
+      if (speedRef.current) speedRef.current.textContent = String(kmh).padStart(2, "0");
+      if (barRef.current) {
+        const pct = Math.min(100, (Math.abs(car.speed) / 28) * 100);
+        barRef.current.style.transform = `scaleX(${pct / 100})`;
+        barRef.current.style.backgroundColor = car.boosting ? "#e4572e" : "#1d2321";
+      }
+      if (badgeRef.current) {
+        badgeRef.current.style.opacity = car.airborne ? "1" : car.drifting ? "1" : car.boosting ? "1" : "0";
+        badgeRef.current.textContent = car.airborne ? "AIR" : car.drifting ? "DRIFT" : "BOOST";
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    <div
+      className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden px-5 pb-6 transition-opacity duration-300 pointer-fine:sm:block ${hidden ? "opacity-0" : "opacity-100"}`}
+      aria-hidden
+    >
+      <div className={`${panel} flex items-center gap-3 px-3 py-2`}>
+        <div className="flex items-baseline gap-1 font-label tabular-nums">
+          <span ref={speedRef} className="w-[1.8em] text-right text-lg font-bold leading-none text-[#1d2321]">00</span>
+          <span className="text-[10px] font-semibold uppercase tracking-wide text-[#5b625e]">km/h</span>
+        </div>
+        <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#1d2321]/12">
+          <div ref={barRef} className="h-full w-full origin-left rounded-full bg-[#1d2321] transition-colors duration-150" style={{ transform: "scaleX(0)" }} />
+        </div>
+        <span ref={badgeRef} className="rounded-[3px] bg-[#e4572e] px-1.5 py-0.5 font-label text-[9px] font-bold tracking-wider text-white opacity-0 transition-opacity duration-150">
+          BOOST
+        </span>
+      </div>
+    </div>
+  );
+}
 
 function StopCard({ stop, visible }: { stop: Stop; visible: boolean }) {
   return (
     <div
-      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-[opacity,transform] duration-200 ease-out ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
+      className={`pointer-events-auto mx-auto w-full max-w-[440px] transition-[opacity,transform] duration-300 ease-out motion-safe:[transition-timing-function:linear(0,0.42_14%,0.88_29%,1.05_44%,1.01_64%,1)] ${visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-3 opacity-0"}`}
       aria-live="polite"
     >
       <div className={`${panel} overflow-hidden`}>
@@ -133,6 +203,7 @@ function StopCard({ stop, visible }: { stop: Stop; visible: boolean }) {
             <Link
               href={stop.href}
               tabIndex={visible ? 0 : -1}
+              onClick={() => saveDriveSession()}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-[4px] bg-[#1d2321] px-3.5 font-label text-sm font-semibold text-[#fbfaf6] hover:bg-black"
             >
               {stop.featureImage ? "Explore the engineering case study" : "Open case study"}
@@ -162,23 +233,36 @@ function StopCard({ stop, visible }: { stop: Stop; visible: boolean }) {
 
 export default function DriveGame({ world }: { world: WorldData }) {
   const caps = useSyncExternalStore(subscribeCaps, getCaps, getServerCaps);
+  const isSm = useSyncExternalStore(subscribeSm, getIsSm, getServerIsSm);
   const [choice, setChoice] = useState<"drive" | "list" | null>(null);
   const [lost, setLost] = useState(false);
   const [doneDismissed, setDoneDismissed] = useState(false);
   const [ready, setReady] = useState(false);
   const router = useRouter();
 
+  // Restore visited stops, parked position, lighting, and strikes across case-study round-trips
+  useEffect(() => {
+    hydrateDriveSession();
+    const onHide = () => saveDriveSession();
+    window.addEventListener("pagehide", onHide);
+    return () => {
+      window.removeEventListener("pagehide", onHide);
+      saveDriveSession();
+    };
+  }, []);
+
   const nearbyId = useSyncExternalStore(driveStore.subscribe, driveStore.getNearby, () => null);
+  const lastNearbyId = useSyncExternalStore(driveStore.subscribe, driveStore.getLastNearby, () => null);
   const visited = useSyncExternalStore(driveStore.subscribe, driveStore.getVisited, driveStore.getVisited);
   const moved = useSyncExternalStore(driveStore.subscribe, driveStore.getMoved, () => false);
-  const nearby = world.stops.find((s) => s.id === nearbyId) ?? null;
-  const featured = world.stops.find((s) => s.featureImage && s.href);
-  const contact = world.stops.find((s) => s.kind === "contact");
-  // keep the last card mounted while it fades out
-  const [shown, setShown] = useState<Stop | null>(null);
-  if (nearby && nearby !== shown) setShown(nearby);
+  const atmosphere = useSyncExternalStore(driveStore.subscribe, driveStore.getAtmosphere, () => "day" as Atmosphere);
+  const soundOn = useSyncExternalStore(driveStore.subscribe, driveStore.getSoundOn, () => false);
+  const compassMode = useSyncExternalStore(driveStore.subscribe, driveStore.getCompassMode, () => "auto");
 
-  // everyone with WebGL gets the world (reduced motion only calms the camera); the list is one tap away
+  const nearby = world.stops.find((s) => s.id === nearbyId) ?? null;
+  const shown = world.stops.find((s) => s.id === (nearbyId ?? lastNearbyId)) ?? null;
+  const featured = world.stops.find((s) => s.featureImage && s.href);
+
   const mode = lost || caps === "nogl" ? "list" : (choice ?? (caps === "unknown" ? "pending" : "drive"));
   const [mapOpen, setMapOpen] = useState(false);
   const [welcomeClosed, setWelcomeClosed] = useState(false);
@@ -186,6 +270,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
   const district = useSyncExternalStore(driveStore.subscribe, driveStore.getDistrict, () => null);
   const showWelcome = ready && !welcomeClosed && !moved && !mapOpen;
   const mapButton = useRef<HTMLButtonElement>(null);
+
   const openMap = useCallback((opener?: HTMLButtonElement) => {
     (opener ?? mapButton.current)?.focus({ preventScroll: true });
     setMapOpen(true);
@@ -195,19 +280,32 @@ export default function DriveGame({ world }: { world: WorldData }) {
   const openNearby = useCallback(() => {
     const id = driveStore.getNearby();
     const stop = world.stops.find((s) => s.id === id);
-    if (stop?.href) router.push(stop.href);
+    if (stop?.href) {
+      saveDriveSession();
+      router.push(stop.href);
+    }
   }, [world, router]);
-  // stays on under the welcome card: its capture handler takes Enter/Space/Esc, and a drive key starts driving (closing the card)
+
+  // Roving arrow key navigation for the HUD control toolbar (Modern Web Guidance toolbar pattern)
+  const onToolbarKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+    const idx = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (idx === -1) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const next = buttons[(idx + (e.key === "ArrowRight" ? 1 : -1) + buttons.length) % buttons.length];
+    next?.focus();
+  };
+
   useKeyboard(mode === "drive" && !mapOpen, openNearby, openMap);
 
-  // the welcome card: Enter (or Esc / Space) skips straight to driving
   useEffect(() => {
     if (!showWelcome) return;
     const skip = (e: KeyboardEvent) => {
       if (e.code !== "Enter" && e.code !== "NumpadEnter" && e.code !== "Escape" && e.code !== "Space") return;
       if (e.target instanceof HTMLElement && e.target.closest("a") && (e.code === "Enter" || e.code === "NumpadEnter")) return;
       if (e.target instanceof HTMLElement && e.target.closest("button") && e.code !== "Escape") {
-        // a focused button handles Enter itself (List view, etc.)
         if (!(e.target as HTMLElement).closest('[aria-label="Welcome"]')) return;
         if ((e.target as HTMLElement).textContent?.includes("Browse")) return;
       }
@@ -216,14 +314,12 @@ export default function DriveGame({ world }: { world: WorldData }) {
       (document.activeElement as HTMLElement | null)?.blur?.();
       setWelcomeClosed(true);
     };
-    // capture, so the driving handler (Enter = open a stop) never sees this key
     window.addEventListener("keydown", skip, true);
     return () => window.removeEventListener("keydown", skip, true);
   }, [showWelcome]);
 
   useEffect(() => {
     if (mode !== "drive") return;
-    // warm the case-study routes the visitor is driving towards
     for (const s of world.stops) if (s.href) router.prefetch(s.href);
   }, [mode, world, router]);
 
@@ -235,29 +331,29 @@ export default function DriveGame({ world }: { world: WorldData }) {
     <main className="fixed inset-0 overflow-hidden bg-[#e7ecdf] text-[#1d2321] select-none [-webkit-tap-highlight-color:transparent] [&_:is(a,button):focus-visible]:outline-[#1d2321] [&_:is(a,button)]:touch-manipulation">
       <h1 className="sr-only">Louis Zhang: drive around the portfolio</h1>
       {mode === "drive" && (
-        <DriveScene world={world} onReady={() => setReady(true)} onLost={() => setLost(true)} />
+        <DriveScene world={world} paused={mapOpen} onReady={() => setReady(true)} onLost={() => setLost(true)} />
       )}
       {mode === "drive" && ready && !showWelcome && !mapOpen && <TouchStick />}
 
       {/* top bar */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-start justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:px-5 sm:pt-4">
-        <div className={`${panel} pointer-events-auto flex items-center gap-3 px-3`}>
+        <div className={`${panel} pointer-events-auto flex items-center gap-2.5 px-3`}>
           <Link href="/" className="inline-flex min-h-11 items-center gap-1.5 font-label text-sm font-semibold text-[#3d4441] hover:text-[#1d2321]">
             <Icon d={ARROW_LEFT} />
             Portfolio
           </Link>
+          <span className="h-4 w-px bg-[#1d2321]/15" aria-hidden />
+          <Link href="/gallery" className="inline-flex min-h-11 items-center font-label text-sm font-semibold text-[#3d4441] hover:text-[#1d2321]">
+            Canvas
+          </Link>
           <span className="hidden h-4 w-px bg-[#1d2321]/15 sm:block" aria-hidden />
           <span className="hidden font-label text-sm font-bold sm:inline">Louis Zhang</span>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <div className={`${panel} pointer-events-auto p-1.5`} role="group" aria-label="Driving controls">
+
+        <div className="flex flex-col items-end gap-1.5">
+          <div className={`${panel} pointer-events-auto p-1.5`}>
             <button type="button" onClick={(e) => openMap(e.currentTarget)} className="mx-auto block rounded-full" aria-label="Open the map">
-              <span className="hidden sm:block">
-                <Minimap world={world} size={132} />
-              </span>
-              <span className="block sm:hidden">
-                <Minimap world={world} size={96} />
-              </span>
+              <Minimap world={world} size={isSm ? 132 : 96} paused={mapOpen} />
             </button>
             <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1.5">
               <span
@@ -267,7 +363,12 @@ export default function DriveGame({ world }: { world: WorldData }) {
                 {visited.size}/{world.stops.length} found
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 px-0.5 pb-0.5 pt-1">
+            <div
+              role="toolbar"
+              aria-label="Driving controls"
+              onKeyDown={onToolbarKeyDown}
+              className="grid grid-cols-3 gap-1 px-0.5 pb-0.5 pt-1"
+            >
               <button ref={mapButton} type="button" onClick={(e) => openMap(e.currentTarget)} className={control}>
                 Map
               </button>
@@ -276,6 +377,38 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </button>
               <button type="button" onClick={() => { input.reset = true; }} className={control} aria-label="Reset car">
                 Reset
+              </button>
+            </div>
+            {/* Atmosphere, Sound & 3D Compass quick toggles */}
+            <div className="mt-1 grid grid-cols-3 gap-1 px-0.5">
+              <button
+                type="button"
+                onClick={() => driveStore.cycleAtmosphere()}
+                aria-label={`Change lighting (currently ${ATM_LABEL[atmosphere]})`}
+                title="Cycle Day / Golden / Dusk (L)"
+                className={utilBtn}
+              >
+                {ATM_LABEL[atmosphere]}
+              </button>
+              <button
+                type="button"
+                aria-pressed={soundOn}
+                onClick={() => driveStore.toggleSound()}
+                aria-label={soundOn ? "Mute sound" : "Enable sound"}
+                title="Toggle sound effects (V)"
+                className={`${utilBtn} ${soundOn ? "border-[#e4572e]/50 bg-[#e4572e]/12 text-[#a43e21]" : ""}`}
+              >
+                {soundOn ? "SFX On" : "Muted"}
+              </button>
+              <button
+                type="button"
+                aria-pressed={compassMode !== "off"}
+                onClick={() => driveStore.toggleCompass()}
+                aria-label={compassMode === "off" ? "Show waypoint arrow" : "Hide waypoint arrow"}
+                title="Toggle guide arrow (G)"
+                className={`${utilBtn} ${compassMode !== "off" ? "border-[#1d2321]/30 bg-[#e7ecdf] text-[#1d2321]" : ""}`}
+              >
+                {compassMode === "off" ? "No Guide" : "Guide"}
               </button>
             </div>
           </div>
@@ -316,8 +449,10 @@ export default function DriveGame({ world }: { world: WorldData }) {
               [["W", "A", "S", "D"], "Drive (or arrows)"],
               [["Enter"], "Open a stop"],
               [["Shift"], "Boost"],
-              [["M"], "Map"],
               [["Space"], "Drift"],
+              [["L"], "Day / Golden / Dusk"],
+              [["V", "H"], "Sound / Horn"],
+              [["M", "G"], "Map / Guide"],
               [["R"], "Reset car"],
             ].map(([keys, label]) => (
               <div key={label as string} className="flex items-center gap-2">
@@ -332,14 +467,13 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drag anywhere to drive or use the stick in the bottom-left corner. Tap Map to jump to a stop or Reset to return to the start.</p>
+          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Use the left stick to drive and the right buttons to Boost, Drift, or Honk. Tap Map to jump to any stop.</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button
               type="button"
               tabIndex={showWelcome ? 0 : -1}
               onClick={(e) => {
-                // hand the keyboard back to the world, so Enter opens the stop you drive to
                 e.currentTarget.blur();
                 setWelcomeClosed(true);
               }}
@@ -360,27 +494,28 @@ export default function DriveGame({ world }: { world: WorldData }) {
         </div>
       </div>
 
-      {/* where you are: the district name, shown here so nothing in the 3D world can ever cover it */}
+      {/* district indicator */}
       <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.25rem)] z-20 flex justify-start px-4 sm:top-[1.35rem] sm:justify-center" aria-live="polite">
-        {/* phones: left of the minimap, wrapping if long */}
         <p
           key={district ?? "none"}
-          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[13px] font-semibold leading-snug tracking-[0.02em] sm:max-w-none text-[#1d2321] transition-opacity duration-300 ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
+          className={`${panel} max-w-[55%] px-3 py-1.5 font-label text-[13px] font-semibold leading-snug tracking-[0.02em] text-[#1d2321] transition-opacity duration-300 sm:max-w-none ${district && !showWelcome && !mapOpen ? "animate-[drive-area_500ms_ease-out] opacity-100" : "opacity-0"}`}
         >
           {district ?? ""}
         </p>
       </div>
 
-      {/* little cheers (bowling) */}
+      {/* transient discovery & bowling toasts */}
       {toast && (
-        <div key={toast.id} className="pointer-events-none absolute inset-x-0 top-[38%] z-20 flex justify-center">
-          <p className="animate-[drive-toast_1.8s_ease-out_forwards] font-label text-4xl font-bold text-[#1d2321] opacity-0 [text-shadow:0_2px_0_#fbfaf6]">{toast.text}</p>
+        <div key={toast.id} className="pointer-events-none absolute inset-x-0 top-[36%] z-20 flex justify-center px-4" role="status" aria-live="polite">
+          <p className="animate-[drive-toast_1.9s_ease-out_forwards] rounded-[8px] border border-[#1d2321]/12 bg-[#fbfaf6]/94 px-4 py-1.5 font-label text-2xl font-bold text-[#1d2321] opacity-0 shadow-md backdrop-blur-sm sm:text-3xl">
+            {toast.text}
+          </p>
         </div>
       )}
 
       {mapOpen && <MapOverlay world={world} visited={visited} onClose={closeMap} />}
 
-      {/* everything found: a small thank-you with the way to reach out */}
+      {/* everything found */}
       {visited.size === world.stops.length && !doneDismissed && (
         <div className="pointer-events-none absolute inset-x-0 top-[calc(env(safe-area-inset-top)+4.5rem)] z-20 flex justify-center px-4 sm:top-5">
           <div className={`${panel} pointer-events-auto flex max-w-[420px] items-start gap-3 px-4 py-3`} role="status">
@@ -398,18 +533,20 @@ export default function DriveGame({ world }: { world: WorldData }) {
       )}
 
       {/* proximity card */}
-      {/* on touch screens the card sits above the fixed stick (bottom-left), so neither covers the other */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pointer-coarse:pb-[calc(env(safe-area-inset-bottom)+8.5rem)] sm:pb-6">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pointer-coarse:pb-[calc(env(safe-area-inset-bottom)+10.5rem)] sm:pb-6">
         {shown && <StopCard stop={shown} visible={Boolean(nearby)} />}
       </div>
 
-      {/* controls hint */}
+      {/* desktop telemetry pill once driving (zero rerenders) */}
+      <TelemetryPill hidden={!ready || showWelcome || mapOpen || !moved} />
+
+      {/* controls hint before first move */}
       <div
         className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden px-5 pb-6 transition-opacity duration-700 pointer-fine:block ${nearby || showWelcome || moved ? "opacity-0" : "opacity-100"}`}
       >
         <p className={`${panel} px-3 py-2 font-label text-xs text-[#5b625e]`}>
-          <b className="text-[#1d2321]">WASD</b> or <b className="text-[#1d2321]">arrows</b> to drive, <b className="text-[#1d2321]">Shift</b> boost,{" "}
-          <b className="text-[#1d2321]">Space</b> drift, <b className="text-[#1d2321]">R</b> reset
+          <b className="text-[#1d2321]">WASD</b> drive, <b className="text-[#1d2321]">Shift</b> boost,{" "}
+          <b className="text-[#1d2321]">Space</b> drift, <b className="text-[#1d2321]">H</b> horn, <b className="text-[#1d2321]">L</b> dusk
         </p>
       </div>
       <div
@@ -418,7 +555,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Push the stick to drive</p>
       </div>
 
-      {/* light loading state: no assets to wait for, only the 3D chunk and a first frame */}
+      {/* light loading state */}
       <div
         className={`absolute inset-0 z-30 grid place-items-center bg-[#e7ecdf] transition-opacity duration-500 ${ready ? "pointer-events-none opacity-0" : "opacity-100"}`}
         aria-hidden={ready}
@@ -431,7 +568,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
           </div>
         </div>
       </div>
-      <style>{`@keyframes drive-load{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}@keyframes drive-area{0%{opacity:0;transform:translateY(-6px);letter-spacing:.3em}100%{opacity:1;transform:none}}@keyframes drive-toast{0%{opacity:0;transform:scale(.8)}12%{opacity:1;transform:scale(1.06)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}@keyframes drive-pop{0%{transform:scale(1)}30%{transform:scale(1.35);color:#c9971c}100%{transform:scale(1)}}`}</style>
+      <style>{`@keyframes drive-load{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}@keyframes drive-area{0%{opacity:0;transform:translateY(-6px);letter-spacing:.3em}100%{opacity:1;transform:none}}@keyframes drive-toast{0%{opacity:0;transform:scale(.82)}12%{opacity:1;transform:scale(1.04)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}@keyframes drive-pop{0%{transform:scale(1)}30%{transform:scale(1.35);color:#c9971c}100%{transform:scale(1)}}`}</style>
     </main>
   );
 }

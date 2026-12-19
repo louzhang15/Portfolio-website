@@ -5,31 +5,73 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import Car, { carFx } from "./Car";
-import Confetti from "./Confetti";
 import { resetCar, stepCar } from "./carPhysics";
+import Confetti from "./Confetti";
+import { disposeDriveAudio, stepDriveAudio, syncDriveAudioState } from "./driveAudio";
 import type { WorldData } from "./driveData";
-import { CAMERA_OFFSET, car, driveStore } from "./driveStore";
+import { type Atmosphere, CAMERA_OFFSET, car, driveStore } from "./driveStore";
 import { BOWLING, buildBodies, buildDetails, buildScreens, screenColliders } from "./extrasLayout";
 import { Details, Toys } from "./Extras";
 import Labels from "./Labels";
-import Showcases from "./Showcases";
 import Landmarks from "./Landmarks";
 import NameBlocks from "./NameBlocks";
 import { PALETTE } from "./palette";
 import { Ground, Props } from "./Scenery";
-import { buildColliders, buildRoads, buildScenery, STOP_TRIGGER, type Circle } from "./worldLayout";
+import Showcases from "./Showcases";
+import { buildColliders, buildScenery, getCachedRoads, STOP_TRIGGER, type Circle } from "./worldLayout";
 
-/** physics, stop detection, camera and the shadow light: the one loop that drives everything else */
-function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[] }) {
+const ATM_PRESETS: Record<
+  Atmosphere,
+  { sky: string; hemiTop: string; hemiBot: string; hemiInt: number; sunColor: string; sunInt: number; sunOffset: [number, number, number] }
+> = {
+  day: {
+    sky: PALETTE.sky,
+    hemiTop: "#f6f8ef",
+    hemiBot: "#9fae8c",
+    hemiInt: 1.55,
+    sunColor: "#fff6e6",
+    sunInt: 2.1,
+    sunOffset: [18, 34, 10],
+  },
+  golden: {
+    sky: "#f2d6b3",
+    hemiTop: "#ffe3b8",
+    hemiBot: "#9c7c5c",
+    hemiInt: 1.25,
+    sunColor: "#ffb56b",
+    sunInt: 2.35,
+    sunOffset: [28, 17, 12],
+  },
+  dusk: {
+    sky: "#222c3c",
+    hemiTop: "#5f789d",
+    hemiBot: "#1f2833",
+    hemiInt: 0.78,
+    sunColor: "#8eaed8",
+    sunInt: 1.05,
+    sunOffset: [-18, 22, -12],
+  },
+};
+
+const targetSky = new THREE.Color();
+const targetHemiTop = new THREE.Color();
+const targetHemiBot = new THREE.Color();
+const targetSun = new THREE.Color();
+
+/** physics, stop detection, atmosphere lighting, camera FOV, audio and the shadow light */
+function Simulation({ world, colliders, paused }: { world: WorldData; colliders: Circle[]; paused: boolean }) {
   const camera = useThree((s) => s.camera);
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
-  const light = useRef<THREE.DirectionalLight>(null);
-  const follow = useRef({ x: car.x, z: car.z, shake: 0, ready: false });
-  const lightTarget = useMemo(() => new THREE.Object3D(), []);
-  // reduced motion: same world, no camera shake
-  const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   const scene = useThree((s) => s.scene);
+  const light = useRef<THREE.DirectionalLight>(null);
+  const hemi = useRef<THREE.HemisphereLight>(null);
+  const fogRef = useRef<THREE.Fog>(null);
+  const bgRef = useRef<THREE.Color>(null);
+  const follow = useRef({ x: car.x, z: car.z, shake: 0, fov: 30, ready: false });
+  const lightTarget = useMemo(() => new THREE.Object3D(), []);
+  // reduced motion: same world, no camera shake or boost FOV zoom
+  const calm = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
 
   useEffect(() => {
     scene.add(lightTarget);
@@ -49,8 +91,28 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
     if (process.env.NODE_ENV !== "production" && handle) Object.assign(handle, { camera, gl });
   }, [camera, gl]);
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
     const dt = Math.min(delta, 1 / 30);
+    const hidden = document.hidden;
+    const frameCam = state.camera;
+
+    // Smooth atmosphere interpolation (runs even while paused so lighting toggles respond immediately)
+    const preset = ATM_PRESETS[driveStore.getAtmosphere()];
+    const lk = 1 - Math.exp(-3.5 * dt);
+    targetSky.set(preset.sky);
+    if (bgRef.current) bgRef.current.lerp(targetSky, lk);
+    if (fogRef.current) fogRef.current.color.lerp(targetSky, lk);
+    if (hemi.current) {
+      hemi.current.color.lerp(targetHemiTop.set(preset.hemiTop), lk);
+      hemi.current.groundColor.lerp(targetHemiBot.set(preset.hemiBot), lk);
+      hemi.current.intensity += (preset.hemiInt - hemi.current.intensity) * lk;
+    }
+
+    if (paused || hidden) {
+      stepDriveAudio(true);
+      return;
+    }
+
     const fx = stepCar(dt, colliders);
     carFx.accel += (fx.accel - carFx.accel) * (1 - Math.exp(-10 * dt));
     carFx.lateral = fx.lateral;
@@ -58,19 +120,22 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
     carFx.impact = fx.impact;
     if (car.moved) driveStore.markMoved();
 
+    // Update Web Audio synth
+    stepDriveAudio(false);
+
     // nearest stop whose pad the car is on (a little hysteresis so the card doesn't flicker)
-    let best: string | null = null;
+    let bestStop: (typeof world.stops)[number] | null = null;
     let bestD = Infinity;
     const current = driveStore.getNearby();
     for (const s of world.stops) {
       const d = Math.hypot(car.x - s.x, car.z - s.z);
       const limit = STOP_TRIGGER[s.kind] + (s.id === current ? 1.2 : 0);
       if (d < limit && d < bestD) {
-        best = s.id;
+        bestStop = s;
         bestD = d;
       }
     }
-    driveStore.setNearby(best);
+    driveStore.setNearby(bestStop ? bestStop.id : null, bestStop?.title, world.stops.length);
 
     // which district the car is in (names live in the HUD, where nothing in the world can cover them)
     let area: string | null = null;
@@ -84,7 +149,7 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
     }
     driveStore.setDistrict(area);
 
-    // camera: damped follow with a little look-ahead in the direction of travel
+    // camera: damped follow with a little look-ahead + subtle boost FOV widening
     const f = follow.current;
     const tx = car.x + car.vx * 0.32;
     const tz = car.z + car.vz * 0.32;
@@ -99,8 +164,17 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
     f.shake = calm ? 0 : Math.max(f.shake * Math.exp(-7 * dt), fx.impact * 0.5);
     const sx = (Math.random() - 0.5) * f.shake;
     const sy = (Math.random() - 0.5) * f.shake;
-    camera.position.set(f.x + CAMERA_OFFSET.x * zoom + sx, CAMERA_OFFSET.y * zoom + sy, f.z + CAMERA_OFFSET.z * zoom);
-    camera.lookAt(f.x + sx, 0, f.z);
+    frameCam.position.set(f.x + CAMERA_OFFSET.x * zoom + sx, CAMERA_OFFSET.y * zoom + sy, f.z + CAMERA_OFFSET.z * zoom);
+    frameCam.lookAt(f.x + sx, 0, f.z);
+
+    if (frameCam instanceof THREE.PerspectiveCamera) {
+      const targetFov = calm ? 30 : 30 + car.boostHeat * 3.2 + (car.airborne ? 1.2 : 0);
+      if (Math.abs(targetFov - f.fov) > 0.02) {
+        f.fov += (targetFov - f.fov) * (1 - Math.exp(-4.5 * dt));
+        frameCam.fov = f.fov;
+        frameCam.updateProjectionMatrix();
+      }
+    }
 
     // shadow light follows the car, snapped to whole shadow texels so edges don't shimmer
     const l = light.current;
@@ -108,7 +182,9 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
       const step = 72 / (bigShadow ? 2048 : 1024);
       const lx = Math.round(f.x / step) * step;
       const lz = Math.round(f.z / step) * step;
-      l.position.set(lx + 18, 34, lz + 10);
+      l.color.lerp(targetSun.set(preset.sunColor), lk);
+      l.intensity += (preset.sunInt - l.intensity) * lk;
+      l.position.set(lx + preset.sunOffset[0], preset.sunOffset[1], lz + preset.sunOffset[2]);
       lightTarget.position.set(lx, 0, lz);
       lightTarget.updateMatrixWorld();
     }
@@ -116,8 +192,9 @@ function Simulation({ world, colliders }: { world: WorldData; colliders: Circle[
 
   return (
     <>
-      <fog attach="fog" args={[PALETTE.sky, dist + 22, dist + 85]} />
-      <hemisphereLight args={["#f6f8ef", "#9fae8c", 1.55]} />
+      <color ref={bgRef} attach="background" args={[PALETTE.sky]} />
+      <fog ref={fogRef} attach="fog" args={[PALETTE.sky, dist + 22, dist + 85]} />
+      <hemisphereLight ref={hemi} args={["#f6f8ef", "#9fae8c", 1.55]} />
       <directionalLight
         ref={light}
         target={lightTarget}
@@ -146,7 +223,6 @@ function AdaptiveResolution({ max }: { max: number }) {
   const setDpr = useThree((s) => s.setDpr);
   const dpr = useRef(max);
   const change = (d: number) => {
-    // never below 1x: blurrier than that reads as broken, and a 1x screen has nothing to give
     const next = Math.round(THREE.MathUtils.clamp(d, Math.min(1, max), max) * 4) / 4;
     if (next === dpr.current) return;
     dpr.current = next;
@@ -161,16 +237,25 @@ function Ready({ onReady }: { onReady: () => void }) {
   useFrame(({ gl, scene, camera }) => {
     if (done.current) return;
     done.current = true;
-    // compile every material now, behind the loading screen, so the first drive into a new area doesn't hitch
     gl.compile(scene, camera);
     requestAnimationFrame(onReady);
   });
   return null;
 }
 
-export default function DriveScene({ world, onReady, onLost }: { world: WorldData; onReady: () => void; onLost: () => void }) {
+export default function DriveScene({
+  world,
+  paused = false,
+  onReady,
+  onLost,
+}: {
+  world: WorldData;
+  paused?: boolean;
+  onReady: () => void;
+  onLost: () => void;
+}) {
   const layout = useMemo(() => {
-    const { segments, plazas } = buildRoads(world.districts, world.stops);
+    const { segments, plazas } = getCachedRoads(world);
     const { trees, rocks } = buildScenery(world.stops, segments, plazas);
     const screens = buildScreens(world.stops);
     const colliders = [...buildColliders(world.stops, trees, rocks), ...screenColliders(screens)];
@@ -182,10 +267,19 @@ export default function DriveScene({ world, onReady, onLost }: { world: WorldDat
   const [maxDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.5));
 
   useEffect(() => {
-    resetCar();
+    // Only snap back to spawn on a fresh session — returning from a case study keeps your parked spot!
+    if (!car.restored) resetCar();
+
+    const unsubAudio = driveStore.subscribe(syncDriveAudioState);
+    const onVis = () => syncDriveAudioState();
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      unsubAudio();
+      document.removeEventListener("visibilitychange", onVis);
+      disposeDriveAudio();
+    };
   }, []);
-  // unmounting (switching to the list) releases the context on purpose, which also fires
-  // webglcontextlost: only a loss while still mounted is a real failure
+
   const alive = useRef(true);
   useLayoutEffect(() => {
     alive.current = true;
@@ -207,9 +301,8 @@ export default function DriveScene({ world, onReady, onLost }: { world: WorldDat
       style={{ position: "absolute", inset: 0, touchAction: "none" }}
       aria-hidden
     >
-      <color attach="background" args={[PALETTE.sky]} />
       <AdaptiveResolution max={maxDpr} />
-      <Simulation world={world} colliders={layout.colliders} />
+      <Simulation world={world} colliders={layout.colliders} paused={paused} />
       <Ground segments={layout.segments} plazas={layout.plazas} />
       <Props trees={layout.trees} rocks={layout.rocks} />
       <Details tufts={layout.details.tufts} flowers={layout.details.flowers} lamps={layout.details.lamps} />
@@ -217,7 +310,7 @@ export default function DriveScene({ world, onReady, onLost }: { world: WorldDat
       <Toys specs={layout.bodies} colliders={layout.colliders} />
       <Landmarks stops={world.stops} />
       <NameBlocks />
-      <Car />
+      <Car stops={world.stops} />
       <Confetti stops={world.stops} />
       <Suspense fallback={null}>
         <Labels stops={world.stops} districts={layout.labelDistricts} />

@@ -79,6 +79,15 @@ export function buildBodies(stops: Stop[]): BodySpec[] {
   return out;
 }
 
+export type Ramp = { id: string; kind: "ramp" | "pad"; x: number; z: number; heading: number; halfW: number; halfL: number };
+
+/** three speed pads / mini launch ramps on open road spokes (clear of pads, NAME_Z, and bowling lane) */
+export const RAMPS: readonly Ramp[] = [
+  { id: "north-ramp", kind: "ramp", x: 0, z: -20, heading: 0, halfW: 1.8, halfL: 2.3 },
+  { id: "east-pad", kind: "pad", x: 16, z: -1, heading: -Math.PI / 2, halfW: 1.8, halfL: 2.5 },
+  { id: "south-ramp", kind: "ramp", x: 0, z: 18, heading: Math.PI, halfW: 1.8, halfL: 2.3 },
+];
+
 /** grass tufts, flowers and street lamps, kept off roads, pads and the name */
 export function buildDetails(stops: Stop[], segments: Segment[], plazas: Circle[]) {
   let seed = 913;
@@ -134,7 +143,8 @@ export function buildDetails(stops: Stop[], segments: Segment[], plazas: Circle[
       const x = s.ax + ((s.bx - s.ax) * d) / len + nx * side * (ROAD_WIDTH / 2 + 0.7);
       const z = s.az + ((s.bz - s.az) * d) / len + nz * side * (ROAD_WIDTH / 2 + 0.7);
       const nearLane = z > BOWLING.z - 4.5 && z < BOWLING.z + 5.5 && x < BOWLING.laneFromX + 2 && x > BOWLING.laneToX - 2;
-      if (!nearLane && stops.every((st) => Math.hypot(x - st.x, z - st.z) > STOP_TRIGGER[st.kind] + 0.5) && !(Math.abs(z - NAME_Z) < 3 && Math.abs(x) < 21))
+      const nearRamp = RAMPS.some((rp) => Math.hypot(x - rp.x, z - rp.z) < 4.8);
+      if (!nearLane && !nearRamp && stops.every((st) => Math.hypot(x - st.x, z - st.z) > STOP_TRIGGER[st.kind] + 0.5) && !(Math.abs(z - NAME_Z) < 3 && Math.abs(x) < 21))
         lamps.push({ x, z, s: 1, rot: Math.atan2(nx * side, nz * side), tint: 0 });
     }
   }

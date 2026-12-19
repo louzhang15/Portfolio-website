@@ -3,11 +3,12 @@
 import { useEffect, useRef } from "react";
 import type { WorldData } from "./driveData";
 import { car, driveStore, SCREEN_RIGHT, SCREEN_UP, WORLD_RADIUS } from "./driveStore";
+import { RAMPS } from "./extrasLayout";
 import { PALETTE } from "./palette";
-import { buildRoads } from "./worldLayout";
+import { getCachedRoads } from "./worldLayout";
 
-/** a small 2D map, oriented like the view; the static layer is drawn once, the car at ~20 fps */
-export default function Minimap({ world, size = 132 }: { world: WorldData; size?: number }) {
+/** a small 2D map, oriented like the view; pauses cleanly while hidden or the Map dialog is open */
+export default function Minimap({ world, size = 132, paused = false }: { world: WorldData; size?: number; paused?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export default function Minimap({ world, size = 132 }: { world: WorldData; size?
     b.beginPath();
     b.arc(c, c, size / 2 - 2, 0, Math.PI * 2);
     b.fill();
-    const { segments, plazas } = buildRoads(world.districts, world.stops);
+    const { segments, plazas } = getCachedRoads(world);
     b.strokeStyle = PALETTE.road;
     b.lineCap = "round";
     b.lineWidth = 4.2 * scale + 1.5;
@@ -50,12 +51,21 @@ export default function Minimap({ world, size = 132 }: { world: WorldData; size?
       b.arc(px, py, p.r * scale, 0, Math.PI * 2);
       b.fill();
     }
+    // subtle boost pad / ramp ticks
+    b.fillStyle = PALETTE.car;
+    for (const rp of RAMPS) {
+      const [rx, ry] = map(rp.x, rp.z);
+      b.beginPath();
+      b.arc(rx, ry, 2, 0, Math.PI * 2);
+      b.fill();
+    }
 
     let raf = 0;
     let last = 0;
     const draw = (now: number) => {
+      if (paused) return;
       raf = requestAnimationFrame(draw);
-      if (now - last < 48) return;
+      if (document.hidden || now - last < 48) return;
       last = now;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -63,8 +73,33 @@ export default function Minimap({ world, size = 132 }: { world: WorldData; size?
       ctx.scale(dpr, dpr);
       const visited = driveStore.getVisited();
       const near = driveStore.getNearby();
+      const compassMode = driveStore.getCompassMode();
+
+      let targetId: string | null = null;
+      if (compassMode === "auto") {
+        let bestD = Infinity;
+        for (const s of world.stops) {
+          if (visited.has(s.id)) continue;
+          const d = Math.hypot(s.x - car.x, s.z - car.z);
+          if (d < bestD) {
+            bestD = d;
+            targetId = s.id;
+          }
+        }
+      } else if (compassMode !== "off") {
+        targetId = compassMode;
+      }
+
       for (const s of world.stops) {
         const [x, y] = map(s.x, s.z);
+        if (s.id === targetId) {
+          const pulse = 5.5 + Math.sin(now * 0.008) * 1.4;
+          ctx.beginPath();
+          ctx.arc(x, y, pulse, 0, Math.PI * 2);
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = s.accent;
+          ctx.stroke();
+        }
         ctx.beginPath();
         ctx.arc(x, y, s.id === near ? 4.5 : 3.2, 0, Math.PI * 2);
         if (visited.has(s.id)) {
@@ -97,9 +132,9 @@ export default function Minimap({ world, size = 132 }: { world: WorldData; size?
       ctx.fill();
       ctx.restore();
     };
-    raf = requestAnimationFrame(draw);
+    if (!paused) raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [world, size]);
+  }, [world, size, paused]);
 
   return <canvas ref={ref} aria-hidden style={{ width: size, height: size }} className="block" />;
 }

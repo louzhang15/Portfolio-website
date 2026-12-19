@@ -2,7 +2,7 @@
  * Deterministic layout of everything static: roads, scenery, colliders and the voxel name.
  * Seeded, so the server-free client build always produces the same world.
  */
-import type { District, Stop } from "./driveData";
+import type { District, Stop, WorldData } from "./driveData";
 import { WORLD_RADIUS } from "./driveStore";
 
 export type Circle = { x: number; z: number; r: number; prop?: Prop };
@@ -76,6 +76,17 @@ export function buildRoads(districts: District[], stops: Stop[]) {
     plazas.push({ x: contact.x + 4, z: contact.z - 4, r: 4 });
   }
   return { segments, plazas };
+}
+
+const roadCache = new WeakMap<WorldData, ReturnType<typeof buildRoads>>();
+/** shared per-world road geometry so DriveScene, Minimap and MapOverlay never recompute it */
+export function getCachedRoads(world: WorldData) {
+  let cached = roadCache.get(world);
+  if (!cached) {
+    cached = buildRoads(world.districts, world.stops);
+    roadCache.set(world, cached);
+  }
+  return cached;
 }
 
 export function buildScenery(stops: Stop[], segments: Segment[], plazas: Circle[]) {
