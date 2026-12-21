@@ -6,18 +6,11 @@ export default function LunarRailTransit() {
       </figcaption>
 
       {/* Upper light horizon: watermark, station markers, and scroll-driven produce wagon */}
-      <div className="relative overflow-x-clip rounded-t-[calc(var(--radius-xl)-1px)] bg-[var(--surface)] pb-0 pt-7 sm:pt-9">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none select-none overflow-hidden whitespace-nowrap px-5 font-mono text-[clamp(1.65rem,5.2vw,4.25rem)] font-bold uppercase leading-none tracking-[0.14em] text-[var(--text)] opacity-[0.06] sm:px-8"
-        >
-          3.0 M · LUNAR TRANSIT
-        </div>
-
-        <div className="flex items-end justify-between gap-2 px-5 pt-3 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)] sm:px-8">
-          <span>0.0 m · Greenhouse airlock</span>
-          <span className="hidden sm:inline">1.5 m · Telescoping joint</span>
-          <span>3.0 m · Habitat airlock</span>
+      <div className="relative overflow-x-clip rounded-t-[calc(var(--radius-xl)-1px)] bg-[var(--surface)] pb-0 pt-5 sm:pt-6">
+        <div className="flex items-end justify-between gap-2 px-5 text-xs tabular-nums text-[var(--text-secondary)] sm:px-8">
+          <span>Greenhouse, 0 m</span>
+          <span className="hidden sm:inline">Telescoping joint, 1.5 m</span>
+          <span className="text-right">Habitat, 3.0 m</span>
         </div>
 
         <div className="lunar-transit-track relative mt-3 h-[54px] w-full overflow-hidden sm:h-[58px]">
@@ -120,38 +113,38 @@ export default function LunarRailTransit() {
       <div className="on-dark rounded-b-[calc(var(--radius-xl)-1px)] bg-[var(--mat-graphite)] px-5 py-5 sm:px-8 sm:py-6">
         <dl className="grid gap-5 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-[var(--border)]">
           <div className="sm:pr-6">
-            <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+            <dt className="text-sm text-[var(--text-secondary)]">
               Telescoping span
             </dt>
             <dd className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--text)]">
               3.0 m deployed
             </dd>
             <dd className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Two 1.52 m 6061-T6 aluminum sections · 42% launch volume savings (0.65 to 0.38 m³)
+              Two 1.52 m 6061-T6 aluminum sections. 42% smaller packed for launch, 0.65 to 0.38 m³.
             </dd>
           </div>
 
           <div className="sm:px-6">
-            <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+            <dt className="text-sm text-[var(--text-secondary)]">
               Prototype wheel gap
             </dt>
             <dd className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--text)]">
               1.90 mm clearance
             </dd>
             <dd className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              Inside the 2 mm target · nested solid-in-hollow powered rails
+              Inside the 2 mm target, on nested solid-in-hollow powered rails.
             </dd>
           </div>
 
           <div className="sm:pl-6">
-            <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--text-secondary)]">
+            <dt className="text-sm text-[var(--text-secondary)]">
               Structure leadership
             </dt>
             <dd className="mt-1.5 text-lg font-semibold tabular-nums text-[var(--text)]">
               7-person team
             </dd>
             <dd className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-              4 partner teams integrated across 3 CSA LEAP design reviews
+              4 partner teams integrated across 3 CSA LEAP design reviews.
             </dd>
           </div>
         </dl>

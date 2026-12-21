@@ -1,9 +1,9 @@
 "use client";
 
-import { motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
+import { useMotionValue, useTransform } from "framer-motion";
 import DeviceSkeleton from "./DeviceSkeleton";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useMap, type Motion } from "./devices";
 import { BeatCopy, DeviceStage, withPads, type Beat, type Hold, useSmoothProgress, holdStops, stopsAttr } from "./stage";
 
@@ -80,29 +80,6 @@ const beats = withPads([
   },
 ]);
 
-/** Depth readout while the camera is inside the phone (a spec readout, so mono + uppercase is allowed). */
-function DepthHud({ dive, progress }: { dive: MotionValue<number>; progress: MotionValue<number> }) {
-  const [d, setD] = useState(0);
-  useMotionValueEvent(dive, "change", setD);
-  const opacity = useMap(progress, [0.34, 0.36, 0.86, 0.88], [0, 1, 1, 0]);
-  const layer = Math.min(LAYERS, Math.floor(d) + 1);
-  return (
-    // aligned to the stage's content column (same max width and gutters as DeviceStage), not the window edge
-    <motion.div
-      style={{ opacity }}
-      className="pointer-events-none absolute inset-x-0 bottom-8 mx-auto hidden w-full max-w-[1480px] items-center gap-4 px-6 font-mono text-[12px] uppercase tracking-[0.16em] text-[var(--text-secondary)] md:px-10 lg:flex xl:px-16"
-    >
-      <span>
-        Layer <span className="text-[var(--text)]">{String(layer).padStart(2, "0")}</span>/08
-      </span>
-      <span className="h-px w-10 bg-[var(--mat-alu-lo)]" />
-      <span>
-        Depth <span className="tabular-nums text-[var(--text)]">{(d * 1.04).toFixed(2)}</span> mm
-      </span>
-    </motion.div>
-  );
-}
-
 export default function PhoneChapter({ id }: { id: string }) {
   const ref = useRef<HTMLElement>(null);
   const p = useSmoothProgress(ref, HOLDS);
@@ -131,7 +108,6 @@ export default function PhoneChapter({ id }: { id: string }) {
             <Phone3D m={m} lockOn={lockOn} homeOn={homeOn} codeOn={codeOn} progress={p} diveScale={diveScale} />
           </>
         }
-        overlay={<DepthHud dive={dive} progress={p} />}
       />
     </section>
   );
