@@ -11,6 +11,7 @@ import "@/components/prototype/prototype.css";
 import { DeepDive, Tradeoffs } from "./CaseStudyDeepDive";
 import TechTimeline from "./deepDives/TechTimeline";
 import { techDiveFor } from "./deepDives";
+import CadViewer from "./cad/CadViewer";
 
 /**
  * Case study page in the homepage's "Machined Product" system (portfolio/DESIGN.md): light page, Archivo set wide
@@ -409,6 +410,8 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
       )}
 
       <Specs item={item} />
+
+      <CadViewer id={item.id} title={item.title} />
 
       {isLunar && <LunarEngineering demos={item.links} />}
 
