@@ -153,7 +153,7 @@ const GalleryCard = memo(function GalleryCard({
 
         <div className="pointer-events-none absolute inset-x-2.5 top-2.5 flex items-center justify-between gap-2">
           <span
-            className={`rounded-[6px] px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.06em] ${
+            className={`rounded-[6px] px-2 py-0.5 text-[11px] font-medium ${
               isDrawing || card.visual === "latex"
                 ? "border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.9)] text-[var(--text-secondary)]"
                 : "bg-[rgba(20,21,24,0.82)] text-[var(--mat-alu-hi)] backdrop-blur-sm"
@@ -179,7 +179,7 @@ const GalleryCard = memo(function GalleryCard({
           </p>
         </div>
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate font-mono text-[11px] tabular-nums text-[var(--accent-on-light)]">
+          <span className="truncate text-[12px] tabular-nums text-[var(--accent-on-light)]">
             {card.metric ?? "Case study"}
           </span>
           <ArrowUpRight
@@ -196,7 +196,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
   const stageRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
-  const coordsRef = useRef<HTMLSpanElement>(null);
   const minimapRef = useRef<HTMLDivElement>(null);
   const minimapRectRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
@@ -251,11 +250,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
       const minor = 24 * cam.zoom;
       bgRef.current.style.backgroundSize = `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
       bgRef.current.style.backgroundPosition = `${tx}px ${ty}px`;
-    }
-    if (coordsRef.current) {
-      const rx = String(Math.round(wx)).padStart(4, "0");
-      const ry = String(Math.round(wy)).padStart(4, "0");
-      coordsRef.current.textContent = `X ${rx} · Y ${ry}`;
     }
     if (minimapRectRef.current) {
       const viewW = Math.min(MINIMAP_W, (cam.vw / cam.zoom) * MINIMAP_SCALE);
@@ -810,19 +804,12 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
               <span>Louis Zhang</span>
             </Link>
-            <span
-              ref={coordsRef}
-              aria-hidden="true"
-              className="hidden min-h-11 items-center rounded-[10px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.86)] px-3 font-mono text-[11px] tabular-nums tracking-wider text-[var(--text-secondary)] shadow-sm backdrop-blur-md sm:inline-flex"
-            >
-              X {String(INITIAL_CAM_X).padStart(4, "0")} · Y {String(INITIAL_CAM_Y).padStart(4, "0")}
-            </span>
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2">
             <span
               aria-hidden="true"
-              className={`hidden min-h-11 items-center rounded-[10px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.82)] px-3 font-mono text-[11px] text-[var(--text-secondary)] backdrop-blur-md transition-opacity duration-300 md:inline-flex ${
+              className={`hidden min-h-11 items-center rounded-[10px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.82)] px-3 text-[12px] text-[var(--text-secondary)] backdrop-blur-md transition-opacity duration-300 md:inline-flex ${
                 hasInteracted ? "opacity-0" : "opacity-100"
               }`}
             >
