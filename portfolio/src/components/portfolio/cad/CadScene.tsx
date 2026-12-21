@@ -27,7 +27,9 @@ function applyState(parts: Part[], explode: number, active: string | null) {
 }
 
 function frameCamera(camera: THREE.Camera, controls: OrbitControlsImpl | null, size: number) {
-  camera.position.set(size * 1.2, size * 0.8, size * 1.45);
+  // a square phone frame shows the model smaller than the wide desktop frame, so the camera comes closer
+  const near = camera instanceof THREE.PerspectiveCamera && camera.aspect < 1.2 ? 0.8 : 1;
+  camera.position.set(size * 1.2 * near, size * 0.8 * near, size * 1.45 * near);
   if (camera instanceof THREE.PerspectiveCamera) {
     camera.near = size / 100;
     camera.far = size * 20;
