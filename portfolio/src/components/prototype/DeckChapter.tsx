@@ -112,7 +112,7 @@ function Intro() {
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-3 max-w-[30rem] text-[1.0625rem] leading-[1.5] text-[var(--text-on-light-secondary)]">
-        Browse the 14-page Louis Zhang - Portfolio PDF (Lunar Transport System, Nursie, Reforestation &amp; Interactive Robots) or scroll down to read each project.
+        Browse the 15-page portfolio PDF (Interactive Robot, Lunar Transport System, Nursie and the reforestation robot) or scroll down to read each project.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <MagneticPull>

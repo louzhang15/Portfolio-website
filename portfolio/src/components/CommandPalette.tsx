@@ -43,7 +43,7 @@ export function openCommandPalette() {
 
 const SECTION_ITEMS: PaletteItem[] = [
   { id: "sec-intro", group: "Sections", title: "Intro", subtitle: "Hero overview & 3D watch", badge: "Section", keywords: "top home hero watch", kind: "hash", href: "/#chapter-intro" },
-  { id: "sec-deck", group: "Sections", title: "Portfolio Book", subtitle: "14-page flipbook & PDF", badge: "Section", keywords: "pdf book resume flipbook", kind: "hash", href: "/#chapter-deck" },
+  { id: "sec-deck", group: "Sections", title: "Portfolio Book", subtitle: "15-page flipbook & PDF", badge: "Section", keywords: "pdf book resume flipbook", kind: "hash", href: "/#chapter-deck" },
   { id: "sec-exp", group: "Sections", title: "Experience", subtitle: "Tesla, Lockheed Martin, City of Montréal", badge: "Section", keywords: "work internships career laptop", kind: "hash", href: "/#chapter-experience" },
   { id: "sec-wins", group: "Sections", title: "Wins & Recognition", subtitle: "HackHarvard, ConUHacks X, RoboHacks", badge: "Section", keywords: "awards prizes scholarships", kind: "hash", href: "/#chapter-wins" },
   { id: "sec-lunar", group: "Sections", title: "Lunar Transport", subtitle: "Canadian Space Agency LEAP showcase", badge: "Section", keywords: "csa moon leap tube cutaway", kind: "hash", href: "/#chapter-lunar" },
@@ -56,7 +56,7 @@ const SECTION_ITEMS: PaletteItem[] = [
 const QUICK_ACTIONS: PaletteItem[] = [
   { id: "act-canvas", group: "Quick actions", title: "Open Infinite Project Canvas", subtitle: "Pan, drag & zoom all 13 projects", badge: "Canvas", keywords: "gallery infinite canvas map board", kind: "route", href: "/gallery" },
   { id: "act-game", group: "Quick actions", title: "Play 3D Driving Game", subtitle: "Drive through the portfolio in 3D", badge: "3D Game", keywords: "game car drive 3d play", kind: "route", href: "/game" },
-  { id: "act-pdf", group: "Quick actions", title: "Open 14-page Portfolio PDF", subtitle: "Louis Zhang - Portfolio.pdf", badge: "PDF", keywords: "pdf document download portfolio", kind: "pdf" },
+  { id: "act-pdf", group: "Quick actions", title: "Open 15-page Portfolio PDF", subtitle: "Louis Zhang - Portfolio.pdf", badge: "PDF", keywords: "pdf document download portfolio", kind: "pdf" },
   { id: "act-copy", group: "Quick actions", title: `Copy Email (${CONTACT.email})`, subtitle: "Copy directly to clipboard", badge: "Copy", keywords: "email contact mail clipboard copy", kind: "copy-email" },
 ];
 
