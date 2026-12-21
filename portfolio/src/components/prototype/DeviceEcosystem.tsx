@@ -390,7 +390,7 @@ function ContactFooter() {
 <span className="block">Let&apos;s build the next one.</span>
 </h2>
           <p className="mt-5 max-w-xl text-lg text-[var(--text-secondary)]">
-            Mechanical design, manufacturing engineering, mechatronics and robotics, from consumer hardware to batteries and aerospace.
+            I&apos;m looking for work in mechanical design, manufacturing, mechatronics and robotics, from consumer hardware to batteries and aerospace.
           </p>
           <OpenTo className="mt-6" />
           {/* typographic contact: the address itself is the call to action, no button chrome */}
@@ -437,7 +437,7 @@ function ContactFooter() {
         </div>
         <FooterRecap />
         <p className="mt-10 border-t border-[var(--border)] pt-6 text-sm text-[var(--text-tertiary)] lg:col-span-2 lg:mt-8">
-          Louis Zhang, Mechanical engineering, Polytechnique Montréal
+          Louis Zhang, mechanical engineering, Polytechnique Montréal
         </p>
       </div>
     </footer>

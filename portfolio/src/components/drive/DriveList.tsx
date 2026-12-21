@@ -74,7 +74,7 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
           )}
         </div>
         <h1 className="mt-8 font-label text-4xl font-bold tracking-tight sm:text-5xl">Louis Zhang</h1>
-        <p className="mt-2 text-[#5b625e]">Mechanical Engineering, Polytechnique Montréal</p>
+        <p className="mt-2 text-[#5b625e]">Mechanical engineering, Polytechnique Montréal</p>
         {contact && <p className="mt-1 font-semibold text-[#a43e21]">{contact.line}</p>}
 
         {featured?.href && featured.featureImage && (

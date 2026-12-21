@@ -39,7 +39,7 @@ export default function ProjectCanvasPreview() {
           />
           {card.badge && (
             <span className="absolute right-1.5 top-1.5 rounded-[4px] bg-[var(--accent)] px-1.5 py-0.5 text-[9px] font-semibold leading-none text-[var(--accent-ink)]">
-              {card.id === "P-14" ? "1st Place" : "Award"}
+              {card.id === "P-14" ? "1st place" : "Award"}
             </span>
           )}
         </div>

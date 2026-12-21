@@ -21,7 +21,7 @@ export default function LunarChapter({ id }: { id: string }) {
             <h2 id="lunar-chapter-title" className="reveal-heading text-[clamp(2rem,10vw,3.75rem)] md:text-[clamp(2.25rem,4.4vw,4rem)]">
               <span className="block">{project.title}</span>
             </h2>
-            <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">Canadian Space Agency, LEAP program. Structure team lead</p>
+            <p className="mt-3 text-sm font-medium text-[var(--text-secondary)]">Structure team lead, Canadian Space Agency LEAP program</p>
             <p className="mt-5 max-w-[41ch] text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
               Built for the Canadian Space Agency’s Lunar Exploration Accelerator Program (LEAP). A wagon on rails carries fresh produce through a 3 m telescoping tube, from a lunar greenhouse to a habitat. I led the seven-person team that designed the tube and joined other teams’ parts to it.
             </p>

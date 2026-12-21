@@ -193,7 +193,7 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
               <span>now</span>
             </div>
             <p className="mt-1 text-[11px] font-semibold leading-snug text-[var(--text)]">
-              Mechanical Engineering Student. Hardware + software.
+              Mechanical engineering student. Hardware and software.
             </p>
           </motion.div>
         </div>
