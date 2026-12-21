@@ -1,5 +1,5 @@
 "use client";
-/* eslint-disable react-hooks/immutability -- the rig group (passed in so CalloutLayout can measure it) is posed
+/* eslint-disable react-hooks/immutability -- the rig group is posed
    per frame inside useFrame, the react-three-fiber way to animate without re-rendering. */
 
 import { RoundedBox } from "@react-three/drei";
@@ -8,22 +8,16 @@ import type { MotionValue } from "framer-motion";
 import { useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import {
-  Callout,
-  CalloutLayout,
-  calloutsShown,
   DeviceView,
   FitCamera,
   Layer3D,
-  makeCallouts,
   Studio,
   canvasTexture,
   roundedPlane,
   slab,
   useMaterials,
   useLayeredScreen,
-  type CalloutRef,
   type DeviceMotion,
-  type Part,
 } from "./core";
 import { drawCellLabel, drawWatch } from "./screens";
 
@@ -32,16 +26,6 @@ const H = 0.48;
 const R = 0.1;
 const GAP = 0.13;
 const N = 7;
-
-export const WATCH_PARTS: Part[] = [
-  { code: "W1", name: "Band", spec: "Fluoroelastomer" },
-  { code: "W2", name: "Sensor array", spec: "Optical HR, 4 LED" },
-  { code: "W3", name: "Cell", spec: "Li-ion, 308 mAh" },
-  { code: "W4", name: "System in package", spec: "SiP, BLE, IMU" },
-  { code: "W5", name: "Case", spec: "6000-series Al" },
-  { code: "W6", name: "OLED panel", spec: "1.9 in, LTPO" },
-  { code: "W7", name: "Cover glass", spec: "Sapphire, 0.6 mm" },
-];
 
 const zAt = (i: number) => (i - (N - 1) / 2) * 0.012;
 
@@ -97,7 +81,7 @@ function strapGeometry(w: number, h: number, d: number) {
   return g;
 }
 
-function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: CalloutRef[]; rig: RefObject<THREE.Group | null> }) {
+function WatchModel({ rig, m, notif, hero }: WatchProps & { rig: RefObject<THREE.Group | null> }) {
   const mat = useMaterials();
   const strapTex = useStrapTextures();
   const geo = useMemo(
@@ -119,7 +103,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
     s.side = THREE.DoubleSide;
     return s;
   }, [mat, strapTex]);
-  const cellLabel = useMemo(() => canvasTexture(256, 256, (ctx) => drawCellLabel(ctx, ["Li-ion", "3.85 V", "308 mAh"])).tex, []);
+  const cellLabel = useMemo(() => canvasTexture(256, 256, (ctx) => drawCellLabel(ctx, ["Li-ion"])).tex, []);
   // two fixed states (face, notification) crossfaded on the GPU: no redraws while the page scrolls
   const screens = useLayeredScreen(
     360,
@@ -137,19 +121,15 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
     if (!g) return;
     const t = m.tilt.get();
     g.rotation.set(-t * 1.0 + 0.02, -0.12 * (1 - t), t * 0.66);
-    // callouts only show from lg up; below that the view is full width, so keep the teardown centred and larger
-    const wide = calloutsShown();
-    g.scale.setScalar((1 - t * (wide ? 0.5 : 0.36)) * hero.get());
-    g.position.x = wide ? -t * 0.14 : 0;
+    g.scale.setScalar((1 - t * 0.36) * hero.get());
     g.position.y = Math.sin(state.clock.elapsedTime * 1.05) * 0.006;
   });
 
-  const anchor = (i: number): [number, number, number] => [W / 2 - 0.02, -H / 2 + 0.03, zAt(i)];
   const L = { m, total: N, gap: GAP };
 
   return (
     <group ref={rig}>
-      <Layer3D {...L} index={0} anchor={[0.14, -0.42, zAt(0)]} label={labels[0]}>
+      <Layer3D {...L} index={0}>
         <group position-z={zAt(0) - 0.01}>
           {[1, -1].map((dir) => (
             <mesh key={dir} geometry={geo.strap} position={[0, dir * (H / 2 + 0.26), 0]} rotation-z={dir === 1 ? 0 : Math.PI} material={strapMat} />
@@ -157,7 +137,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={1} anchor={anchor(1)} label={labels[1]}>
+      <Layer3D {...L} index={1}>
         <group position-z={zAt(1)}>
           <mesh geometry={geo.back} material={mat.ink} />
           {[0, 1, 2, 3].map((k) => (
@@ -168,7 +148,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={2} anchor={anchor(2)} label={labels[2]}>
+      <Layer3D {...L} index={2}>
         <group position-z={zAt(2)}>
           <RoundedBox args={[0.28, 0.34, 0.016]} radius={0.04} smoothness={4} material={mat.cell} />
           <mesh position-z={0.0085}>
@@ -178,7 +158,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={3} drift={[-0.03, 0]} anchor={anchor(3)} label={labels[3]}>
+      <Layer3D {...L} index={3} drift={[-0.03, 0]}>
         <group position-z={zAt(3)}>
           <RoundedBox args={[0.3, 0.36, 0.01]} radius={0.06} smoothness={4} material={mat.pcb} />
           <mesh material={mat.chip} position-z={0.009}>
@@ -195,7 +175,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={4} anchor={[W / 2 - 0.02, -H / 2 + 0.03, zAt(4)]} label={labels[4]}>
+      <Layer3D {...L} index={4}>
         <group position-z={zAt(4)}>
           <mesh geometry={geo.case} material={mat.alu} />
           {/* digital crown + side button */}
@@ -208,7 +188,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={5} anchor={anchor(5)} label={labels[5]}>
+      <Layer3D {...L} index={5}>
         <group position-z={zAt(5) + 0.03}>
           <mesh geometry={geo.bezel} material={mat.ink} />
           <mesh geometry={geo.screen} position-z={0.0035} material={screens[0]} />
@@ -216,7 +196,7 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
         </group>
       </Layer3D>
 
-      <Layer3D {...L} index={6} anchor={anchor(6)} label={labels[6]}>
+      <Layer3D {...L} index={6}>
         {/* drawn after the screen layers (renderOrder 0-1) so its sheen stays on top */}
         <mesh geometry={geo.glass} material={mat.glass} position-z={zAt(6) + 0.04} renderOrder={10} />
       </Layer3D>
@@ -226,19 +206,14 @@ function WatchModel({ rig, m, notif, hero, labels }: WatchProps & { labels: Call
 
 export default function Watch3D(props: WatchProps) {
   const rig = useRef<THREE.Group>(null);
-  const caption = useRef<HTMLDivElement>(null);
-  const labels = useMemo(() => makeCallouts(WATCH_PARTS.length), []);
   return (
     <DeviceView
-      label="3D watch showing Louis Zhang's name and the time, which comes apart into labelled layers as you scroll"
-      caption={caption}
-      overlay={WATCH_PARTS.map((p, i) => <Callout key={p.code} part={p} c={labels[i]} />)}
+      label="3D watch showing Louis Zhang's name and the time, which comes apart into its layers as you scroll"
     >
       {/* framed by the case: the band is allowed to run off the frame like a product shot */}
       <FitCamera w={0.56} h={0.6} fill={0.72} />
       <Studio />
-      <WatchModel {...props} labels={labels} rig={rig} />
-      <CalloutLayout callouts={labels} target={rig} caption={caption} />
+      <WatchModel {...props} rig={rig} />
     </DeviceView>
   );
 }

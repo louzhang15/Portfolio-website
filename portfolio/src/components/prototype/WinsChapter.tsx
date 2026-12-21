@@ -38,9 +38,9 @@ function RecordCard({ r, money, className }: { r: Recognition; money?: boolean; 
           {r.meta && <span className="shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums text-[var(--text-on-light)]">{r.meta}</span>}
         </span>
       ) : (
-        <span className="mt-5 flex flex-col gap-1">
-          <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
-          {r.meta && <span className="text-sm tabular-nums text-[var(--text-on-light-secondary)]">{r.meta}</span>}
+        <span className="mt-5 flex items-baseline justify-between gap-4 text-sm text-[var(--text-on-light-secondary)]">
+          <span>{r.org}</span>
+          {r.meta && <span className="shrink-0 whitespace-nowrap tabular-nums">{r.meta}</span>}
         </span>
       )}
       <h4 className="mt-2 text-[1.35rem] leading-[1.15] text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">

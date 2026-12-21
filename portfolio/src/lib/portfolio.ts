@@ -97,9 +97,9 @@ const mediaById: Record<
     >
   >
 > = {
-  "I-4": { accent: "#178f9a", emoji: "Water", date: "May – Aug. 2025", sortOrder: 3 },
-  "I-2": { accent: "#1f4f99", emoji: "Aero", date: "Jan. – Apr. 2026", sortOrder: 2 },
-  "I-1": { accent: "#d3222a", emoji: "Cell", date: "June – Aug. 2026", sortOrder: 1 },
+  "I-4": { accent: "#178f9a", emoji: "Water", date: "May–Aug. 2025", sortOrder: 3 },
+  "I-2": { accent: "#1f4f99", emoji: "Aero", date: "Jan.–Apr. 2026", sortOrder: 2 },
+  "I-1": { accent: "#d3222a", emoji: "Cell", date: "June–Aug. 2026", sortOrder: 1 },
   "P-1": {
     image: "/media/csa/prototype-overview.jpg",
     documents: [portfolioSection("Lunar Transport System")],
@@ -163,7 +163,7 @@ const mediaById: Record<
       portfolioSection("Interactive Robot"),
       { label: "Spec booklet (PDF, in French)", href: "/media/dragon/dragon-robot-spec-booklet.pdf", download: true },
     ],
-    date: "Aug. – Dec. 2026",
+    date: "Aug.–Dec. 2026",
     metrics: ["1,498.5 g weighed, limit 1,500 g", "$311.23 of the $400 budget", "375 points measured off the track", "4 functions shown in the filmed test"],
     accent: "#b4532a",
     emoji: "Dragon",
