@@ -52,14 +52,14 @@ export default function LunarCutawayWipe() {
           {/* Corner drawing labels; fade out before the divider crosses them */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] bg-[var(--mat-graphite)] px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--mat-alu-hi)] transition-opacity duration-150"
+            className="pointer-events-none absolute left-3 top-3 rounded-[var(--radius-sm)] bg-[var(--mat-graphite)] px-2 py-1 text-xs font-medium text-[var(--mat-alu-hi)] transition-opacity duration-150"
             style={{ opacity: split < 24 ? 0 : 0.92 }}
           >
             Exterior shell
           </span>
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] bg-[var(--mat-graphite)] px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[var(--mat-alu-hi)] transition-opacity duration-150"
+            className="pointer-events-none absolute right-3 top-3 rounded-[var(--radius-sm)] bg-[var(--mat-graphite)] px-2 py-1 text-xs font-medium text-[var(--mat-alu-hi)] transition-opacity duration-150"
             style={{ opacity: split > 76 ? 0 : 0.92 }}
           >
             Internal cutaway
@@ -105,7 +105,7 @@ export default function LunarCutawayWipe() {
       <figcaption className="flex flex-col gap-3 border-t border-[var(--border-light)] px-4 py-3 text-sm text-[var(--text-secondary)] sm:flex-row sm:items-center sm:justify-between">
         <span className="min-w-0 flex-1">
           {mode === "cutaway"
-            ? "Drag the divider to slice open the CATIA V5 telescoping tube — exposing the internal rails and produce wagon."
+            ? "Drag the divider to cut open the CATIA V5 telescoping tube and see the rails and produce wagon inside."
             : "The structure team’s bench prototype, with the wagon and rail interface exposed."}
         </span>
         <div role="group" aria-label="Lunar view mode" className="flex shrink-0 items-center gap-1.5">

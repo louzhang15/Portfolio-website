@@ -71,7 +71,7 @@ export default function ProjectCanvasPreview() {
                 <span className="block">Explore all {allCards.length} projects on one canvas.</span>
               </h2>
               <p className="mt-2.5 max-w-[38ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:text-[15px]">
-                Drag, pan, and zoom across every hardware, robotics, and software build — then click any card to open its full case study.
+                Drag and zoom across every hardware, robotics and software build. Click a card to open its case study.
               </p>
             </div>
 
@@ -83,8 +83,8 @@ export default function ProjectCanvasPreview() {
                   className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                 />
               </span>
-              <span className="font-mono text-xs tabular-nums text-[var(--text-tertiary)]">
-                {hwCount} hardware · {swCount} software
+              <span className="text-sm tabular-nums text-[var(--text-secondary)]">
+                {hwCount} hardware and {swCount} software projects
               </span>
             </div>
           </div>
@@ -94,34 +94,9 @@ export default function ProjectCanvasPreview() {
             aria-hidden="true"
             className="gallery-blueprint-bg relative min-h-[244px] overflow-hidden border-t border-[var(--border-light)] sm:min-h-[280px] md:border-l md:border-t-0"
           >
-            <div className="gallery-preview-mosaic pointer-events-none flex h-full w-full select-none flex-col justify-center gap-3 px-3.5 pb-12 pt-3.5 sm:px-4 sm:pb-14 sm:pt-4">
+            <div className="gallery-preview-mosaic pointer-events-none flex h-full w-full select-none flex-col justify-center gap-3 px-3.5 py-3.5 sm:p-4">
               <div className="grid grid-cols-3 gap-3">{PREVIEW_ROW_1.map(renderTile)}</div>
               <div className="grid grid-cols-3 gap-3 translate-x-3 sm:translate-x-4">{PREVIEW_ROW_2.map(renderTile)}</div>
-            </div>
-
-            {/* Subtle bottom-left coordinate tag */}
-            <span className="pointer-events-none absolute bottom-3 left-3 rounded-[6px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.92)] px-2 py-1 font-mono text-[10px] font-medium tracking-[0.06em] text-[var(--text-secondary)] shadow-sm backdrop-blur-sm">
-              PAN · ZOOM · {allCards.length} PROJECTS
-            </span>
-
-            {/* Subtle bottom-right decorative minimap silhouette */}
-            <div className="pointer-events-none absolute bottom-3 right-3 hidden h-[40px] w-[72px] rounded-[6px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.92)] p-1 shadow-sm backdrop-blur-sm sm:block">
-              <div className="relative h-full w-full">
-                <span className="absolute left-[4%] top-[4%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[29%] top-[8%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[54%] top-[4%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[79%] top-[8%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[1%] top-[39%] h-[22%] w-[17%] rounded-[1px] bg-[var(--mat-graphite)] opacity-75" />
-                <span className="absolute left-[21%] top-[36%] h-[22%] w-[17%] rounded-[1px] bg-[var(--mat-graphite)] opacity-75" />
-                <span className="absolute left-[41%] top-[39%] h-[22%] w-[17%] rounded-[1px] bg-[var(--mat-graphite)] opacity-75" />
-                <span className="absolute left-[61%] top-[36%] h-[22%] w-[17%] rounded-[1px] bg-[var(--mat-graphite)] opacity-75" />
-                <span className="absolute left-[81%] top-[39%] h-[22%] w-[17%] rounded-[1px] bg-[var(--mat-graphite)] opacity-75" />
-                <span className="absolute left-[7%] top-[73%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[32%] top-[70%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[57%] top-[73%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[82%] top-[70%] h-[22%] w-[18%] rounded-[1px] bg-[var(--mat-graphite)] opacity-60" />
-                <span className="absolute left-[24%] top-[22%] h-[56%] w-[52%] rounded-[2px] border border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.14)]" />
-              </div>
             </div>
           </div>
         </Link>

@@ -178,7 +178,7 @@ export const TRADEOFFS: Record<string, Tradeoff[]> = {
     { choice: "A wood and PLA bench prototype.", why: "The $216.64 mock-up checked wheel clearance and held the bench loads with no visible deformation." },
   ],
   "P-15": [
-    { choice: "The omnidirectional concept over the tracked one and the Dragon Bot.", why: "It scored 75 of 100 against 60 and 53, and no criterion at 0%. The egg bonus only counts after a perfect run, so consistency counted most." },
+    { choice: "The omnidirectional concept over the two other finalists.", why: "It scored 75 of 100 against 60 and 53, and no criterion at 0%. The egg bonus only counts after a perfect run, so consistency counted most." },
     { choice: "4 driven wheels instead of 2 wheels and 2 ball casters.", why: "In the rotation lab, driving all 4 wheels turned the robot 1.8 times faster at full load." },
     { choice: "A laser-cut plywood box instead of the MDF plate.", why: "The base plate went from 468 g to 168 g, freeing 300 g (20% of the limit) for the mechanisms and batteries." },
     { choice: "One bubble module with a single motor.", why: "It replaced a fan, a pump and a servo: one actuator instead of three." },
