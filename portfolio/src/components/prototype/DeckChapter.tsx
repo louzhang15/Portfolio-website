@@ -112,7 +112,7 @@ function Intro() {
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-3 max-w-[30rem] text-[1.0625rem] leading-[1.5] text-[var(--text-on-light-secondary)]">
-        A 14-page PDF covering the Interactive Robot, the Lunar Transport System, Nursie and the Reforestation Robot. Each project also has its own case study further down.
+        A 15-page PDF covering the Interactive Robot, the Lunar Transport System, Nursie and the Reforestation Robot. Each project also has its own case study further down.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <MagneticPull>
