@@ -112,7 +112,7 @@ function Intro() {
 <span className="block">Engineering portfolio</span>
 </h2>
       <p className="mt-3 max-w-[30rem] text-[1.0625rem] leading-[1.5] text-[var(--text-on-light-secondary)]">
-        Browse the 15-page portfolio PDF (Interactive Robot, Lunar Transport System, Nursie and the reforestation robot) or scroll down to read each project.
+        A 15-page PDF covering the Interactive Robot, the Lunar Transport System, Nursie and the Reforestation Robot. Each project also has its own case study further down.
       </p>
       <div className="mt-5 flex flex-wrap gap-3">
         <MagneticPull>
@@ -222,7 +222,7 @@ function PinnedDeck({ id }: { id: string }) {
                 href="#chapter-projects"
                 className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
               >
-                Scroll to projects ↓
+                Scroll to projects
               </a>
             </div>
           </div>
