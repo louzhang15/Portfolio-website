@@ -416,7 +416,7 @@ export default function ScrollProgressRail({
           onPointerUp={(e) => finishPointer(e, false)}
           onPointerCancel={(e) => finishPointer(e, true)}
           onClickCapture={onClickCapture}
-          className="relative flex h-[208px] w-7 cursor-grab touch-none select-none flex-col items-center justify-between active:cursor-grabbing"
+          className="relative flex h-[216px] w-7 cursor-grab touch-none select-none flex-col items-center justify-between active:cursor-grabbing"
         >
           <span
             aria-hidden="true"
@@ -463,7 +463,7 @@ export default function ScrollProgressRail({
                 draggable={false}
                 aria-label={`Jump to ${c.label} (${i + 1} of ${chapters.length})`}
                 aria-current={isActive ? "location" : undefined}
-                className="group relative z-10 flex h-6 w-7 items-center justify-center rounded-full"
+                className="group relative z-10 flex h-6 min-h-6 w-7 shrink-0 items-center justify-center rounded-full"
               >
                 <span aria-hidden="true" className={tickClass} />
                 <span

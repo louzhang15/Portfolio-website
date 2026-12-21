@@ -540,7 +540,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
       {/* desktop telemetry pill once driving (zero rerenders) */}
       <TelemetryPill hidden={!ready || showWelcome || mapOpen || !moved} />
 
-      {/* controls hint before first move */}
+      {/* controls hint before first move; on phones it sits above the stick, clear of the action buttons */}
       <div
         className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden px-5 pb-6 transition-opacity duration-700 pointer-fine:block ${nearby || showWelcome || moved ? "opacity-0" : "opacity-100"}`}
       >
@@ -550,7 +550,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
         </p>
       </div>
       <div
-        className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden pb-[calc(env(safe-area-inset-bottom)+3.4rem)] pl-[calc(env(safe-area-inset-left)+8.25rem)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
+        className={`pointer-events-none absolute bottom-0 left-0 z-20 hidden pb-[calc(env(safe-area-inset-bottom)+136px)] pl-[calc(env(safe-area-inset-left)+28px)] transition-opacity duration-500 pointer-coarse:flex ${moved || nearby || showWelcome ? "opacity-0" : "opacity-100"}`}
       >
         <p className={`${panel} px-3 py-2 font-label text-xs font-semibold text-[#1d2321]`}>Push the stick to drive</p>
       </div>

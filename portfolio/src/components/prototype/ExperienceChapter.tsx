@@ -24,7 +24,7 @@ const paragraphs = (s: string) => s.split(/\n\n+/).slice(0, 3);
 const logoTileBg = (src: string) =>
   /tesla/i.test(src) ? "#e82126" : /lockheed/i.test(src) ? "#122446" : /montreal/i.test(src) ? "#ff0000" : "var(--surface-light)";
 
-function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
+function RoleDetails({ job }: { job: PortfolioItem }) {
   return (
     <>
       <div className="flex items-center gap-4">
@@ -39,12 +39,7 @@ function RoleDetails({ job, index }: { job: PortfolioItem; index: number }) {
         <div>
           <h3 className="text-2xl text-[var(--text-on-light)]">{job.title}</h3>
           <p className="text-[15px] text-[var(--text-on-light-secondary)]">{job.subtitle.split(" · ").join(", ")}</p>
-          <p className="mt-1 font-mono text-xs tabular-nums text-[var(--text-on-light-secondary)]">
-            {job.date}
-            <span className="ml-3">
-              {index + 1} of {jobs.length}
-            </span>
-          </p>
+          <p className="mt-0.5 text-sm tabular-nums text-[var(--text-on-light-secondary)]">{job.date}</p>
         </div>
       </div>
       {/* extra paragraphs only on tall windows (.more-paras), so the pinned screen never overflows */}
@@ -73,9 +68,9 @@ function StaticRoles({ id }: { id: string }) {
 <span className="block">Where I&apos;ve worked.</span>
 </h2>
         <div className="mt-12 space-y-14">
-          {jobs.map((job, i) => (
+          {jobs.map((job) => (
             <article key={job.id}>
-              <RoleDetails job={job} index={i} />
+              <RoleDetails job={job} />
             </article>
           ))}
         </div>
@@ -132,7 +127,7 @@ function PinnedRoles({ id }: { id: string }) {
                     animate={on ? { opacity: [0.35, 1], y: [6, 0] } : { opacity: 0, y: 0 }}
                     transition={{ duration: on ? 0.22 : 0 }}
                   >
-                    <RoleDetails job={j} index={i} />
+                    <RoleDetails job={j} />
                   </motion.div>
                 );
               })}
