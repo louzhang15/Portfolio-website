@@ -41,6 +41,7 @@ export const fullPortfolioPageTitles = [
   "Interactive Robot, CAD and fabrication",
   "Interactive Robot, calculations and tests",
   "Interactive Robot, wiring and firmware",
+  "Interactive Robot, electrical architecture",
   "Lunar Transport System",
   "Lunar Transport System, structural checks and tube wall",
   "Lunar Transport System, integration and prototype",

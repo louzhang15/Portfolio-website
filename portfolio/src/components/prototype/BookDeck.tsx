@@ -127,7 +127,7 @@ function EndPaper({ active }: { active: boolean }) {
           Louis Zhang - Portfolio
         </p>
         <p className="mt-3 text-[14px] leading-[1.5] text-[var(--text-on-light-secondary)]">
-          Every project at full resolution in one 14-page PDF. Or scroll down to read each project.
+          Every project at full resolution in one 15-page PDF. Or scroll down to read each project.
         </p>
         <div className="mt-6">
           {/* the book is drawn scaled down: an invisible extension keeps the tap area at 44px or more */}
