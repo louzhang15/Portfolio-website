@@ -31,7 +31,7 @@ const beats = withPads([
     start: 0,
     end: 0.37,
     title: "Louis Zhang",
-    body: "Mechanical Engineering Student at Polytechnique Montréal. I design hardware and write the software that runs on it.",
+    body: "Mechanical engineering student at Polytechnique Montréal. I design hardware and write the software that runs on it.",
     logos: true,
     note: "Hackathon winner at HackHarvard 2026, ConUHacks X and RoboHacks 2025.",
     status: AVAILABILITY,

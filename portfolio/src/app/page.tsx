@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import DeviceEcosystem from "@/components/prototype/DeviceEcosystem";
 
-const title = "Louis Zhang, Mechanical engineering portfolio";
+const title = "Louis Zhang, mechanical engineering portfolio";
 const description =
-  "Louis Zhang, Mechanical Engineering Student at Polytechnique Montréal. Hardware, software and internships at Tesla, Lockheed Martin and the City of Montréal. Open to 2027 internship opportunities.";
+  "Louis Zhang, mechanical engineering student at Polytechnique Montréal. Hardware, software and internships at Tesla, Lockheed Martin and the City of Montréal. Open to 2027 internship opportunities.";
 
 const shareImage = "/og-engineering-portfolio.jpg?v=2026";
 
