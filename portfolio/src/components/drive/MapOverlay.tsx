@@ -240,7 +240,7 @@ export default function MapOverlay({ world, visited, onClose }: { world: WorldDa
               <span className="h-2 w-2 rounded-full bg-[#1d2321] ring-2 ring-[#1d2321]/25" aria-hidden />
               You are here
             </span>
-            <span className="text-[11px] font-medium text-[#5b625e]">Bowling lane shown west of spawn</span>
+            <span className="text-[11px] font-medium text-[#5b625e]">The bowling lane is west of the start</span>
           </div>
         </div>
         <section className="flex min-h-0 min-w-0 flex-col" aria-labelledby="map-locations-title">

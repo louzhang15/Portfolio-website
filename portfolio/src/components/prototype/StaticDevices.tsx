@@ -24,7 +24,7 @@ export function StaticIntro({ id }: { id: string }) {
         <div>
           <h1 className="text-[clamp(2.75rem,7.5vw,6.5rem)]">Louis Zhang</h1>
           <p className="mt-5 max-w-[34rem] text-lg text-[var(--text-secondary)]">
-            Mechanical Engineering Student at Polytechnique Montréal. I design hardware and write the software that runs
+            Mechanical engineering student at Polytechnique Montréal. I design hardware and write the software that runs
             on it.
           </p>
           <InternLogos className="mt-6" />

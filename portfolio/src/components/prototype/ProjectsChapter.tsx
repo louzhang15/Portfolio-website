@@ -37,7 +37,7 @@ function StaticProjects({ id, groups, title, intro, canvasHref }: Props) {
               href={canvasHref}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
             >
-              Infinite canvas ↗
+              Project canvas
             </Link>
           )}
         </div>
@@ -128,7 +128,7 @@ function PinnedProjects({ id, groups, title, intro, canvasHref }: Props) {
               href={canvasHref}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
             >
-              Infinite canvas ↗
+              Project canvas
             </Link>
           ) : null}
         </div>

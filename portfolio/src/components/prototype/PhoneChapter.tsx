@@ -58,7 +58,7 @@ const beats = withPads([
     start: 0,
     end: 0.12,
     title: "What I work with.",
-    body: "Mechanical Engineering at Polytechnique Montréal, working across hardware and software. Here is the toolkit, layer by layer.",
+    body: "I study mechanical engineering at Polytechnique Montréal and work across hardware and software. Here is the toolkit, layer by layer.",
   },
   {
     start: 0.15,

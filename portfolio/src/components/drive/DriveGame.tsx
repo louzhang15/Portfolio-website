@@ -352,9 +352,12 @@ export default function DriveGame({ world }: { world: WorldData }) {
 
         <div className="flex flex-col items-end gap-1.5">
           <div className={`${panel} pointer-events-auto p-1.5`}>
-            <button type="button" onClick={(e) => openMap(e.currentTarget)} className="mx-auto block rounded-full" aria-label="Open the map">
-              <Minimap world={world} size={isSm ? 132 : 96} paused={mapOpen} />
-            </button>
+            {/* phones skip the minimap: the Map button opens the full map, and the world stays visible */}
+            {isSm && (
+              <button type="button" onClick={(e) => openMap(e.currentTarget)} className="mx-auto block rounded-full" aria-label="Open the map">
+                <Minimap world={world} size={132} paused={mapOpen} />
+              </button>
+            )}
             <div className="flex items-center justify-between gap-2 px-1 pb-0.5 pt-1.5">
               <span
                 key={visited.size}
@@ -467,7 +470,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Use the left stick to drive and the right buttons to Boost, Drift, or Honk. Tap Map to jump to any stop.</p>
+          <p className="mt-4 text-xs text-[#5b625e] pointer-fine:hidden">Drive with the left stick. The buttons on the right boost, drift and honk. Tap Map to jump to any stop.</p>
 
           <div className="mt-5 flex flex-wrap gap-2">
             <button
