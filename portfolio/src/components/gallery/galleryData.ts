@@ -62,9 +62,9 @@ const LAYOUT_SLOTS: readonly SlotSpec[] = [
 ];
 
 const BADGE_BY_ID: Record<string, string> = {
-  "P-14": "1st Place · HackHarvard",
-  "P-5": "Winner · ConUHacks X",
-  "P-3": "Award · RoboHacks",
+  "P-14": "1st place, HackHarvard",
+  "P-5": "Best Use of ElevenLabs",
+  "P-3": "RoboHacks award",
 };
 
 const BRAND_CLASS_BY_ID: Record<string, string> = {
@@ -94,7 +94,7 @@ export function getGalleryCards(): GalleryCardData[] {
       slug: p.slug,
       href: `/portfolio/${p.slug}`,
       title: p.title,
-      subtitle: p.subtitle.split("·").map((s) => s.trim()).join(" · "),
+      subtitle: p.subtitle.split("·").map((s) => s.trim()).join(", "),
       category,
       badge: BADGE_BY_ID[p.id],
       metric: p.metrics[0] ?? p.date,
