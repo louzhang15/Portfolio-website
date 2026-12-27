@@ -301,7 +301,7 @@ export function CinematicFooter() {
                   href="https://github.com/louzhang15"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="footer-glass-pill flex items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
+                  className="footer-glass-pill flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
                 >
                   <GitBranch className="h-4 w-4" />
                   GitHub
@@ -309,7 +309,7 @@ export function CinematicFooter() {
                 <MagneticButton
                   as="a"
                   href="/#chapter-projects"
-                  className="footer-glass-pill flex items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
+                  className="footer-glass-pill flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
                 >
                   Projects
                   <ArrowUpRight className="h-4 w-4" />
@@ -317,7 +317,7 @@ export function CinematicFooter() {
                 <MagneticButton
                   as="a"
                   href="/#chapter-experience"
-                  className="footer-glass-pill flex items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
+                  className="footer-glass-pill flex min-h-11 items-center gap-2 rounded-full px-6 py-3 text-xs font-medium text-[#e1e0cc]/60 hover:text-[#e1e0cc] md:text-sm"
                 >
                   Experience
                   <ArrowUpRight className="h-4 w-4" />

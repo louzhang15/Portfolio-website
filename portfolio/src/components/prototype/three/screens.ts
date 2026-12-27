@@ -334,7 +334,8 @@ export function drawLaptop(
   const WW = 1120;
   const WH = 600;
   const order = jobs
-    .map((job, i) => ({ job, rel: i + 0.5 - s.track }))
+    // the last card stops at the centre: sliding on would clip its text against the screen edge as the chapter ends
+    .map((job, i) => ({ job, rel: Math.max(i + 0.5 - s.track, i === jobs.length - 1 ? 0 : -Infinity) }))
     .sort((a, b) => Math.abs(b.rel) - Math.abs(a.rel));
   for (const { job, rel } of order) {
     const x = rel > 0 ? rel * 80 : rel * 380;

@@ -97,12 +97,13 @@ export default function PortfolioHero() {
         />
 
         <nav className="absolute left-1/2 top-0 z-20 -translate-x-1/2">
-          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-3 overflow-x-auto rounded-b-2xl bg-black/80 backdrop-blur-md px-4 py-3 shadow-2xl [scrollbar-width:none] sm:gap-8 sm:px-8 md:gap-12 md:rounded-b-3xl md:px-10 md:py-4 lg:gap-14">
+          {/* the links are 44px tall themselves, so the bar adds no vertical padding on phones */}
+          <div className="flex max-w-[calc(100vw-1rem)] items-center gap-3 overflow-x-auto rounded-b-2xl bg-black/80 backdrop-blur-md px-2 shadow-2xl [scrollbar-width:none] sm:gap-8 sm:px-8 md:gap-12 md:rounded-b-3xl md:px-10 md:py-1.5 lg:gap-14">
             {navItems.map((item) => (
               <a
                 key={item.label}
                 href={item.href}
-                className="whitespace-nowrap text-xs font-medium text-[#e1e0cc]/75 transition-colors hover:text-[#e1e0cc] sm:text-sm md:text-base"
+                className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap text-xs font-medium text-[#e1e0cc]/75 transition-colors hover:text-[#e1e0cc] sm:text-sm md:text-base"
               >
                 {item.label}
               </a>

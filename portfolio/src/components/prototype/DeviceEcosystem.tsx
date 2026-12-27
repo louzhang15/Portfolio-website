@@ -270,9 +270,10 @@ function FooterRecap() {
           </div>
         ))}
       </dl>
-      <nav aria-label="Back to a chapter" className="mt-6 flex flex-wrap gap-x-5 text-[15px]">
+      {/* padding (not a min-width) makes each link 44px wide, so short labels keep the same visible gap as long ones */}
+      <nav aria-label="Back to a chapter" className="-mx-2 mt-6 flex flex-wrap gap-x-1 text-[15px]">
         {chapters.map((c) => (
-          <a key={c.id} href={`#${c.id}`} className="inline-flex min-h-11 min-w-11 items-center text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline">
+          <a key={c.id} href={`#${c.id}`} className="inline-flex min-h-11 items-center px-2 text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline">
             {c.label}
           </a>
         ))}
