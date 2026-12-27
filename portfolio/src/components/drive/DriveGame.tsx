@@ -131,7 +131,7 @@ const CLOSE = "M4 4l8 8M12 4l-8 8";
 
 const panel = "rounded-[6px] border border-[#1d2321]/12 bg-[#fbfaf6]/92 shadow-[0_1px_2px_rgba(29,35,33,0.06),0_8px_24px_-12px_rgba(29,35,33,0.25)] backdrop-blur-md";
 const control = "min-h-10 rounded-[4px] border border-[#1d2321]/15 bg-white px-2 font-label text-[12px] font-semibold text-[#1d2321] hover:border-[#1d2321]/40 active:bg-[#e7ecdf] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1d2321] pointer-coarse:min-h-11 pointer-coarse:min-w-11";
-const utilBtn = "min-h-8 rounded-[4px] border border-[#1d2321]/12 bg-white/85 px-1.5 font-label text-[10.5px] font-semibold text-[#3d4441] transition-colors hover:border-[#1d2321]/35 hover:text-[#1d2321] pointer-coarse:min-h-10";
+const utilBtn = "min-h-8 rounded-[4px] border border-[#1d2321]/12 bg-white/85 px-1.5 font-label text-[10.5px] font-semibold text-[#3d4441] transition-colors hover:border-[#1d2321]/35 hover:text-[#1d2321] pointer-coarse:min-h-11";
 
 const ATM_LABEL = { day: "Day", golden: "Golden", dusk: "Dusk" } as const;
 
