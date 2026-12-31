@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import DeviceEcosystem from "@/components/prototype/DeviceEcosystem";
+import { GAME_CONTACT } from "@/data/gameContact";
 
 const title = "Louis Zhang, mechanical engineering portfolio";
 const description =
@@ -32,6 +33,23 @@ export const metadata: Metadata = {
   },
 };
 
+// tells search engines and AI assistants who the site is about; a data block, so the CSP does not apply
+const personJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: GAME_CONTACT.name,
+  url: "https://www.louiszhang.app",
+  jobTitle: "Mechanical engineering student",
+  description,
+  affiliation: { "@type": "CollegeOrUniversity", name: "Polytechnique Montréal" },
+  sameAs: [GAME_CONTACT.linkedin, GAME_CONTACT.github],
+};
+
 export default function Home() {
-  return <DeviceEcosystem />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd).replace(/</g, "\\u003c") }} />
+      <DeviceEcosystem />
+    </>
+  );
 }
