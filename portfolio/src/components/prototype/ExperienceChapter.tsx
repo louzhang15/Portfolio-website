@@ -3,6 +3,7 @@
 import { motion, useMotionValueEvent, useTransform } from "framer-motion";
 import DeviceSkeleton from "./DeviceSkeleton";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRef, useState } from "react";
 import { internships, type PortfolioItem } from "@/lib/portfolio";
 import { useMap } from "./devices";
@@ -55,6 +56,13 @@ function RoleDetails({ job }: { job: PortfolioItem }) {
           </span>
         ))}
       </div>
+      <Link
+        href={`/portfolio/${job.slug}`}
+        aria-label={`Read the case study: ${job.title}`}
+        className="link phone-tall-only mt-2 inline-flex min-h-11 items-center text-sm font-medium"
+      >
+        Read the case study
+      </Link>
     </>
   );
 }
