@@ -52,6 +52,21 @@ export const fullPortfolioPageTitles = [
   "Autonomous reforestation robot",
 ] as const;
 
+/** PDF sections that have a case study on the site: [title prefix, link label, slug]. */
+const pageCaseStudies = [
+  ["Interactive Robot", "Interactive Robot", "dragon-robot"],
+  ["Lunar Transport System", "Lunar", "lunar-transport-system"],
+  ["Nursie", "Nursie", "nursie"],
+  ["Autonomous reforestation robot", "Reforestation Robot", "reforestation-robot"],
+] as const;
+
+/** The case study behind a PDF page (0-based index). The profile page has none. */
+export function portfolioPageCaseStudy(index: number) {
+  const title: string = fullPortfolioPageTitles[index] ?? "";
+  const hit = pageCaseStudies.find(([prefix]) => title.startsWith(prefix));
+  return hit ? { label: `${hit[1]} case study`, href: `/portfolio/${hit[2]}` } : null;
+}
+
 export const fullPortfolioPages = fullPortfolioPageTitles.map(
   (_, index) => `/media/portfolio-pages/full/page-${String(index + 1).padStart(2, "0")}.jpg`,
 );

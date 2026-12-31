@@ -1,8 +1,9 @@
 "use client";
 
 import { useMotionValueEvent, useTransform } from "framer-motion";
+import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPdfPage } from "@/lib/portfolio";
+import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPageCaseStudy, portfolioPdfPage } from "@/lib/portfolio";
 import BookDeck, { PH, PW, SPREADS } from "./BookDeck";
 import MagneticPull from "./MagneticPull";
 import { openPortfolioPdf, portfolioScan } from "@/components/PdfOverlay";
@@ -175,6 +176,8 @@ function PinnedDeck({ id }: { id: string }) {
   // a spread counts as open once its turning sheet has nearly landed, so the caption tracks what is visible
   useMotionValueEvent(flip, "change", (f) => setSpread(Math.min(SPREADS, Math.floor(f + 0.15))));
   const visible = pagesOn(spread);
+  // the project on the open spread, so a reader can leave the book for its case study without scrolling 15 screens
+  const study = visible.map(portfolioPageCaseStudy).find(Boolean);
 
   // the spine sits at the centre of the book's box once it is open: left half = left page, right half = right page
   const readAt = (e: MouseEvent<HTMLDivElement>) => {
@@ -218,12 +221,18 @@ function PinnedDeck({ id }: { id: string }) {
               >
                 Read full size
               </a>
-              <a
-                href="#chapter-projects"
-                className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
-              >
-                Scroll to projects
-              </a>
+              {study ? (
+                <Link href={study.href} className="link inline-flex min-h-11 items-center text-sm font-medium">
+                  {study.label}
+                </Link>
+              ) : (
+                <a
+                  href="#chapter-projects"
+                  className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
+                >
+                  Scroll to projects
+                </a>
+              )}
             </div>
           </div>
           <div
