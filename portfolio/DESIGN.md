@@ -6,10 +6,10 @@
 
 **Style**: Machined Product (premium consumer-electronics launch page)
 **Keywords**: machined, studio-lit, material-honest, restrained, exploded-view, precise, cinematic pacing
-**Tone**: confident engineering showcase — NOT neon "AI startup", NOT glassmorphism, NOT rainbow gradients
+**Tone**: confident engineering showcase — NOT neon "AI startup", NOT glass panels on plain pages, NOT rainbow gradients
 **Feel**: walking around a product on a turntable under one key light, then watching an engineer take it apart.
 
-The page is **light throughout**, Apple/Stripe style: white chapters alternate with soft-grey (#f5f5f7) chapters, near-black type, a very low-contrast warm/cool wash behind each device. **Dark appears only on device screens** (and screen-like panels), the way real displays look. Scroll-driven motion runs through a spring so it glides rather than steps. Colour only ever comes from materials (aluminium, graphite glass, matte black PCB, gold pads) plus a single accent: **kapton orange**, the colour of flex cables.
+The page is **light throughout**, Apple/Stripe style: white chapters alternate with soft-grey (#f5f5f7) chapters, near-black type, and a lit wall (see "Ambient light" in §6) behind the watch and the phone. **Dark appears only on device screens** (and screen-like panels), the way real displays look. Scroll-driven motion runs through a spring so it glides rather than steps. Colour only ever comes from materials (aluminium, graphite glass, matte black PCB, gold pads) plus a single accent: **kapton orange**, the colour of flex cables.
 
 **Interaction Tier**: L3 — scroll-driven timelines, pinned chapters, exploded views
 **Dependencies**: framer-motion (already installed). No GSAP / Lenis: framer `useScroll` covers pin-scrub. WebGL: see Open decision in §7.
@@ -87,14 +87,17 @@ The page is **light throughout**, Apple/Stripe style: white chapters alternate w
 
 | Role | Font | Size | Weight | Width | Line Height | Letter Spacing |
 |------|------|------|--------|-------|-------------|----------------|
-| Hero H1 | Archivo | clamp(3.5rem, 7.5vw, 6.5rem) | 600 | 125% | 0.98 | -0.02em |
-| Section H2 | Archivo | clamp(2.25rem, 4.5vw, 3.75rem) | 600 | 118% | 1.04 | -0.015em |
-| H3 | Archivo | 1.5rem | 600 | 110% | 1.2 | -0.01em |
-| Body | Archivo | 1.0625rem (17px) | 400 | 100% | 1.55 | 0 |
-| Small / meta | Archivo | 0.875rem | 500 | 100% | 1.4 | 0 (sentence case) |
-| Spec / callout | JetBrains Mono | 0.625rem | 400–500 | — | 1.4 | 0.14em, uppercase (drawing convention) |
+| `text-display` | Archivo | clamp(3rem, min(10vw, 17svh), 9rem) | 600 | 125% | 1.04 | -0.02em |
+| `text-title` | Archivo | clamp(2rem, 4vw, 3.5rem) | 600 | 118% | 1.04 | -0.015em |
+| `text-2xl` | Archivo | 1.5rem (24px) | 600 | 110% | 1.2 | -0.01em |
+| `text-base` | Archivo | 1rem (16px) | 400 | 100% | 1.55 | 0 |
+| `text-sm` | Archivo or JetBrains Mono | 0.875rem (14px) | 400 to 600 | 100% | 1.4 | 0 |
+
+These five are the whole scale. Nothing on the page sits between two steps, and nothing is under 14px except text drawn
+inside a device screen.
 
 **Typography Rules:**
+- One lead per section. If a section has a number that matters, that number is the biggest thing in it (`text-display` or `text-title`) and the other facts drop to `text-base` or `text-sm`. Never a row of equal stats.
 - Width is the personality: headlines wide (118–125%), everything else normal. Never condense.
 - Headings weight 600; never 800+.
 - Uppercase only inside part callouts and spec rows (engineering-drawing convention). Navigation, labels and meta are sentence case.
@@ -112,8 +115,8 @@ The page is **light throughout**, Apple/Stripe style: white chapters alternate w
 ```css
 .btn {
   display: inline-flex; align-items: center; gap: 0.5rem;
-  min-height: 44px; padding: 0 1.25rem; border-radius: 980px;
-  font: 500 0.9375rem/1 var(--font-body);
+  min-height: 44px; padding: 0 1.5rem; border-radius: 10px;   /* one button shape everywhere, never a pill */
+  font: 500 1rem/1 var(--font-body);
   background: var(--text); color: var(--bg);
   border: 1px solid transparent;
   transition: transform .2s ease, background-color .2s ease, opacity .2s ease;
@@ -166,8 +169,8 @@ The page is **light throughout**, Apple/Stripe style: white chapters alternate w
 
 ### Tags / Badges
 ```css
-.tag { display: inline-flex; padding: 4px 10px; border-radius: 980px; border: 1px solid var(--border); font: 500 12px/1.2 var(--font-body); color: var(--text-secondary); }
-.badge-award { padding: 4px 10px; border-radius: 980px; background: var(--accent); color: var(--accent-ink); font: 600 11px/1.2 var(--font-body); }
+.tag { display: inline-flex; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); font: 500 14px/1.2 var(--font-body); color: var(--text-secondary); }
+.badge-award { padding: 4px 8px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); font: 600 14px/1.2 var(--font-body); }
 ```
 
 ### Part callout (exploded views)
@@ -188,7 +191,11 @@ The page is **light throughout**, Apple/Stripe style: white chapters alternate w
 
 **Radius Scale:** 4 (sm) · 6 (default) · 8 (md) · 10 (lg) · 14 (xl) · 18 (2xl) · 20–24 (product boxes, showcase) · 980px (pills). Scoped inside the prototype because the live site's theme uses 2rem/3rem for lg/xl.
 
-**Spacing Scale:** 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64 · 96 · 128
+**Spacing Scale (8-point grid):** 8 · 16 · 24 · 32 · 48 · 64 · 96 · 128. The one exception is a 4px half step between a label and its value.
+
+**Full bleed:** the hero canvas is the whole first screen. The project wall, the three wins, the Lunar chapter and every case study with a photo run edge to edge, with the title and lead number on glass. Text keeps the page margin.
+
+**Page order:** intro, experience, project wall, Lunar, wins, hardware, software, skills, book, contact. Work comes before the book, because the book repeats it.
 - Chapter (pinned) height: 100vh sticky inside a 250–850vh track
 - Component gap: 24px
 - Card internal padding: 20px
@@ -212,6 +219,12 @@ The page is **light throughout**, Apple/Stripe style: white chapters alternate w
 | Studio floor | blurred black ellipse under device, opacity .3–.55 | every device |
 | Key light | `radial-gradient(60% 55% at 70% 0%, rgba(255,255,255,.09), transparent 70%)` | dark chapter backgrounds |
 
+### Glass
+`.glass` is one sheet laid over imagery: the hero shelf, the project wall captions, the case-study numbers. Never on a plain page, never glass on glass. It turns solid white for `prefers-reduced-transparency`.
+
+### Ambient light
+The watch face shows the visitor's real time, so the room matches it. `ambient.ts` picks one of four lights from the same clock: dawn (5 to 9), day (9 to 16), golden (16 to 20), night (20 to 5). `data-light` on `<main>` sets the wall colours (`.scene` in prototype.css) and `LIGHTS` tints the 3D studio. Every wall keeps `--text` above 4.5:1.
+
 ## 7. Animation & Interaction
 
 **Motion Philosophy**: motion explains how the thing is built. Only `transform` and `opacity`; the device moves, the UI stays still.
@@ -232,7 +245,7 @@ framer-motion 12 (installed). `useScroll` + JS-mapped transforms (a `useMap` hel
 2. **Watch teardown**: layers peel top-first with stagger, callouts appear (pin-scrub, converge/scatter).
 3. **Phone teardown**: screws spin out, 8 layers explode, callouts float above the stack.
 4. **Inside the phone**: stack tilts to 40% and layers lift + dissolve one by one; copy swaps per discipline (left pin / right swap).
-5. **Laptop hinge**: lid opens from closed, screen powers on, one app window per role swaps on scroll (left pin / right swap).
+5. **Laptop hinge**: lid opens as the chapter scrolls in, then one window per employer swaps on scroll (left pin / right swap).
 6. **Lineup**: horizontal shelf scrub, front box lifts, filter tabs re-flow (component).
 - Section H2s and labels do **not** animate on their own: the scroll-driven devices are the motion. (Deliberate deviation from the web-design skill's six-text-animation rule, per the frontend-design review: one orchestrated moment lands better than scattered effects.)
 
@@ -271,7 +284,7 @@ a, button, [role="button"] { transition: color .2s, background-color .2s, border
 - Show detailed content full-size beside the device, never only on its tiny screen.
 - Keep one accent colour, used for interaction and callouts only.
 - Alternate white and soft-grey chapters; never a black page background.
-- Label every exploded part with a code, name and spec.
+- Leave the exploded parts unlabelled: the copy names the layers.
 - Verify every chapter at 1440, 1100, 768 and 390px wide.
 
 ### Don't

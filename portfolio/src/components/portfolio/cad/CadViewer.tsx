@@ -7,13 +7,13 @@ import { CAD_SETS } from "./cadModels";
 
 const CadScene = dynamic(() => import("./CadScene"), { ssr: false, loading: () => <Status text="Loading the 3D model" /> });
 
-const WRAP = "mx-auto w-full max-w-[1352px] px-5 md:px-10 xl:px-16";
+const WRAP = "mx-auto w-full max-w-[1480px] px-6 md:px-10 xl:px-16";
 const CTRL =
-  "inline-flex min-h-[44px] items-center justify-center gap-2 border px-4 text-[14px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-on-light)]";
+  "inline-flex min-h-[44px] items-center justify-center gap-2 border px-4 text-sm transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-on-light)]";
 
 function Status({ text }: { text: string }) {
   return (
-    <div className="absolute inset-0 grid place-items-center text-[14px] text-[var(--text-secondary)]" role="status">
+    <div className="absolute inset-0 grid place-items-center text-sm text-[var(--text-secondary)]" role="status">
       {text}
     </div>
   );
@@ -66,10 +66,10 @@ export default function CadViewer({ id, title }: { id: string; title: string }) 
     <section aria-labelledby="cad-heading" className={`${WRAP} mt-20 md:mt-28`}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-[60ch]">
-          <h2 id="cad-heading" className="text-balance text-[clamp(2rem,4vw,3.25rem)]">
+          <h2 id="cad-heading" className="text-balance text-title">
             {set.title}
           </h2>
-          <p className="mt-4 text-pretty text-[17px] leading-[1.6] text-[var(--text-secondary)]">{set.intro}</p>
+          <p className="mt-4 text-pretty text-base leading-[1.6] text-[var(--text-secondary)]">{set.intro}</p>
         </div>
         {set.models.length > 1 && (
           <div role="group" aria-label="Model" className="flex">
@@ -106,7 +106,7 @@ export default function CadViewer({ id, title }: { id: string; title: string }) 
           ) : (
             <Status text="The 3D model loads as you scroll" />
           )}
-          <p aria-live="polite" className="pointer-events-none absolute left-4 top-4 min-h-[1.5em] text-[13px] font-medium text-[var(--text)]">
+          <p aria-live="polite" className="pointer-events-none absolute left-4 top-4 min-h-[1.5em] text-sm font-medium text-[var(--text)]">
             {shown ?? ""}
           </p>
           <button
@@ -120,9 +120,9 @@ export default function CadViewer({ id, title }: { id: string; title: string }) 
         </div>
 
         <div>
-          <label htmlFor={sliderId} className="flex items-baseline justify-between text-[15px] font-medium text-[var(--text)]">
+          <label htmlFor={sliderId} className="flex items-baseline justify-between text-base font-medium text-[var(--text)]">
             Exploded view
-            <span className="text-[13px] font-normal tabular-nums text-[var(--text-tertiary)]">{Math.round(explode * 100)}%</span>
+            <span className="text-sm font-normal tabular-nums text-[var(--text-tertiary)]">{Math.round(explode * 100)}%</span>
           </label>
           <input
             id={sliderId}
@@ -132,10 +132,10 @@ export default function CadViewer({ id, title }: { id: string; title: string }) 
             step={0.01}
             value={explode}
             onChange={(e) => setExplode(Number(e.target.value))}
-            className="mt-3 h-11 w-full cursor-pointer accent-[var(--accent-on-light)]"
+            className="mt-4 h-11 w-full cursor-pointer accent-[var(--accent-on-light)]"
           />
 
-          <h3 className="mt-6 text-[15px] font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Parts</h3>
+          <h3 className="mt-6 text-base font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Parts</h3>
           <ul className="mt-2 border-t border-[var(--border)]">
             {model.groups.map((g) => {
               const on = active === g.key;
@@ -147,11 +147,11 @@ export default function CadViewer({ id, title }: { id: string; title: string }) 
                     onClick={() => setActive(on ? null : g.key)}
                     onMouseEnter={() => setHover(g.key)}
                     onMouseLeave={() => setHover(null)}
-                    className="flex min-h-[44px] w-full items-center gap-3 text-left text-[15px] text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-on-light)]"
+                    className="flex min-h-[44px] w-full items-center gap-4 text-left text-base text-[var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-on-light)]"
                   >
                     <span aria-hidden className={`h-2.5 w-2.5 shrink-0 border ${on ? "border-[var(--accent)] bg-[var(--accent)]" : "border-[var(--text-tertiary)]"}`} />
                     <span className="flex-1">{g.label}</span>
-                    {on && <span className="text-[13px] text-[var(--accent-on-light)]">Highlighted</span>}
+                    {on && <span className="text-sm text-[var(--accent-on-light)]">Highlighted</span>}
                   </button>
                 </li>
               );

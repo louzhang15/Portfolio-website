@@ -12,7 +12,7 @@ import { btnGhostLight, btnPrimaryLight, useSmoothProgress, useReducedMotionSafe
 /** Pages flip inside this window of the chapter's own scroll track. */
 const PAGES = [0.08, 0.96];
 /** Share of each spread's scroll the book rests open on it, flat and readable, before the next sheet turns. */
-const HOLD = 0.4;
+const HOLD = 0.6;
 /** Room around the book for its tilt and shadow, in model px. */
 const PAD_X = 32;
 const PAD_Y = 56;
@@ -80,7 +80,7 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
       ol.scrollTo({ top: (top + bottom - ol.clientHeight) / 2, behavior: "smooth" });
   }, [first, last]);
   return (
-    <ol ref={list} className="relative mt-2.5 max-h-[36svh] space-y-0.5 overflow-y-auto py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_14px,#000_calc(100%-14px),transparent)]">
+    <ol ref={list} className="relative mt-2 max-h-[36svh] space-y-1 overflow-y-auto py-2 [mask-image:linear-gradient(to_bottom,transparent,#000_14px,#000_calc(100%-14px),transparent)]">
       {PAGE_TITLES.map((t, i) => {
         const on = active.includes(i);
         return (
@@ -88,13 +88,13 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
             <button
               onClick={() => onPick(i)}
               aria-current={on}
-              className="flex min-h-11 w-full max-w-[26rem] items-baseline gap-4 rounded-lg px-3 py-2.5 text-left text-[15px] leading-snug transition-colors hover:bg-[var(--surface-light)]"
+              className="flex min-h-11 w-full max-w-[26rem] items-baseline gap-4 rounded-lg px-4 py-2 text-left text-base leading-snug transition-colors hover:bg-[var(--surface-light)]"
               style={{
                 color: on ? "var(--text-on-light)" : "var(--text-on-light-secondary)",
                 background: on ? "var(--surface-light)" : undefined,
               }}
             >
-              <span className="w-5 shrink-0 font-mono text-xs tabular-nums" style={{ color: on ? "var(--accent-on-light)" : undefined }}>
+              <span className="w-5 shrink-0 font-mono text-sm tabular-nums" style={{ color: on ? "var(--accent-on-light)" : undefined }}>
                 {i + 1}
               </span>
               <span className={on ? "font-medium" : undefined}>{t}</span>
@@ -109,13 +109,13 @@ function PageList({ active, onPick }: { active: number[]; onPick: (i: number) =>
 function Intro() {
   return (
     <>
-      <h2 className="reveal-heading text-[clamp(1.85rem,3.1vw,3.25rem)] text-[var(--text-on-light)]">
+      <h2 className="reveal-heading text-title text-[var(--text-on-light)]">
 <span className="block">Engineering portfolio</span>
 </h2>
-      <p className="mt-3 max-w-[30rem] text-[1.0625rem] leading-[1.5] text-[var(--text-on-light-secondary)]">
-        A 15-page PDF covering the Interactive Robot, the Lunar Transport System, Nursie and the Reforestation Robot. Each project also has its own case study further down.
+      <p className="mt-4 max-w-[30rem] text-base leading-[1.5] text-[var(--text-on-light-secondary)]">
+        A 15-page PDF covering the Interactive Robot, the Lunar Transport System, Nursie and the Reforestation Robot. Each project also has its own case study.
       </p>
-      <div className="mt-5 flex flex-wrap gap-3">
+      <div className="mt-6 flex flex-wrap gap-4">
         <MagneticPull>
           <a className={btnPrimaryLight} href={fullPortfolioDocument.href} target="_blank" rel="noopener noreferrer">
             Open the PDF
@@ -141,9 +141,9 @@ function StaticDeck({ id }: { id: string }) {
         <Intro />
         <a
           href="#chapter-projects"
-          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
+          className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
         >
-          Scroll down for projects ↓
+          See the projects
         </a>
         <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {fullPortfolioPages.map((src, i) => (
@@ -202,9 +202,9 @@ function PinnedDeck({ id }: { id: string }) {
   };
 
   return (
-    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative border-t border-[var(--border-light)]" style={{ height: `${110 + SPREADS * 45}svh` }}>
-      <div className="sticky top-0 flex h-[100svh] items-start overflow-hidden pb-5 pt-16 md:items-center md:pb-6 md:pt-14">
-        <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-10 lg:grid-cols-[minmax(20rem,0.5fr)_minmax(0,1.5fr)] lg:gap-12">
+    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="light relative border-t border-[var(--border-light)]" style={{ height: `${110 + SPREADS * 30}svh` }}>
+      <div className="sticky top-0 flex h-[100svh] items-start overflow-hidden pb-6 pt-16 md:items-center md:pb-6 md:pt-16">
+        <div className="relative mx-auto grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-6 px-6 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)] md:gap-10 lg:grid-cols-[minmax(26rem,0.5fr)_minmax(0,1.5fr)] lg:gap-12">
           <div className="@container order-2 min-w-0 md:order-1">
             <Intro />
             <div className="tall-only hidden lg:block">
@@ -214,7 +214,7 @@ function PinnedDeck({ id }: { id: string }) {
               {caption(visible)}
             </p>
             {/* a link to the page, so the global PDF overlay opens it there (and no-JS opens the file at that page) */}
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-2.5">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 lg:mt-2">
               <a
                 href={portfolioPdfPage((visible[0] ?? 0) + 1)}
                 className="link inline-flex min-h-11 items-center text-sm font-medium"
@@ -230,7 +230,7 @@ function PinnedDeck({ id }: { id: string }) {
                   href="#chapter-projects"
                   className="inline-flex min-h-11 items-center text-sm font-medium text-[var(--text-on-light-secondary)] underline-offset-4 transition-colors hover:text-[var(--text-on-light)] hover:underline"
                 >
-                  Scroll to projects
+                  See the projects
                 </a>
               )}
             </div>

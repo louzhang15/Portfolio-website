@@ -27,15 +27,15 @@ function StaticProjects({ id, groups, title, intro, canvasHref }: Props) {
       <div className="mx-auto max-w-[1352px]">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+            <h2 className="reveal-heading text-title">
               <span className="block">{title}</span>
             </h2>
-            <p className="mt-3 max-w-[34rem] text-[1.0625rem] text-[var(--text-on-light-secondary)]">{intro}</p>
+            <p className="mt-4 max-w-[34rem] text-base text-[var(--text-on-light-secondary)]">{intro}</p>
           </div>
           {groups.length === 1 && canvasHref && (
             <Link
               href={canvasHref}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-4 text-sm font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
             >
               Project canvas
             </Link>
@@ -44,7 +44,7 @@ function StaticProjects({ id, groups, title, intro, canvasHref }: Props) {
         {groups.map((g) => (
           <div key={g} className="mt-16">
             <h3 className="text-2xl">{g}</h3>
-            <div className="mt-8 space-y-14">
+            <div className="mt-8 space-y-16">
               {filterList(g, groups).map((item) => (
                 <article key={item.id} className="grid gap-8 lg:grid-cols-2">
                   <Detail item={item} />
@@ -114,25 +114,25 @@ function PinnedProjects({ id, groups, title, intro, canvasHref }: Props) {
       className="light relative border-t border-[var(--border-light)]"
       style={{ height: `${100 + n * VH_PER_PROJECT}svh` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-start overflow-hidden pb-4 pt-[72px] md:justify-center">
-        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-end justify-between gap-x-3 gap-y-2 px-6 md:px-10 xl:px-16">
+        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-end justify-between gap-x-4 gap-y-2 px-6 md:px-10 xl:px-16">
           <div>
-            <h2 className="reveal-heading text-[clamp(2rem,4.5vw,3.75rem)]">
+            <h2 className="reveal-heading text-title">
 <span className="block">{title}</span>
 </h2>
-            <p className="xtall-only mt-1 hidden max-w-[34rem] text-[15px] text-[var(--text-on-light-secondary)] sm:block">{intro}</p>
+            <p className="xtall-only mt-1 hidden max-w-[34rem] text-base text-[var(--text-on-light-secondary)] sm:block">{intro}</p>
           </div>
           {groups.length > 1 ? (
             <Filters options={groups} value={filter} onChange={changeFilter} />
           ) : canvasHref ? (
             <Link
               href={canvasHref}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-3.5 text-[13px] font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
+              className="inline-flex min-h-11 items-center gap-2 rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] px-4 text-sm font-medium text-[var(--text-on-light)] transition-colors hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-hover)]"
             >
               Project canvas
             </Link>
           ) : null}
         </div>
-        <div className="mx-auto mt-3 grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-4 px-6 md:px-10 xl:px-16 md:mt-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-8 lg:gap-12">
+        <div className="mx-auto mt-4 grid w-full max-w-[1480px] grid-cols-[minmax(0,1fr)] items-center gap-4 px-6 md:px-10 xl:px-16 md:mt-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-8 lg:gap-12">
           {/* every project's copy is stacked in one grid cell, so the block is always as tall as the tallest one
               and the rail below never moves when the project changes */}
           <div className="relative order-2 grid grid-cols-[minmax(0,1fr)] md:order-1">
@@ -167,7 +167,7 @@ function PinnedProjects({ id, groups, title, intro, canvasHref }: Props) {
             })}
           </div>
         </div>
-        <div className="phone-roomy-only mx-auto mt-3 w-full max-w-[1480px] px-6 md:px-10 xl:px-16 md:mt-6">
+        <div className="phone-roomy-only mx-auto mt-4 w-full max-w-[1480px] px-6 md:px-10 xl:px-16 md:mt-6">
           <Rail list={list} active={active} onPick={pick} />
         </div>
       </div>

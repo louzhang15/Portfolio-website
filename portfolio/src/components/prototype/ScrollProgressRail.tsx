@@ -442,7 +442,7 @@ export default function ScrollProgressRail({
               }
             />
             {dragging && (
-              <span className="absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--mat-graphite)] px-2.5 py-1 text-[11px] font-medium tracking-wide text-[var(--mat-alu-hi)] shadow-sm">
+              <span className="absolute left-full top-1/2 ml-2 -translate-y-1/2 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--mat-graphite)] px-2 py-1 text-sm font-medium tracking-wide text-[var(--mat-alu-hi)] shadow-sm">
                 {currentLabel}
               </span>
             )}
@@ -471,7 +471,7 @@ export default function ScrollProgressRail({
                   className={
                     dragging
                       ? "hidden"
-                      : "pointer-events-none absolute left-full ml-2 -translate-x-1 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--mat-graphite)] px-2.5 py-1 text-[11px] font-medium tracking-wide text-[var(--mat-alu-hi)] opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                      : "pointer-events-none absolute left-full ml-2 -translate-x-1 whitespace-nowrap rounded-[var(--radius-md)] bg-[var(--mat-graphite)] px-2 py-1 text-sm font-medium tracking-wide text-[var(--mat-alu-hi)] opacity-0 shadow-sm transition-[opacity,transform] duration-150 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
                   }
                 >
                   {c.label}
@@ -483,7 +483,7 @@ export default function ScrollProgressRail({
 
         <span
           key={active}
-          className="scroll-rail-label absolute left-1/2 top-full mt-4 -translate-x-1/2 select-none whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]"
+          className="scroll-rail-label absolute left-1/2 top-full mt-4 -translate-x-1/2 select-none whitespace-nowrap font-mono text-sm font-medium uppercase tracking-[0.16em] text-[var(--text-secondary)]"
         >
           {shortLabel(currentLabel)}
         </span>

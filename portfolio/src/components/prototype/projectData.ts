@@ -75,9 +75,9 @@ export const allProjects: ProjectItem[] = [
 ];
 
 /** Hackathon results, from the project data already on the site. */
-export const WINS = [
+export const WINS: { event: string; prize: string; sponsor?: string; project: string; slug: string; image?: string; date: string }[] = [
   { event: "HackHarvard 2026", prize: "1st place, Best Data-Driven Agent", sponsor: "Chalk Prize", project: "Trace", slug: "trace", date: "Oct. 2026" },
-  { event: "ConUHacks X", prize: "Best Use of ElevenLabs", project: "Nursie", slug: "nursie", date: "Jan. 2026" },
+  { event: "ConUHacks X", prize: "Best Use of ElevenLabs", project: "Nursie", slug: "nursie", image: "/media/nursie/mmwave-radar.webp", date: "Jan. 2026" },
   { event: "RoboHacks 2025", prize: "Unexpected Expedition Award", sponsor: "5th overall", project: "Reforestation Robot", slug: "reforestation-robot", date: "Feb. 2025" },
 ];
 

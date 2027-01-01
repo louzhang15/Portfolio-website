@@ -43,13 +43,13 @@ export function openCommandPalette() {
 
 const SECTION_ITEMS: PaletteItem[] = [
   { id: "sec-intro", group: "Sections", title: "Intro", subtitle: "Hero overview & 3D watch", badge: "Section", keywords: "top home hero watch", kind: "hash", href: "/#chapter-intro" },
-  { id: "sec-deck", group: "Sections", title: "Portfolio Book", subtitle: "15-page flipbook & PDF", badge: "Section", keywords: "pdf book resume flipbook", kind: "hash", href: "/#chapter-deck" },
   { id: "sec-exp", group: "Sections", title: "Experience", subtitle: "Tesla, Lockheed Martin, City of Montréal", badge: "Section", keywords: "work internships career laptop", kind: "hash", href: "/#chapter-experience" },
-  { id: "sec-wins", group: "Sections", title: "Wins & Recognition", subtitle: "HackHarvard, ConUHacks X, RoboHacks", badge: "Section", keywords: "awards prizes scholarships", kind: "hash", href: "/#chapter-wins" },
   { id: "sec-lunar", group: "Sections", title: "Lunar Transport", subtitle: "Canadian Space Agency LEAP showcase", badge: "Section", keywords: "csa moon leap tube cutaway", kind: "hash", href: "/#chapter-lunar" },
-  { id: "sec-skills", group: "Sections", title: "Skills", subtitle: "CAD, FEA, embedded, software", badge: "Section", keywords: "tools stack catia solidworks phone", kind: "hash", href: "/#chapter-skills" },
+  { id: "sec-wins", group: "Sections", title: "Wins & Recognition", subtitle: "HackHarvard, ConUHacks X, RoboHacks", badge: "Section", keywords: "awards prizes scholarships", kind: "hash", href: "/#chapter-wins" },
   { id: "sec-hw", group: "Sections", title: "Hardware Projects", subtitle: "Robotics, CAD, mechanisms & PCB", badge: "Section", keywords: "mechanical hardware robotics", kind: "hash", href: "/#chapter-projects" },
   { id: "sec-sw", group: "Sections", title: "Software Projects", subtitle: "AI agents, web apps & extensions", badge: "Section", keywords: "code ai web software", kind: "hash", href: "/#chapter-software" },
+  { id: "sec-skills", group: "Sections", title: "Skills", subtitle: "CAD, FEA, embedded, software", badge: "Section", keywords: "tools stack catia solidworks phone", kind: "hash", href: "/#chapter-skills" },
+  { id: "sec-deck", group: "Sections", title: "Portfolio Book", subtitle: "15-page flipbook & PDF", badge: "Section", keywords: "pdf book resume flipbook", kind: "hash", href: "/#chapter-deck" },
   { id: "sec-contact", group: "Sections", title: "Contact", subtitle: CONTACT.email, badge: "Section", keywords: "email linkedin github reach out", kind: "hash", href: "/#contact" },
 ];
 

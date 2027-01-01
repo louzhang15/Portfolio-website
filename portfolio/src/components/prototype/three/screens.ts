@@ -330,7 +330,7 @@ export function drawLaptop(
   ctx.font = `500 28px ${DISPLAY}`;
   if (!compact) ctx.fillText(`${jobs.length} roles`, W - 32, 45);
 
-  // windows, back to front: one big, simple card per role (logo, company, role, three tools, dates)
+  // windows, back to front: one per role
   const WW = 1120;
   const WH = 600;
   const order = jobs
@@ -385,66 +385,21 @@ export function drawLaptop(
       : /montreal/i.test(job.image)
       ? "#ff0000"
       : t["--surface-light"];
-    if (compact) {
-      // phones: the role's details sit under the laptop, so the screen shows only the logo and company, large
-      drawLogoTile(ctx, logo, (WW - 560) / 2, 104, 560, 300, tileBg);
-      ctx.textAlign = "center";
-      ctx.fillStyle = t["--text"];
-      fitFont(ctx, company(job), WW - 96, 700, 120, DISPLAY, 64);
-      ctx.fillText(company(job), WW / 2, 530);
-      ctx.restore();
-      continue;
-    }
-    // logos are mostly wide wordmarks: a landscape tile shows them at a readable size instead of a sliver
-    const LW = 210;
-    const LH = 150;
-    const LY = 108;
-    drawLogoTile(ctx, logo, 48, LY, LW, LH, tileBg);
-    const tx0 = 48 + LW + 36;
-    ctx.fillStyle = t["--text"];
-    fitFont(ctx, job.title, WW - tx0 - 48, 600, 72, DISPLAY, 40);
-    ctx.fillText(job.title, tx0, LY + 64);
-    ctx.fillStyle = t["--text-secondary"];
-    ctx.font = `400 38px ${DISPLAY}`;
-    wrapText(ctx, job.subtitle, WW - tx0 - 48)
-      .slice(0, 2)
-      .forEach((line, i) => ctx.fillText(line, tx0, LY + 120 + i * 46));
-    // tags wrap onto a second row rather than dropping one
-    let cx = 48;
-    let cy = 330;
-    ctx.font = `500 34px ${DISPLAY}`;
-    ctx.lineWidth = 2.5;
-    for (const skill of job.skills.slice(0, 3)) {
-      const w = ctx.measureText(skill).width + 48;
-      if (cx + w > WW - 48) {
-        if (cy > 330) break;
-        cx = 48;
-        cy += 80;
-      }
-      rr(ctx, cx, cy, w, 66, 33);
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.stroke();
-      ctx.fillStyle = t["--text"];
-      ctx.fillText(skill, cx + 24, cy + 45);
-      cx += w + 16;
-    }
-    ctx.textAlign = "left";
-    ctx.fillStyle = t["--text-secondary"];
-    ctx.font = `500 36px ${MONO}`;
-    ctx.fillText(job.date, 48, WH - 52);
+    // the role itself is set beside the laptop: the window carries the employer's mark, edge to edge
+    drawLogoTile(ctx, logo, 0, 68, WW, WH - 68, tileBg);
     ctx.restore();
   }
   ctx.globalAlpha = 1;
 }
 
-/** A rounded tile with a logo fitted inside it. */
+/** A window's body: the logo's own ground with the logo fitted inside it. */
 function drawLogoTile(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | undefined, x: number, y: number, w: number, h: number, fill: string) {
-  rr(ctx, x, y, w, h, 24);
+  rr(ctx, x, y, w, h, [0, 0, 22, 22]);
   ctx.fillStyle = fill;
   ctx.fill();
   if (!logo?.complete || !logo.naturalWidth) return;
   ctx.save();
-  rr(ctx, x, y, w, h, 24);
+  rr(ctx, x, y, w, h, [0, 0, 22, 22]);
   ctx.clip();
   const r = Math.min(w / logo.naturalWidth, h / logo.naturalHeight);
   const lw = logo.naturalWidth * r;

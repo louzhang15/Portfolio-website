@@ -2,8 +2,11 @@
 
 import { motion, useMotionTemplate, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useMap } from "./devices";
+import MagneticPull from "./MagneticPull";
+import { LUNAR_PROJECT_HREF } from "./projectData";
 
 /** `note` is a small factual line under the copy (no eyebrows above headings: DESIGN.md §3). */
 export type Beat = {
@@ -13,10 +16,6 @@ export type Beat = {
   body: string;
   tools?: string[];
   note?: string;
-  /** a row of real company logos, read faster than a sentence of names */
-  logos?: boolean;
-  status?: string;
-  actions?: ReactNode;
   pad?: number;
 };
 
@@ -35,7 +34,7 @@ export const withPads = (timeline: Beat[]): Beat[] =>
 /** The page's one orchestrated load moment: the name rises word by word. */
 export function HeroName({ text }: { text: string }) {
   return (
-    <h1 className="text-[clamp(2.75rem,7.5vw,7.5rem)] text-[var(--text)]">
+    <h1 className="hero-name text-display text-[var(--text)]">
       {text.split(" ").map((w, i) => (
         <span key={w} className="word-mask mr-[0.22em]">
           <span style={{ animationDelay: `${150 + i * 90}ms` }}>{w}</span>
@@ -59,7 +58,7 @@ export function useHiddenBelow(value: MotionValue<number>, threshold = 0.05) {
 export const AVAILABILITY = "Open to 2027 internship opportunities";
 export function OpenTo({ text = AVAILABILITY, className = "" }: { text?: string; className?: string }) {
   return (
-    <p className={`w-fit text-[14px] font-medium text-[var(--text-secondary)] ${className}`}>
+    <p className={`w-fit text-sm font-medium text-[var(--text-secondary)] ${className}`}>
       {text}
     </p>
   );
@@ -73,21 +72,16 @@ const INTERNSHIPS = [
 
 export function InternLogos({ className = "" }: { className?: string }) {
   return (
-    <div className={`intro-internships w-full max-w-[26rem] ${className}`}>
-      <p className="mb-1.5 text-xs font-semibold text-[var(--text-secondary)]">Interned at</p>
-      <ul role="list" className="grid grid-cols-3 gap-2">
+    <div className={className}>
+      <p className="text-sm text-[var(--text)]">Interned at</p>
+      <ul role="list" className="mt-2 grid grid-cols-3 gap-2">
         {INTERNSHIPS.map((c) => (
           <li key={c.slug}>
-            <a
-              href={`/portfolio/${c.slug}`}
-              className="group flex h-full min-h-11 flex-col overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-hover)]"
-            >
-              <span className="intro-internship-mark block h-8 overflow-hidden sm:h-12" style={{ background: c.bg }}>
+            <a href={`/portfolio/${c.slug}`} className="group block text-sm font-semibold leading-tight text-[var(--text)]">
+              <span className="block h-10 overflow-hidden rounded-[8px] shadow-[0_8px_16px_-8px_rgba(0,0,0,0.5)] sm:h-12" style={{ background: c.bg }}>
                 <Image src={c.src} alt="" width={c.width} height={c.height} sizes="180px" className="h-full w-full object-contain" style={{ scale: c.scale }} />
               </span>
-              <span className="flex flex-1 items-center justify-center px-1 py-1 text-center text-xs font-semibold leading-tight text-[var(--text)] group-hover:underline">
-                {c.name}
-              </span>
+              <span className="mt-2 block group-hover:underline">{c.name}</span>
             </a>
           </li>
         ))}
@@ -96,7 +90,54 @@ export function InternLogos({ className = "" }: { className?: string }) {
   );
 }
 
-export function BeatCopy({ progress, beat, hero }: { progress: MotionValue<number>; beat: Beat; hero?: boolean }) {
+const HACKATHON_WINS = [
+  ["HackHarvard 2026", "/portfolio/trace"],
+  ["ConUHacks X", "/portfolio/nursie"],
+  ["RoboHacks 2025", "/portfolio/reforestation-robot"],
+];
+
+export const HERO_BODY = "Mechanical engineering student at Polytechnique Montréal. I design hardware and write the software that runs on it.";
+export function HeroActions() {
+  return (
+    <>
+      <MagneticPull>
+        <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
+          Lunar case study
+        </Link>
+      </MagneticPull>
+      <a className={btnGhostDark} href="#chapter-deck">
+        Portfolio book
+      </a>
+    </>
+  );
+}
+
+/** The facts a recruiter scans for, on one sheet of glass laid over the scene. */
+export function HeroShelf() {
+  return (
+    <div className="glass hero-shelf grid gap-4 p-4 sm:p-6 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,3fr)] md:gap-8">
+      <InternLogos />
+      <div className="max-md:hidden">
+        <p className="text-sm text-[var(--text)]">Hackathon wins</p>
+        <ul role="list" className="mt-2 text-base font-semibold text-[var(--text)]">
+          {HACKATHON_WINS.map(([name, href]) => (
+            <li key={name}>
+              <Link href={href} className="inline-flex min-h-6 items-center hover:underline">
+                {name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p className="text-sm text-[var(--text)] max-md:hidden">Availability</p>
+        <p className="text-base font-semibold leading-6 text-[var(--text)] md:mt-2">{AVAILABILITY}</p>
+      </div>
+    </div>
+  );
+}
+
+export function BeatCopy({ progress, beat }: { progress: MotionValue<number>; beat: Beat }) {
   const pad = beat.pad ?? 0.03;
   const range = [Math.max(0, beat.start - pad), beat.start, beat.end, Math.min(1, beat.end + pad)];
   const first = beat.start === 0;
@@ -115,20 +156,16 @@ export function BeatCopy({ progress, beat, hero }: { progress: MotionValue<numbe
       style={{ opacity, y }}
       aria-hidden={hidden || undefined}
       inert={hidden}
-      className={`absolute inset-0 flex flex-col justify-center ${hero ? "intro-hero-copy" : ""}`}
+      className="absolute inset-0 flex flex-col justify-center"
     >
-      {hero ? (
-        <HeroName text={beat.title} />
-      ) : (
-        <h2 className="reveal-mask text-[clamp(2.25rem,4.5vw,3.75rem)] text-[var(--text)]">
-          <motion.span className="block" style={{ y: riseY }}>
-            {beat.title}
-          </motion.span>
-        </h2>
-      )}
-      <p className="mt-3 max-w-[34rem] text-base leading-[1.55] sm:mt-5 text-[var(--text-secondary)] sm:text-lg 2xl:max-w-[40rem] 2xl:text-xl">{beat.body}</p>
+      <h2 className="reveal-mask text-title text-[var(--text)]">
+        <motion.span className="block" style={{ y: riseY }}>
+          {beat.title}
+        </motion.span>
+      </h2>
+      <p className="mt-4 max-w-[34rem] text-base leading-[1.55] sm:mt-6 text-[var(--text-secondary)] 2xl:max-w-[40rem] 2xl:text-2xl">{beat.body}</p>
       {beat.tools && (
-        <div className="mt-4 flex max-w-md flex-wrap gap-1.5 sm:mt-5">
+        <div className="mt-4 flex max-w-md flex-wrap gap-2 sm:mt-6">
           {beat.tools.map((t) => (
             <span key={t} className="tag">
               {t}
@@ -136,10 +173,7 @@ export function BeatCopy({ progress, beat, hero }: { progress: MotionValue<numbe
           ))}
         </div>
       )}
-      {beat.logos && <InternLogos className="mt-3 sm:mt-5" />}
-      {beat.note && <p className="phone-tall-only mt-3 max-w-[34rem] sm:mt-4 text-sm text-[var(--text-tertiary)] 2xl:max-w-[40rem] 2xl:text-base">{beat.note}</p>}
-      {beat.status && <OpenTo text={beat.status} className="mt-3 sm:mt-4" />}
-      {beat.actions && <div className="intro-hero-actions mt-5 flex flex-wrap gap-3 sm:mt-7">{beat.actions}</div>}
+      {beat.note && <p className="phone-tall-only mt-4 max-w-[34rem] sm:mt-4 text-sm text-[var(--text-tertiary)] 2xl:max-w-[40rem] 2xl:text-base">{beat.note}</p>}
     </motion.div>
   );
 }
@@ -173,33 +207,20 @@ export function Fit({ w, h, max = 1, children }: { w: number; h: number; max?: n
   );
 }
 
-/** Pinned dark stage shared by the watch and phone chapters: key light, copy left, device right. */
+/** Pinned stage of the phone chapter: the lit wall, copy left, device right. */
 export function DeviceStage({
   copy,
   device,
-  overlay,
-  backdrop,
   shadow,
 }: {
   copy: ReactNode;
   device: ReactNode;
-  overlay?: ReactNode;
-  /** drawn over the studio wash and under the copy and device */
-  backdrop?: ReactNode;
   shadow?: MotionValue<number>;
 }) {
   return (
     <div className="sticky top-0 h-[100svh] overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{
-          // soft studio wash: a warm key from the accent, a cool fill opposite (Stripe/Apple-style, very low contrast)
-          background:
-            "radial-gradient(55% 60% at 75% 10%,rgba(var(--accent-rgb),0.09),transparent 70%),radial-gradient(45% 55% at 10% 90%,rgba(96,120,160,0.08),transparent 70%)",
-        }}
-      />
-      {backdrop}
-      <div className="device-stage-layout relative mx-auto grid h-full max-w-[1480px] grid-rows-[minmax(0,1fr)_auto] items-center gap-2 px-6 pb-5 pt-16 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-1 md:gap-8 md:pb-6">
+      <div aria-hidden className="scene absolute inset-0" />
+      <div className="device-stage-layout relative mx-auto grid h-full max-w-[1480px] grid-rows-[minmax(0,1fr)_auto] items-center gap-2 px-6 pb-6 pt-16 md:px-10 xl:px-16 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] md:grid-rows-1 md:gap-8 md:pb-6">
         <div className="device-stage-copy relative order-2 h-[min(390px,56svh)] md:order-1 md:h-[400px] 2xl:h-[480px]">{copy}</div>
         <div className="device-stage-visual relative order-1 flex h-full min-h-0 items-center justify-center md:order-2 md:-mb-6">
           <motion.div
@@ -209,7 +230,6 @@ export function DeviceStage({
           {device}
         </div>
       </div>
-      {overlay}
     </div>
   );
 }
@@ -337,7 +357,7 @@ export const useReducedMotionSafe = () =>
 
 /** Buttons (DESIGN.md §4). */
 export const btn =
-  "inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-[15px] font-medium transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98]";
+  "inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-4 text-base sm:px-6 font-medium transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98]";
 export const btnPrimaryDark = `${btn} hero-glass-action hero-glass-primary`;
 export const btnGhostDark = `${btn} hero-glass-action hero-glass-secondary`;
 export const btnPrimaryLight = `${btn} bg-[var(--text-on-light)] text-[var(--bg-light)] hover:bg-[var(--mat-graphite)]`;
@@ -436,7 +456,7 @@ export function HeroBlueprint({ progress }: { progress: MotionValue<number> }) {
       <div ref={ref} className="hero-blueprint absolute inset-0" />
       <div
         ref={coordRef}
-        className="pointer-events-none absolute bottom-6 right-8 hidden font-mono text-[11px] tabular-nums tracking-[0.12em] text-[var(--text-tertiary)] transition-opacity duration-300 lg:block"
+        className="pointer-events-none absolute bottom-6 right-8 hidden font-mono text-sm tabular-nums tracking-[0.12em] text-[var(--text-tertiary)] transition-opacity duration-300 lg:block"
         style={{ opacity: 0 }}
       />
     </motion.div>

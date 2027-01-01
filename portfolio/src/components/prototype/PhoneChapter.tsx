@@ -31,25 +31,21 @@ const disciplines: Omit<Beat, "start" | "end">[] = [
     title: "Software.",
     body: "What runs on the screen.",
     tools: ["Python", "TypeScript", "React", "Next.js", "LLM agents", "SQL"],
-    note: "Layers 1 and 2: cover glass and display",
   },
   {
     title: "Mechanical design.",
     body: "The structure that holds it all together.",
     tools: ["SolidWorks", "CATIA V5", "GD&T", "DFM / DFA", "FEA (Ansys)"],
-    note: "Layers 3 and 4: frame and midframe",
   },
   {
     title: "Electronics.",
     body: "Boards, sensors and the firmware on them.",
     tools: ["Arduino", "ESP32", "Raspberry Pi", "ROS 2", "PLC / HMI"],
-    note: "Layers 5 and 6: logic board and cell",
   },
   {
     title: "Manufacturing.",
     body: "Getting it built at volume, and fixing it when it isn't.",
     tools: ["CNC machining", "Root-cause analysis", "Equipment design"],
-    note: "Layers 7 and 8: cameras and back glass",
   },
 ];
 
@@ -76,7 +72,7 @@ const beats = withPads([
     start: 0.93,
     end: 1,
     title: "Assembled.",
-    body: "Every icon is a tool I use. Next, where I've used them.",
+    body: "Every icon is a tool I use.",
   },
 ]);
 
@@ -96,7 +92,7 @@ export default function PhoneChapter({ id }: { id: string }) {
   const codeOn = useMap(p, T.code, [0, 1, 1, 0]);
 
   return (
-    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="white relative h-[440svh]">
+    <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="white relative h-[320svh]">
       <DeviceStage
         shadow={shadow}
         copy={beats.map((b) => (

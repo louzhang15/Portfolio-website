@@ -6,6 +6,10 @@
 
 /* ── Tailwind v4 Theme (CSS-first config) ── */
 @theme {
+  /* Type scale of the homepage and case studies (DESIGN.md §3): display, title, then Tailwind's 2xl (24), base (16), sm (14) */
+  --text-display: clamp(3rem, min(10vw, 17svh), 9rem);
+  --text-title: clamp(2rem, 4vw, 3.5rem);
+
   /* ── Nautical Color Palette ── */
   --color-primary: #00656f;
   --color-primary-dim: #005861;

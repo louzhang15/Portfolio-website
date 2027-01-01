@@ -9,8 +9,8 @@ import PdfOverlay from "@/components/PdfOverlay";
 import "./globals.css";
 
 // self-hosted and preloaded, with a metric-matched fallback, so headings do not re-wrap when the webfont arrives
-// optional: the fallback cannot copy Archivo's 125% width, so a late swap would re-wrap titles; a slow first visit keeps the fallback
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "optional" });
+// swap: with `optional` most first visits kept Arial for the whole page, and a recruiter only visits once
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--font-archivo", display: "swap" });
 const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains" });
 
 export const viewport: Viewport = {

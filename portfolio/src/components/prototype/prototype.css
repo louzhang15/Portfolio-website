@@ -137,6 +137,10 @@ body:has(.proto) {
 @media (max-height: 859px) {
   .proto .xtall-only { display: none !important; }
 }
+/* the written tradeoff needs a tall window: the one big number comes first */
+@media (max-height: 959px), (max-width: 1099px) {
+  .proto .grand-only { display: none !important; }
+}
 /* Phones: with Safari's toolbars showing, an iPhone SE has ~550px of height. Pinned stages drop secondary lines
    (phone-tall-only) on short phones, and more (phone-roomy-only) on the very shortest, so nothing is cut off. */
 @media (max-width: 767px) and (max-height: 700px) {
@@ -151,31 +155,70 @@ body:has(.proto) {
   .proto .sticky .phone-roomy-only { display: none !important; }
 }
 
-/* Keep the company links and primary actions in view when the intro is pinned. */
-@media (max-width: 767px) and (max-height: 600px) and (orientation: portrait) {
-  .proto .sticky .intro-hero-copy { bottom: 3.5rem; }
-  .proto .sticky .intro-hero-actions { margin-top: 0.75rem; }
-  .proto #chapter-intro .device-stage-visual {
-    transform: translateY(-0.75rem) scale(0.78);
-    transform-origin: center top;
-  }
+/* ---------------------------------------------------------------- the lit wall (DESIGN.md: ambient light)
+   One scene, four lights, picked from the visitor's clock (ambient.ts). Every wall stays light enough for --text. */
+.proto {
+  --wall-hi: #f7f8fa;
+  --wall: #e6e9ee;
+  --wall-lo: #cdd3dc;
+  --sun: 255 251 240;
+  --sun-skew: -18deg;
+  --sun-x: 34%;
+}
+.proto[data-light="dawn"] { --wall-hi: #faf0ee; --wall: #ecdfe0; --wall-lo: #cfc8d6; --sun: 255 226 208; --sun-skew: -38deg; --sun-x: 18%; }
+.proto[data-light="golden"] { --wall-hi: #fbeedd; --wall: #ecd9c5; --wall-lo: #cdbfc2; --sun: 255 214 156; --sun-skew: -42deg; --sun-x: 26%; }
+.proto[data-light="night"] { --wall-hi: #dde4f0; --wall: #c6d0e0; --wall-lo: #aebacf; --sun: 226 236 255; --sun-skew: -24deg; --sun-x: 40%; }
+.proto .scene {
+  overflow: hidden;
+  background:
+    radial-gradient(60% 70% at 74% 30%, rgb(var(--sun) / 0.85), transparent 72%),
+    linear-gradient(105deg, var(--wall-lo) 0%, var(--wall) 38%, var(--wall-hi) 78%, var(--wall) 100%);
+}
+/* window light falling across the wall: four soft panes, sheared by how low the sun is */
+.proto .scene::before {
+  content: "";
+  position: absolute;
+  inset: -20% -10%;
+  left: var(--sun-x);
+  width: 62%;
+  transform: skewX(var(--sun-skew));
+  background: repeating-linear-gradient(90deg, rgb(var(--sun) / 0.95) 0 21%, transparent 23% 25%);
+  -webkit-mask-image: linear-gradient(200deg, #000 20%, transparent 78%);
+  mask-image: linear-gradient(200deg, #000 20%, transparent 78%);
+  filter: blur(14px);
 }
 
-@media (orientation: landscape) and (max-height: 500px) {
-  .proto #chapter-intro .device-stage-layout {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    grid-template-rows: minmax(0, 1fr);
-    padding-block: 3.5rem 0.5rem;
-  }
-  .proto #chapter-intro .device-stage-copy { grid-area: 1 / 1; height: 100%; }
-  .proto #chapter-intro .device-stage-visual { grid-area: 1 / 2; margin-bottom: 0; }
-  .proto .intro-hero-copy h1 { font-size: clamp(2rem, 6vw, 3.25rem); }
-  .proto .intro-hero-copy > p,
-  .proto .intro-hero-copy .intro-internships,
-  .proto .intro-hero-copy .intro-hero-actions { margin-top: 0.5rem; }
-  .proto .intro-hero-copy > p { font-size: 0.875rem; line-height: 1.4; }
-  .proto .intro-hero-copy .intro-internship-mark { height: 1.75rem; }
+/* where the watch sits on the wall; Watch3D's heroRegion uses the same numbers */
+.proto .hero-region { inset: 56px 0 auto; height: max(28%, calc(100% - 480px)); }
+.proto .hero-scrim { background: linear-gradient(180deg, transparent calc(100% - 472px), var(--wall) calc(100% - 424px)); }
+@media (min-width: 768px) { .proto .hero-region { inset: 2% 0 0 46%; height: auto; } }
+.proto .hero-region { container-type: size; }
+.proto .hero-cast {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: min(72cqh, 76cqw);
+  aspect-ratio: 0.84;
+  translate: -58% -44%;
+  border-radius: 22%;
+  background: #1a2030;
+  filter: blur(40px);
 }
+
+/* ---------------------------------------------------------------- glass: one sheet over imagery, never on a plain page */
+.proto .glass {
+  border: 1px solid rgb(255 255 255 / 0.7);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.56));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 24px 48px -24px rgb(20 28 44 / 0.4);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) { .proto .glass { background: #fff; } }
+
+/* short windows: the name and the buttons always fit; the shelf keeps its logos, then goes */
+@media (max-width: 767px) and (max-height: 620px) { .proto .hero-body { display: none; } }
+@media (min-width: 768px) and (max-height: 560px) { .proto .sticky .hero-shelf { display: none; } }
 
 /* Light spec-sheet chapters */
 .proto .light {
@@ -196,10 +239,10 @@ body:has(.proto) {
 .proto .tag {
   display: inline-flex;
   align-items: center;
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  font: 500 12px/1.2 var(--font-body);
+  font: 500 14px/1.2 var(--font-body);
   color: var(--text-secondary);
 }
 .proto .light .tag {
@@ -208,11 +251,11 @@ body:has(.proto) {
 }
 
 .proto .badge-award {
-  padding: 4px 10px;
+  padding: 4px 8px;
   border-radius: 6px;
   background: var(--accent);
   color: var(--accent-ink);
-  font: 600 11px/1.2 var(--font-body);
+  font: 600 14px/1.2 var(--font-body);
 }
 
 .proto .link {
@@ -234,7 +277,14 @@ body:has(.proto) {
   from { transform: translateY(105%); }
   to { transform: none; }
 }
-.proto .word-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.16em; margin-bottom: -0.1em; }
+/* clip-path instead of overflow: only the bottom edge hides the rising word, so tight letter-spacing never slices a last letter */
+.proto .word-mask { display: inline-block; clip-path: inset(-0.2em -0.2em 0); vertical-align: bottom; padding-bottom: 0.16em; margin-bottom: -0.1em; }
+/* phones: the name runs the full measure on one line, whatever the phone (11 wide-set letters are about 7.1em) */
+@media (max-width: 767px) { .proto .hero-name { font-size: calc((100vw - 48px) / 7.2); white-space: nowrap; } }
+/* laptops: both lines, the copy and the glass shelf fit above the fold */
+@media (min-width: 768px) { .proto .hero-name { font-size: clamp(3rem, min(10vw, 15svh), 9rem); } }
+/* beside the watch the name stacks, one word a line, so it can be this big without touching the case */
+@media (min-width: 768px) { .proto .hero-name .word-mask { display: block; width: fit-content; } }
 .proto .word-mask > span {
   display: inline-block;
   animation: proto-word 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -261,6 +311,8 @@ body:has(.proto) {
   animation: proto-sheen 1.6s ease-in-out infinite;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
 }
+
+.proto .skeleton-dark { background: linear-gradient(100deg, #232326 30%, #34343a 50%, #232326 70%) 0 0 / 200% 100%; box-shadow: inset 0 0 0 10px #55555b; }
 
 /* Step arrows (top bar): the next arrow nudges until it is first used */
 @keyframes step-nudge { 0%, 70%, 100% { transform: translateY(0); } 80% { transform: translateY(3px); } 90% { transform: translateY(-1px); } }
@@ -527,6 +579,11 @@ html:has(.proto)::-webkit-scrollbar-thumb:hover { background-color: #8e8e93; }
    iOS Safari re-blurs a fixed backdrop-filter every frame the page scrolls under it, on top of the WebGL canvas.
    Touch screens keep the bar's 90% fill without the blur; the look is the same at a glance and scrolling stays at 60 fps. */
 @media (pointer: coarse) {
+  .proto .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgb(255 255 255 / 0.86);
+  }
   .proto .chapter-glass-nav {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;

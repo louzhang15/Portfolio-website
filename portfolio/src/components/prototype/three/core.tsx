@@ -9,6 +9,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, 
 import * as THREE from "three";
 
 import DeviceCanvas from "./DeviceCanvas";
+import { LIGHTS, useLight } from "../ambient";
 import { readTokens } from "./tokens";
 
 export { readTokens, type Tokens } from "./tokens";
@@ -135,15 +136,18 @@ export function useMaterials() {
 
 /** Key light + rim lights baked into an environment from code: no HDR download, same look in every view. */
 export function Studio({ intensity = 1 }: { intensity?: number }) {
+  const light = useLight();
+  const { key: keyLight, fill } = LIGHTS[light];
   return (
     <>
       <ambientLight intensity={0.18 * intensity} />
-      <directionalLight position={[2.5, 4, 5]} intensity={2.4 * intensity} />
-      <directionalLight position={[-4, 1.5, -2]} intensity={0.7 * intensity} />
-      <Environment resolution={256} frames={1}>
-        <Lightformer form="rect" intensity={4} position={[0, 5, 3]} scale={[10, 2.5, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={2} position={[-6, 1, 2]} scale={[3, 8, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.4} position={[6, 0.5, 2]} scale={[3, 8, 1]} target={[0, 0, 0]} />
+      <directionalLight position={[2.5, 4, 5]} color={keyLight} intensity={2.4 * intensity} />
+      <directionalLight position={[-4, 1.5, -2]} color={fill} intensity={0.7 * intensity} />
+      {/* baked once per light: the key remounts it when the hour changes the light */}
+      <Environment key={light} resolution={256} frames={1}>
+        <Lightformer form="rect" color={keyLight} intensity={4} position={[0, 5, 3]} scale={[10, 2.5, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" color={fill} intensity={2} position={[-6, 1, 2]} scale={[3, 8, 1]} target={[0, 0, 0]} />
+        <Lightformer form="rect" color={keyLight} intensity={1.4} position={[6, 0.5, 2]} scale={[3, 8, 1]} target={[0, 0, 0]} />
         <Lightformer form="ring" intensity={0.6} position={[0, -4, 4]} scale={5} target={[0, 0, 0]} />
       </Environment>
     </>
@@ -414,6 +418,7 @@ export function FitCamera({
   y = 0,
   lookY = 0,
   pose,
+  region,
 }: {
   w: number;
   h: number;
@@ -423,6 +428,8 @@ export function FitCamera({
   lookY?: number;
   /** optional per-frame camera height / aim (e.g. follow a laptop lid); distance still comes from the fit */
   pose?: () => { y: number; lookY: number };
+  /** full-bleed canvases: the part of the view (fractions of its width and height) the subject is fitted into and centred on */
+  region?: (width: number, height: number) => { x: number; y: number; w: number; h: number };
 }) {
   const cam = useRef<THREE.PerspectiveCamera>(null);
   const fitted = useRef({ w: -1, h: -1, dist: 1, y: NaN, lookY: NaN });
@@ -436,12 +443,15 @@ export function FitCamera({
     if (f.w !== size.width || f.h !== size.height) {
       const aspect = size.width / Math.max(1, size.height);
       const t = Math.tan(THREE.MathUtils.degToRad(fov / 2));
-      f.dist = Math.max(h / fill / 2 / t, w / fill / 2 / (t * aspect));
+      const r = region?.(size.width, size.height) ?? { x: 0, y: 0, w: 1, h: 1 };
+      f.dist = Math.max(h / fill / 2 / (t * r.h), w / fill / 2 / (t * aspect * r.w));
       f.w = size.width;
       f.h = size.height;
       f.y = NaN;
       c.aspect = aspect;
       c.fov = fov;
+      // slide the picture, not the camera: the subject keeps its straight-on perspective wherever it sits
+      if (region) c.setViewOffset(size.width, size.height, (0.5 - r.x - r.w / 2) * size.width, (0.5 - r.y - r.h / 2) * size.height, size.width, size.height);
       c.updateProjectionMatrix();
     }
     if (p.y === f.y && p.lookY === f.lookY) return;

@@ -1,10 +1,8 @@
 "use client";
 
 import { useMotionValue } from "framer-motion";
-import Link from "next/link";
 import { Phone, Watch, type Motion } from "./devices";
-import { LUNAR_PROJECT_HREF } from "./projectData";
-import { InternLogos, OpenTo, btnGhostDark, btnPrimaryLight } from "./stage";
+import { HERO_BODY, HeroActions, HeroName, HeroShelf } from "./stage";
 
 const SKILLS: [string, string[]][] = [
   ["Software", ["Python", "TypeScript", "React", "Next.js", "LLM agents", "SQL"]],
@@ -19,30 +17,23 @@ export function StaticIntro({ id }: { id: string }) {
   const one = useMotionValue(1);
   const m: Motion = { spread: zero, fade: one, tilt: zero, dive: zero };
   return (
-    <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 pb-24 pt-32">
-      <div className="mx-auto grid max-w-[1352px] items-center gap-12 lg:grid-cols-2">
-        <div>
-          <h1 className="text-[clamp(2.75rem,7.5vw,6.5rem)]">Louis Zhang</h1>
-          <p className="mt-5 max-w-[34rem] text-lg text-[var(--text-secondary)]">
-            Mechanical engineering student at Polytechnique Montréal. I design hardware and write the software that runs
-            on it.
-          </p>
-          <InternLogos className="mt-6" />
-          <p className="mt-4 max-w-[34rem] text-sm text-[var(--text-tertiary)]">
-            Hackathon winner at HackHarvard 2026, ConUHacks X and RoboHacks 2025.
-          </p>
-          <OpenTo className="mt-4" />
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
-              Lunar case study
-            </Link>
-            <a className={btnGhostDark} href="#chapter-deck">
-              Portfolio book
-            </a>
+    <section id={id} data-theme="light" className="white relative overflow-hidden">
+      <div aria-hidden className="scene absolute inset-0" />
+      <div className="relative mx-auto flex min-h-[100svh] max-w-[1480px] flex-col justify-end gap-8 px-6 pb-10 pt-24 md:px-10 xl:px-16">
+        <div className="grid flex-1 items-center gap-12 lg:grid-cols-2">
+          <div className="relative z-10">
+            <HeroName text="Louis Zhang" />
+            <p className="mt-6 max-w-[28rem] text-base text-[var(--text)]">{HERO_BODY}</p>
+            <div className="mt-8 flex flex-wrap gap-4">
+              <HeroActions />
+            </div>
+          </div>
+          <div className="flex justify-center max-lg:py-20 lg:scale-[1.8]">
+            <Watch m={m} notif={zero} />
           </div>
         </div>
-        <div className="flex justify-center">
-          <Watch m={m} notif={zero} />
+        <div className="relative z-10">
+          <HeroShelf />
         </div>
       </div>
     </section>
@@ -57,14 +48,14 @@ export function StaticSkills({ id }: { id: string }) {
     <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 py-28">
       <div className="mx-auto grid max-w-[1352px] items-center gap-12 lg:grid-cols-2">
         <div>
-          <h2 className="reveal-heading text-[clamp(2.25rem,4.5vw,3.75rem)]">
+          <h2 className="reveal-heading text-title">
 <span className="block">What I work with.</span>
 </h2>
           <dl className="mt-8 space-y-6">
             {SKILLS.map(([area, tools]) => (
               <div key={area}>
-                <dt className="text-lg font-medium">{area}</dt>
-                <dd className="mt-2 flex flex-wrap gap-1.5">
+                <dt className="text-base font-medium">{area}</dt>
+                <dd className="mt-2 flex flex-wrap gap-2">
                   {tools.map((t) => (
                     <span key={t} className="tag">
                       {t}

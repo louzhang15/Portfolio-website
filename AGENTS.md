@@ -10,7 +10,7 @@ so only push to `main` when Louis has said to.
   three + @react-three/fiber 9 + drei 10. This Next.js differs from older versions: read
   `portfolio/node_modules/next/dist/docs/` (see `portfolio/AGENTS.md`) before changing Next APIs.
 - Homepage (3D device scroll story): `portfolio/src/components/prototype/`. Wins, community, scholarships
-  and "Also built at" data live in `prototype/projectData.ts`; the cards render in `prototype/WinsChapter.tsx`.
+  and "Also built at" data live in `prototype/projectData.ts`; the wins wall and the lists render in `prototype/WinsChapter.tsx`.
 - Driving game `/game`: `portfolio/src/components/drive/`. Stops are built server-side in `drive/driveData.ts`.
 - Case studies `/portfolio/<slug>`: data in `portfolio/src/data/portfolio.json`, hydrated by `portfolio/src/lib/portfolio.ts`.
 - Logos: `portfolio/public/logo/`. Game screen cards and previews: `portfolio/public/media/drive/`.

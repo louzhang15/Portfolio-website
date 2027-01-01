@@ -19,7 +19,7 @@ import CadViewer from "./cad/CadViewer";
  * the page's one entrance.
  */
 
-const WRAP = "mx-auto w-full max-w-[1352px] px-5 md:px-10 xl:px-16";
+const WRAP = "mx-auto w-full max-w-[1480px] px-6 md:px-10 xl:px-16";
 
 // ── details text → structured blocks ─────────────────────────────────────────
 // The data writes headings in capitals ("WHY WE BUILT IT", "RESULTS (no-hindsight replays)") and bullets as "• ".
@@ -62,17 +62,17 @@ function parseDetails(details: string): Block[] {
 function Details({ text }: { text: string }) {
   const blocks = parseDetails(text);
   return (
-    <div className="max-w-[68ch] text-pretty text-[17px] leading-[1.65] text-[var(--text-secondary)]">
+    <div className="max-w-[68ch] text-pretty text-base leading-[1.65] text-[var(--text-secondary)]">
       {blocks.map((b, i) => {
         if (b.kind === "h")
           return (
-            <h3 key={i} className="mb-3 mt-12 text-[1.25rem] text-[var(--text)] first:mt-0">
+            <h3 key={i} className="mb-4 mt-12 text-2xl text-[var(--text)] first:mt-0">
               {b.text}
             </h3>
           );
         if (b.kind === "ul")
           return (
-            <ul key={i} className="my-5 space-y-3">
+            <ul key={i} className="my-6 space-y-4">
               {b.items.map((item, j) => (
                 <li key={j} className="relative pl-6">
                   <span aria-hidden className="absolute left-0 top-[0.72em] h-px w-3 bg-[var(--accent)]" />
@@ -82,7 +82,7 @@ function Details({ text }: { text: string }) {
             </ul>
           );
         return (
-          <p key={i} className={i === 0 ? "text-[19px] leading-[1.6] text-[var(--text)]" : "my-5"}>
+          <p key={i} className={i === 0 ? "text-2xl leading-[1.6] text-[var(--text)]" : "my-6"}>
             {b.text}
           </p>
         );
@@ -97,31 +97,32 @@ function LinkIcon({ kind }: { kind?: string }) {
 }
 
 const BTN =
-  "group inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border px-5 text-[15px] font-medium transition-[transform,background-color,border-color,box-shadow] duration-200 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0";
-const BTN_PRIMARY = `${BTN} border-black/30 bg-[var(--text)] bg-linear-to-b from-white/12 to-transparent text-[var(--bg)] shadow-[inset_0_1px_0_rgba(255,255,255,.22),0_2px_5px_rgba(0,0,0,.15)] hover:bg-black`;
-const BTN_GHOST = `${BTN} border-[var(--border-hover)] bg-[rgba(var(--bg-light-rgb),.88)] bg-linear-to-b from-white/90 to-transparent text-[var(--text)] shadow-[inset_0_1px_0_rgba(255,255,255,.85),0_2px_5px_rgba(0,0,0,.06)] hover:border-[var(--text-tertiary)] hover:bg-[var(--bg)]`;
+  "group inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border px-6 text-base font-medium transition-[transform,background-color,border-color,box-shadow] duration-200 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0";
+const BTN_PRIMARY = `${BTN} border-black/30 bg-[var(--text)] text-[var(--bg)] hover:bg-black`;
+const BTN_GHOST = `${BTN} border-[var(--border-hover)] bg-[rgba(var(--bg-rgb),.72)] text-[var(--text)] hover:border-[var(--text-tertiary)] hover:bg-[var(--bg)]`;
 
 function TopBar({ title }: { title: string }) {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border)] bg-[rgba(var(--bg-rgb),.95)] bg-linear-to-b from-white/45 to-transparent shadow-[0_1px_4px_rgba(0,0,0,.04)] backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-5 md:px-10 xl:px-16">
+      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 md:px-10 xl:px-16">
         <Link
           href="/#chapter-projects"
-          className="group inline-flex min-h-[44px] items-center gap-2 justify-self-start whitespace-nowrap text-[13px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
+          className="group inline-flex min-h-[44px] items-center gap-2 justify-self-start whitespace-nowrap text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
         >
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover:-translate-x-0.5" />
           All projects
         </Link>
-        <Link href="/" className="wide inline-flex min-h-[44px] items-center whitespace-nowrap text-[15px] tracking-tight text-[var(--text)]">
+        <Link href="/" className="wide inline-flex min-h-[44px] items-center whitespace-nowrap text-base tracking-tight text-[var(--text)]">
           Louis Zhang
         </Link>
-        <span className="hidden max-w-[220px] truncate justify-self-end text-[13px] text-[var(--text-tertiary)] md:block">{title}</span>
+        <span className="hidden max-w-[220px] truncate justify-self-end text-sm text-[var(--text-tertiary)] md:block">{title}</span>
       </div>
     </header>
   );
 }
 
-function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: string | null; hasHardwareDetails: boolean }) {
+/** With a `photo` the picture is the whole first screen and the title, result and buttons sit on one sheet of glass over it. */
+function Hero({ item, logo, photo, hasHardwareDetails }: { item: PortfolioItem; logo: string | null; photo: string | null; hasHardwareDetails: boolean }) {
   const isLunar = item.slug === "lunar-transport-system";
   // every hero reads: category, title, meta row, buttons, then the media frame. The subtitle often carries the date already; say it once
   // the sector reads as the first fact under the title (no label above a heading)
@@ -129,13 +130,15 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
     (m, i, all) => Boolean(m) && all.indexOf(m) === i,
   );
   const words = item.title.split(" ");
-  return (
-    <section className={`${WRAP} pb-10 pt-28 md:pt-36`}>
+  const lead = photo ? metricCells(item).find((c) => c.caption) : undefined;
+  const Box = photo ? "div" : "section";
+  const copy = (
+    <Box className={photo ? "min-w-0" : `${WRAP} pb-10 pt-28 md:pt-36`}>
       {logo && (
         // logos come with their own ground (red Tesla, navy Lockheed), so the tile is the logo itself
         <img src={logo} alt={`${item.title} logo`} width={88} height={56} className="mb-4 h-14 w-[88px] rounded-[var(--radius-md)] border border-[var(--border)] object-cover" />
       )}
-      <h1 className="max-w-[14ch] text-balance text-[clamp(2.2rem,7vw,5.75rem)] leading-[1.06] text-[var(--text)]">
+      <h1 className={`text-balance text-[var(--text)] ${photo ? "text-title" : "max-w-[14ch] text-display leading-[1.06]"}`}>
         {words.map((w, i) => (
           <Fragment key={i}>
             <span className="word-mask">
@@ -147,20 +150,20 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
       </h1>
       {isLunar ? (
         <>
-          <p className="mt-6 max-w-[40ch] text-[clamp(1.25rem,2vw,1.5rem)] leading-[1.4] text-[var(--text)]">
+          <p className="mt-4 max-w-[68ch] text-base text-[var(--text)]">
             A 3 m telescoping tube links a lunar greenhouse to a habitat. A wagon on rails inside carries fresh produce through it. I led the seven-student team that designed the tube’s structure and fitted in parts from four partner teams.
           </p>
-          <dl className="mt-8 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-4 text-[15px] sm:grid-cols-4">
+          <dl className="mt-4 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-4 text-sm max-sm:hidden sm:grid-cols-4">
             {[["Role", "Team lead, structure and integration"], ["Program", "Canadian Space Agency (CSA) LEAP OASIS challenge"], ["School", "Polytechnique Montréal"], ["When", "Jan. to Apr. 2025"]].map(([k, v]) => (
               <div key={k}>
-                <dt className="text-[var(--text-tertiary)]">{k}</dt>
-                <dd className="mt-0.5 text-[var(--text)]">{v}</dd>
+                <dt className="text-[var(--text-secondary)]">{k}</dt>
+                <dd className="mt-1 text-[var(--text)]">{v}</dd>
               </div>
             ))}
           </dl>
         </>
       ) : (
-        <ul className="mt-6 flex max-w-3xl flex-col gap-y-1 text-[17px] leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-8">
+        <ul className="mt-4 flex max-w-3xl flex-col gap-y-1 text-base leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-8">
           {meta.map((m) => (
             <li key={m}>
               {m}
@@ -169,7 +172,7 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
         </ul>
       )}
       {(isLunar || hasHardwareDetails || item.links.length > 0 || item.documents.length > 0) && (
-        <div className="mt-8 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap gap-2 sm:gap-4">
           {isLunar && <a href="#lunar-engineering" className={BTN_PRIMARY}>See the engineering work</a>}
           {isLunar && item.documents.map((d) => (
             <a key={d.href} href={d.href} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
@@ -196,43 +199,80 @@ function Hero({ item, logo, hasHardwareDetails }: { item: PortfolioItem; logo: s
           ))}
         </div>
       )}
+    </Box>
+  );
+  if (!photo) return copy;
+  return (
+    <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-[var(--mat-ink)] px-4 pb-4 pt-[40svh] md:px-10 md:pb-10 xl:px-16">
+      <img
+        src={photo}
+        alt={`${item.title}, featured image`}
+        width={1600}
+        height={900}
+        fetchPriority="high"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover"
+        style={{ objectPosition: FOCUS[item.id] }}
+      />
+      <div className="glass relative mx-auto grid w-full max-w-[1352px] gap-6 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
+        {copy}
+        {lead && (
+          <p className="text-base text-[var(--text)] max-lg:-order-1">
+            <span className={`wide block whitespace-nowrap leading-none tabular-nums ${lead.value.length > 6 ? "text-title" : "text-display"}`}>{lead.value}</span>
+            <span className="mt-2 block max-w-[32ch]">{lead.caption}</span>
+          </p>
+        )}
+      </div>
     </section>
   );
 }
 
-function Specs({ item }: { item: PortfolioItem }) {
-  const cells = item.metrics.slice(0, 4).map((m) => {
-    // only a leading number becomes the big value ("8.4 cm ...", "0.3 s ..."); a phrase like "No cameras" stays whole
+/** A metric split into its number and what it measures; a phrase like "No cameras" stays whole. */
+const metricCells = (item: PortfolioItem) =>
+  item.metrics.slice(0, 4).map((m) => {
     // a unit or ordinal word stays with its number ("8.4 cm", "24 hour", "1st place")
     const u = /^(\S*\d\S*(?: (?:mm|cm|m|km|s|ms|h|hour|hours|kg|g|N|kN|MPa|Hz|kHz|V|W|place)\b)?),? (.+)$/.exec(m);
     return u ? { value: u[1], caption: u[2] } : { value: m, caption: "" };
   });
-  // numbers get the big-figure cells; phrases ("Gmail auto-sync") read as one full-width line of plain text
+
+/** The measured results. Under a photo hero the lead number is already on the glass, so only the others show. */
+function Specs({ item, led }: { item: PortfolioItem; led: boolean }) {
+  const all = metricCells(item);
+  const shown = led ? all.find((c) => c.caption) : undefined;
+  const cells = all.filter((c) => c !== shown);
   const nums = cells.filter((c) => c.caption);
   const phrases = cells.filter((c) => !c.caption);
   if (!cells.length) return null;
+  const [lead, ...rest] = nums;
   return (
-    <div className={`${WRAP} mt-12`}>
-      {nums.length > 0 && (
-        <dl className={`grid grid-cols-2 gap-px ${["", "md:grid-cols-1", "md:grid-cols-2", "md:grid-cols-3", "md:grid-cols-4"][nums.length]}`}>
-          {nums.map((c) => (
-            <div key={c.value + c.caption} className="flex flex-col-reverse justify-end border-t border-[var(--text)] pb-2 pr-4 pt-4">
-              <dt className="mt-2 text-[14px] text-[var(--text-tertiary)]">{c.caption}</dt>
-              <dd className="wide text-[clamp(1.75rem,3.2vw,2.5rem)] leading-none tabular-nums text-[var(--text)]">{c.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      {phrases.length > 0 && (
-        <ul className={`flex flex-wrap gap-x-3 gap-y-1 border-t border-[var(--text)] pt-4 text-[17px] text-[var(--text)] ${nums.length ? "mt-4" : ""}`}>
-          {phrases.map((c, i) => (
-            <li key={c.value} className="flex items-center gap-3">
-              {i > 0 && <span aria-hidden className="h-1 w-1 rounded-full bg-[var(--accent)]" />}
-              {c.value}
-            </li>
-          ))}
-        </ul>
-      )}
+    <div className={`${WRAP} ${led ? "mt-8 md:mt-16" : "mt-12"}`}>
+      <div className={led ? "" : "border-t border-[var(--border)] pt-8"}>
+        {lead && (
+          <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end">
+            <dl className="flex flex-col-reverse justify-end gap-2">
+              <dt className="text-base text-[var(--text)]">{lead.caption}</dt>
+              <dd className="wide text-title leading-none tabular-nums text-[var(--text)]">{lead.value}</dd>
+            </dl>
+            {rest.length > 0 && (
+              <dl className="grid grid-cols-2 gap-x-8 gap-y-4 sm:grid-cols-3">
+                {rest.map((c) => (
+                  <div key={c.value + c.caption} className="flex flex-col-reverse justify-end gap-1">
+                    <dt className="text-sm text-[var(--text)]">{c.caption}</dt>
+                    <dd className="wide text-2xl leading-8 tabular-nums text-[var(--text)]">{c.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+          </div>
+        )}
+        {phrases.length > 0 && (
+          <ul className={`flex flex-wrap gap-x-8 gap-y-2 text-base text-[var(--text)] ${lead ? "mt-6 border-t border-[var(--border)] pt-4" : ""}`}>
+            {phrases.map((c) => (
+              <li key={c.value}>{c.value}</li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }
@@ -252,7 +292,7 @@ function Gallery({ item, src }: { item: PortfolioItem; src: string[] }) {
     <section className="light mt-24 py-20 md:py-28">
       <div className={WRAP}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-balance text-[clamp(2rem,4vw,3.25rem)]">{pages ? "Portfolio pages" : "Gallery"}</h2>
+          <h2 className="text-balance text-title">{pages ? "Portfolio pages" : "Gallery"}</h2>
           {pages && item.documents[0] && (
             <a href={item.documents[0].href} target="_blank" rel="noopener noreferrer" className={BTN_GHOST}>
               Full PDF
@@ -298,7 +338,7 @@ function Related({ item, related: all }: { item: PortfolioItem; related: Portfol
   if (!related.length) return null;
   return (
     <section className={`${WRAP} py-20 md:py-28`}>
-      <h2 className="text-balance text-[clamp(2rem,4vw,3.25rem)]">More in {item.displaySector.toLowerCase()}</h2>
+      <h2 className="text-balance text-title">More in {item.displaySector.toLowerCase()}</h2>
       <ul className={`mt-10 grid gap-6 sm:grid-cols-2 ${related.length >= 3 ? "lg:grid-cols-3" : ""}`}>
         {related.map((rel) => {
           const thumb = rel.image ?? rel.gallery[0];
@@ -320,11 +360,11 @@ function Related({ item, related: all }: { item: PortfolioItem; related: Portfol
                     />
                   )}
                 </div>
-                <h3 className="mt-4 flex items-center justify-between gap-3 text-[1.25rem] text-[var(--text)]">
+                <h3 className="mt-4 flex items-center justify-between gap-4 text-2xl text-[var(--text)]">
                   {rel.title}
                   <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 text-[var(--accent-on-light)] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                 </h3>
-                <p className="mt-1 text-[15px] text-[var(--text-tertiary)]">{rel.metrics[0] ?? rel.subtitle.split(" · ").join(", ")}</p>
+                <p className="mt-1 text-base text-[var(--text-tertiary)]">{rel.metrics[0] ?? rel.subtitle.split(" · ").join(", ")}</p>
               </Link>
             </li>
           );
@@ -339,14 +379,14 @@ function Footer() {
     <footer className="border-t border-[var(--border)]">
       <div className={`${WRAP} flex flex-col gap-8 py-16 md:flex-row md:items-end md:justify-between`}>
         <div>
-          <h2 className="text-[clamp(1.75rem,3.4vw,2.75rem)]">Let&apos;s build the next one.</h2>
-          <OpenTo className="mt-5" />
+          <h2 className="text-title">Let&apos;s build the next one.</h2>
+          <OpenTo className="mt-6" />
         </div>
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-[15px] [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-4 text-base [&>a]:inline-flex [&>a]:min-h-[44px] [&>a]:items-center">
           <a href={`mailto:${CONTACT.email}`} className="link font-medium">
             {CONTACT.email}
           </a>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {SOCIAL.map((s) => (
               <a
                 key={s.label}
@@ -382,34 +422,28 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
   const heroIsLogo = heroSrc?.includes("/logo/") ?? false;
   // diagrams, drawings and CAD show whole in the frame; photos and screenshots fill it
   const heroWhole = DRAWINGS.has(item.id) || /\/diagrams\/|drawing|cutaway/.test(heroSrc ?? "");
+  const photo = heroSrc && !heroIsPage && !heroIsLogo && !heroWhole ? heroSrc : null;
   // a page or logo already shown as the hero isn't repeated in the gallery
   const gallery = item.gallery.filter((s) => !(heroIsLogo && s === heroSrc));
 
   return (
     <main className="proto min-h-screen overflow-x-clip">
       <TopBar title={item.title} />
-      <Hero item={item} logo={heroIsLogo ? heroSrc : null} hasHardwareDetails={hasHardwareDetails} />
+      <Hero item={item} logo={heroIsLogo ? heroSrc : null} photo={photo} hasHardwareDetails={hasHardwareDetails} />
 
-      {heroSrc && !heroIsPage && !heroIsLogo && (
-        <div className={WRAP}>
-          <div
-            className="overflow-hidden rounded-[var(--radius-2xl)] border border-[var(--border-light)] bg-[var(--bg-light)] shadow-[0_1px_0_rgba(0,0,0,.03),0_40px_80px_-40px_rgba(0,0,0,.35)]"
-          >
-            <img
-              src={heroSrc}
-              alt={`${item.title}, featured image`}
-              width={1600}
-              height={800}
-              fetchPriority="high"
-              decoding="async"
-              className={`aspect-video w-full ${heroWhole ? "bg-white object-contain p-3 md:p-6" : "object-cover"}`}
-              style={{ objectPosition: FOCUS[item.id] }}
-            />
-          </div>
-        </div>
+      {heroSrc && !photo && !heroIsPage && !heroIsLogo && (
+        <img
+          src={heroSrc}
+          alt={`${item.title}, featured image`}
+          width={1600}
+          height={900}
+          fetchPriority="high"
+          decoding="async"
+          className="h-[56.25vw] max-h-[84svh] w-full bg-white object-contain p-4 md:p-8"
+        />
       )}
 
-      <Specs item={item} />
+      <Specs item={item} led={Boolean(photo)} />
 
       <CadViewer id={item.id} title={item.title} />
 
@@ -418,13 +452,13 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
       {!isLunar && (
       <section className={`${WRAP} mt-20 grid gap-12 md:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="text-balance text-[clamp(2rem,4vw,3.25rem)]">Overview</h2>
+          <h2 className="text-balance text-title">Overview</h2>
           {item.skills.length > 0 && (
             <>
-              <h3 className="mt-10 text-[15px] font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Tools and skills</h3>
-              <ul className="mt-3 flex flex-wrap gap-2">
+              <h3 className="mt-10 text-base font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Tools and skills</h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
                 {item.skills.map((s) => (
-                  <li key={s} className="rounded-[var(--radius-sm)] border border-[var(--border)] px-2.5 py-1 text-[13px] text-[var(--text-secondary)]">
+                  <li key={s} className="rounded-[var(--radius-sm)] border border-[var(--border)] px-2 py-1 text-sm text-[var(--text-secondary)]">
                     {s}
                   </li>
                 ))}
@@ -433,11 +467,11 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
           )}
           {item.documents.length > 0 && (
             <>
-              <h3 className="mt-10 text-[15px] font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Documents</h3>
-              <ul className="mt-3 border-t border-[var(--border)]">
+              <h3 className="mt-10 text-base font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Documents</h3>
+              <ul className="mt-4 border-t border-[var(--border)]">
                 {item.documents.map((d) => (
                   <li key={d.href} className="border-b border-[var(--border)]">
-                    <a href={d.href} {...(d.download ? { download: true } : { target: "_blank", rel: "noopener noreferrer" })} className="group flex min-h-[48px] items-center gap-3 text-[15px] text-[var(--text)]">
+                    <a href={d.href} {...(d.download ? { download: true } : { target: "_blank", rel: "noopener noreferrer" })} className="group flex min-h-[48px] items-center gap-4 text-base text-[var(--text)]">
                       <FileText aria-hidden className="h-4 w-4 text-[var(--text-tertiary)]" />
                       <span className="flex-1">{d.label}</span>
                       {d.download ? (

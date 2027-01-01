@@ -29,7 +29,8 @@ function useThreeReady() {
 }
 
 const SHAPES = {
-  watch: { w: "min(38%, 300px)", aspect: "0.86", radius: "22%" },
+  // the size and colour of the real case in .hero-region, so the 3D watch lands on its own outline
+  watch: { w: "min(66cqh, 70cqw)", aspect: "0.83", radius: "24% / 20%" },
   phone: { w: "min(30%, 230px)", aspect: "0.47", radius: "14% / 7%" },
   laptop: { w: "min(80%, 640px)", aspect: "1.6", radius: "3%" },
 } as const;
@@ -45,7 +46,7 @@ export default function DeviceSkeleton({ kind }: { kind: keyof typeof SHAPES }) 
       style={{ opacity: done ? 0 : 1 }}
     >
       <div className="flex w-full flex-col items-center" style={{ maxWidth: s.w }}>
-        <div className="skeleton w-full" style={{ aspectRatio: s.aspect, borderRadius: s.radius }} />
+        <div className={`skeleton w-full ${kind === "watch" ? "skeleton-dark" : ""}`} style={{ aspectRatio: s.aspect, borderRadius: s.radius }} />
         {kind === "laptop" && <div className="skeleton mt-1 h-3 w-[112%] rounded-b-lg" />}
       </div>
     </div>

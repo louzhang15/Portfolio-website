@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { openCommandPalette } from "@/components/CommandPalette";
 import "./prototype.css";
+import { useLight } from "./ambient";
 import DeckChapter from "./DeckChapter";
 import ExperienceChapter from "./ExperienceChapter";
 import LunarChapter from "./LunarChapter";
@@ -18,19 +19,18 @@ import MagneticPull from "./MagneticPull";
 import ProjectCanvasPreview from "./ProjectCanvasPreview";
 import ScrollProgressRail from "./ScrollProgressRail";
 import StepNav from "./StepNav";
-import VerifiedSpecsStrip from "./VerifiedSpecsStrip";
 import { CONTACT, FooterBlueprint, OpenTo, SOCIAL, takeSwapAnchor, useWebGL, useReducedMotionSafe } from "./stage";
 
 /** Each chapter scrolls on its own track; the bar names them by content and shows progress through the current one. */
 const chapters = [
   { label: "Intro", id: "chapter-intro" },
-  { label: "Portfolio", id: "chapter-deck" },
   { label: "Experience", id: "chapter-experience" },
-  { label: "Wins", id: "chapter-wins" },
   { label: "Lunar Transport", id: "chapter-lunar" },
-  { label: "Skills", id: "chapter-skills" },
+  { label: "Wins", id: "chapter-wins" },
   { label: "Hardware", id: "chapter-projects" },
   { label: "Software", id: "chapter-software" },
+  { label: "Skills", id: "chapter-skills" },
+  { label: "Portfolio", id: "chapter-deck" },
 ];
 /** The footer is tracked too (it lights the Contact button), so "Software" does not stay lit at the end. */
 const CONTACT_ID = "contact";
@@ -87,7 +87,7 @@ function ChapterNav() {
   const { active, light, bar } = useChapterPosition();
   const atContact = active === chapters.length;
   const fg = light ? "var(--text-on-light)" : "var(--text)";
-  const muted = light ? "var(--text-on-light-secondary)" : "var(--text-secondary)";
+  const muted = "var(--text-secondary)"; // the bar lets dark photos through, so the lighter greys fall under 4.5:1
   const current = chapters[active]?.label ?? (atContact ? "Contact" : "");
   // phones: the current chapter name opens a small menu of every chapter
   const [menu, setMenu] = useState(false);
@@ -125,24 +125,24 @@ function ChapterNav() {
       {/* first tab stop: the projects are what most visitors came for */}
       <a
         href="#chapter-projects"
-        className="sr-only left-3 top-3 z-50 rounded-md bg-[var(--text)] text-[13px] font-medium text-[var(--bg)] focus:not-sr-only focus:fixed focus:px-4 focus:py-2"
+        className="sr-only left-3 top-3 z-50 rounded-md bg-[var(--text)] text-sm font-medium text-[var(--bg)] focus:not-sr-only focus:fixed focus:px-4 focus:py-2"
       >
         Skip to projects
       </a>
       {/* quiet typographic bar: wordmark, text links, a hairline under the current chapter; no pills */}
-      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2.5 sm:gap-4 sm:px-5 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
-        <div className="flex items-center gap-2.5 justify-self-start">
-          <Link href="/" className="wide inline-flex min-h-11 items-center whitespace-nowrap text-[15px] tracking-tight max-[359px]:text-[13px]" style={{ color: fg }}>
+      <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1 px-2 sm:gap-4 sm:px-6 md:px-10 min-[1180px]:grid-cols-[1fr_auto_1fr] xl:px-16">
+        <div className="flex items-center gap-2 justify-self-start">
+          <Link href="/" className="wide inline-flex min-h-11 items-center whitespace-nowrap text-base tracking-tight max-[359px]:text-sm" style={{ color: fg }}>
             Louis Zhang
           </Link>
           <button
             type="button"
             onClick={openCommandPalette}
             aria-label="Open quick search (Command K)"
-            className="hidden h-8 items-center gap-1.5 rounded-[8px] border border-[var(--border)] bg-[rgba(var(--bg-rgb),0.72)] px-2.5 text-[12px] text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)] min-[1180px]:inline-flex"
+            className="hidden h-8 items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[rgba(var(--bg-rgb),0.72)] px-2 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)] min-[1180px]:inline-flex"
           >
             <Search aria-hidden="true" className="h-3.5 w-3.5" />
-            <kbd className="font-mono text-[10px]">⌘K</kbd>
+            <kbd className="font-mono text-sm">⌘K</kbd>
           </button>
         </div>
         <nav aria-label="Chapters" className="hidden h-full items-stretch min-[1180px]:flex">
@@ -154,13 +154,13 @@ function ChapterNav() {
                 key={c.id}
                 href={`#${c.id}`}
                 aria-current={on ? "location" : undefined}
-                className="relative flex items-center px-3.5 text-[13px] transition-colors duration-200 hover:!text-[var(--text)]"
+                className="relative flex items-center whitespace-nowrap px-2 text-sm min-[1360px]:px-4 transition-colors duration-200 hover:!text-[var(--text)]"
                 style={{ color: on ? fg : muted }}
               >
                 {c.label}
                 <span
                   aria-hidden
-                  className="absolute inset-x-3.5 -bottom-px h-px origin-center transition-transform duration-300"
+                  className="absolute inset-x-2 -bottom-px h-px min-[1360px]:inset-x-4 origin-center transition-transform duration-300"
                   style={{ background: fg, transform: `scaleX(${on ? 1 : 0})` }}
                 />
               </a>
@@ -175,7 +175,7 @@ function ChapterNav() {
           aria-expanded={menu}
           aria-controls="chapter-menu"
           aria-label={`Sections, currently ${current}`}
-          className="chapter-glass-trigger flex h-11 w-full min-w-11 max-w-[11rem] items-center justify-center gap-1 justify-self-center px-2 text-[12px] min-[1180px]:hidden"
+          className="chapter-glass-trigger flex h-11 w-full min-w-11 max-w-[11rem] items-center justify-center gap-1 justify-self-center px-1 text-sm min-[1180px]:hidden"
           style={{ color: menu ? fg : muted }}
         >
           <span className="truncate">{current === "Lunar Transport" ? "Lunar" : current}</span>
@@ -185,15 +185,15 @@ function ChapterNav() {
         </button>
         {/* step arrows, then contact (recruiters shouldn't have to scroll to the end to reach me). Phones keep the
             arrows; Contact is in the sections menu and at the foot of the page */}
-        <div className="flex items-center gap-1 justify-self-end sm:gap-3 md:gap-5">
+        <div className="flex items-center gap-1 justify-self-end sm:gap-4 md:gap-6">
           {/* the game is the other way in: always on screen, so nobody has to find it in the footer */}
           <MagneticPull strength={3.5}>
             <Link
               href="/game"
               aria-label="Play the 3D game, the portfolio as a driving game"
-              className="nav-game group relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-2 text-[13px] font-semibold transition-[background-color,transform] duration-200 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[''] hover:-translate-y-px sm:px-3 lg:min-h-[34px]"
+              className="nav-game group relative inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap px-2 text-sm font-semibold transition-[background-color,transform] duration-200 before:absolute before:inset-x-0 before:-inset-y-[5px] before:content-[''] hover:-translate-y-px sm:px-4 lg:min-h-[34px]"
             >
-              <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[359px]:hidden" strokeWidth={2} />
+              <CarFront aria-hidden className="relative h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-rotate-6 max-[400px]:hidden" strokeWidth={2} />
               <span className="relative max-sm:hidden">Play the 3D game</span>
               <span className="relative sm:hidden">Play</span>
             </Link>
@@ -202,10 +202,10 @@ function ChapterNav() {
           <a
             href="#contact"
             aria-current={atContact ? "location" : undefined}
-            className="group inline-flex min-h-11 items-center whitespace-nowrap text-[13px] font-medium max-[1179px]:hidden"
+            className="group inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium max-[1179px]:hidden"
             style={{ color: fg }}
           >
-            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]" style={atContact ? { backgroundSize: "100% 1px" } : undefined}>
+            <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat py-1 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]" style={atContact ? { backgroundSize: "100% 1px" } : undefined}>
               Contact
             </span>
           </a>
@@ -220,7 +220,7 @@ function ChapterNav() {
             className="absolute inset-x-0 top-full border-b shadow-[0_24px_40px_-24px_rgba(0,0,0,0.25)] min-[1180px]:hidden"
             style={{ background: light ? "var(--bg-light)" : "var(--bg)", borderColor: light ? "var(--border-light)" : "var(--border)" }}
           >
-            <ul className="px-5 py-2">
+            <ul className="px-6 py-2">
               {[...chapters, { id: CONTACT_ID, label: "Contact" }].map((c, i) => {
                 const on = i === active;
                 return (
@@ -229,7 +229,7 @@ function ChapterNav() {
                       href={`#${c.id}`}
                       onClick={() => setMenu(false)}
                       aria-current={on ? "location" : undefined}
-                      className="flex min-h-[48px] items-center justify-between text-[15px]"
+                      className="flex min-h-[48px] items-center justify-between text-base"
                       style={{ color: on ? fg : muted, fontWeight: on ? 500 : 400 }}
                     >
                       {c.label}
@@ -262,16 +262,16 @@ const RECAP: [string, string][] = [
 function FooterRecap() {
   return (
     <div className="lg:border-l lg:border-[var(--border)] lg:pl-12">
-      <dl className="space-y-5">
+      <dl className="space-y-6">
         {RECAP.map(([k, v]) => (
           <div key={k}>
             <dt className="text-sm text-[var(--text-tertiary)]">{k}</dt>
-            <dd className="mt-1 text-[17px] text-[var(--text)]">{v}</dd>
+            <dd className="mt-1 text-base text-[var(--text)]">{v}</dd>
           </div>
         ))}
       </dl>
       {/* padding (not a min-width) makes each link 44px wide, so short labels keep the same visible gap as long ones */}
-      <nav aria-label="Back to a chapter" className="-mx-2 mt-6 flex flex-wrap gap-x-1 text-[15px]">
+      <nav aria-label="Back to a chapter" className="-mx-2 mt-6 flex flex-wrap gap-x-1 text-base">
         {chapters.map((c) => (
           <a key={c.id} href={`#${c.id}`} className="inline-flex min-h-11 items-center px-2 text-[var(--text-secondary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline">
             {c.label}
@@ -362,7 +362,7 @@ function CopyEmailButton() {
         ref={btnRef}
         type="button"
         {...({ command: "--copy", commandfor: "contact-email-value" } as Record<string, string>)}
-        className="copy-button inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
+        className="copy-button inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
       >
         {copied ? (
           <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-on-light)]" />
@@ -375,7 +375,7 @@ function CopyEmailButton() {
       <span
         ref={tipRef}
         role="status"
-        className="copy-tip pointer-events-none rounded-[6px] bg-[var(--mat-graphite)] px-2 py-1 font-mono text-[11px] font-medium text-[var(--mat-alu-hi)] transition-opacity duration-150"
+        className="copy-tip pointer-events-none rounded-[6px] bg-[var(--mat-graphite)] px-2 py-1 font-mono text-sm font-medium text-[var(--mat-alu-hi)] transition-opacity duration-150"
       />
     </span>
   );
@@ -385,22 +385,22 @@ function ContactFooter() {
   return (
     <footer id={CONTACT_ID} data-theme="light" className="white relative overflow-hidden border-t border-[var(--border)] px-6 md:px-10 xl:px-16 pb-16 pt-32">
       <FooterBlueprint />
-      <div className="relative z-10 mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
+      <div className="relative z-10 mx-auto grid max-w-[1352px] grid-cols-[minmax(0,1fr)] gap-16 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
         <div>
-          <h2 className="reveal-heading max-w-3xl text-[clamp(2.5rem,6vw,5rem)]">
+          <h2 className="reveal-heading max-w-3xl text-title">
 <span className="block">Let&apos;s build the next one.</span>
 </h2>
-          <p className="mt-5 max-w-xl text-lg text-[var(--text-secondary)]">
+          <p className="mt-6 max-w-xl text-base text-[var(--text-secondary)]">
             I&apos;m looking for work in mechanical design, manufacturing, mechatronics and robotics, from consumer hardware to batteries and aerospace.
           </p>
           <OpenTo className="mt-6" />
           {/* typographic contact: the address itself is the call to action, no button chrome */}
-          <div className="mt-10 flex flex-wrap items-center gap-3">
+          <div className="mt-10 flex flex-wrap items-center gap-4">
             <MagneticPull strength={4} className="max-w-full">
-              <a href={`mailto:${CONTACT.email}`} className="group flex w-fit max-w-full items-baseline gap-3 text-[var(--text)] max-md:min-h-11 max-md:items-center">
+              <a href={`mailto:${CONTACT.email}`} className="group flex w-fit max-w-full items-baseline gap-4 text-[var(--text)] max-md:min-h-11 max-md:items-center">
                 <span
                   id="contact-email-value"
-                  className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,3.4vw,2.6rem)] leading-tight transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]"
+                  className="wide min-w-0 [overflow-wrap:anywhere] bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_2px] bg-left-bottom bg-no-repeat pb-1 text-[clamp(1.25rem,6.2vw,1.5rem)] leading-tight sm:text-title transition-[background-size] duration-300 group-hover:bg-[length:100%_2px]"
                 >
                   {CONTACT.email}
                 </span>
@@ -409,7 +409,7 @@ function ContactFooter() {
             <CopyEmailButton />
           </div>
           {/* the marks themselves are the links: recognisable at a glance, quieter than a row of labelled buttons */}
-          <ul className="mt-8 flex flex-wrap items-center gap-3 text-[15px] font-medium">
+          <ul className="mt-8 flex flex-wrap items-center gap-4 text-base font-medium">
             {SOCIAL.map((s) => (
               <li key={s.label}>
                 <a
@@ -426,11 +426,11 @@ function ContactFooter() {
                 </a>
               </li>
             ))}
-            <li className="ml-4 flex items-center gap-5">
-              <Link href="/gallery" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
+            <li className="ml-4 flex items-center gap-6">
+              <Link href="/gallery" className="group inline-flex min-h-11 items-center gap-2 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
                 Project canvas
               </Link>
-              <a href="/game" className="group inline-flex min-h-11 items-center gap-1.5 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
+              <a href="/game" className="group inline-flex min-h-11 items-center gap-2 text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
                 Game version
               </a>
             </li>
@@ -448,6 +448,7 @@ function ContactFooter() {
 export default function DeviceEcosystem() {
   // reduced motion or no WebGL: static layouts with the CSS device drawings
   const webgl = useWebGL();
+  const light = useLight();
   const reduced = useReducedMotionSafe() || !webgl;
   // after a mid-scroll swap to the static layouts, put the reader back in the same chapter at the same depth
   useLayoutEffect(() => {
@@ -458,19 +459,17 @@ export default function DeviceEcosystem() {
     window.scrollTo({ top: Math.max(0, top + a.at * el.offsetHeight - window.innerHeight / 2), behavior: "instant" });
   }, [reduced]);
   return (
-    <main className="proto min-h-screen overflow-x-clip">
+    <main data-light={light} className="proto min-h-screen overflow-x-clip">
       <span data-token-source className="on-dark hidden" />
       <Loader static={reduced} />
       <ChapterNav />
       <ScrollProgressRail chapters={stepChapters} />
       {reduced ? <StaticIntro id="chapter-intro" /> : <WatchChapter id="chapter-intro" />}
-      <ProjectCanvasPreview />
-      <DeckChapter id="chapter-deck" />
-      <VerifiedSpecsStrip />
+      {/* work first: a recruiter gives the page half a minute, and the book repeats what the chapters show */}
       <ExperienceChapter id="chapter-experience" />
-      <WinsChapter id="chapter-wins" />
+      <ProjectCanvasPreview />
       <LunarChapter id="chapter-lunar" />
-      {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
+      <WinsChapter id="chapter-wins" />
       <ProjectsChapter
         id="chapter-projects"
         groups={["Hardware & robotics"]}
@@ -484,6 +483,8 @@ export default function DeviceEcosystem() {
         title="Software projects."
         intro="AI agents, web apps and tools, each with the design decision behind it."
       />
+      {reduced ? <StaticSkills id="chapter-skills" /> : <PhoneChapter id="chapter-skills" />}
+      <DeckChapter id="chapter-deck" />
       <ContactFooter />
     </main>
   );

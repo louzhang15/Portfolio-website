@@ -168,7 +168,7 @@ export function Watch({ m, notif }: { m: Motion; notif: MotionValue<number> }) {
         <div className="absolute -right-[7px] top-[118px] h-[30px] w-[8px] rounded-[3px]" style={{ background: ALU }} />
       </Layer>
       <Layer {...L} index={5} part={{ code: "W6", name: "OLED panel", spec: "1.9 in, LTPO" }}>
-        <div className="absolute inset-[11px] overflow-hidden rounded-[44px] bg-[var(--mat-black)]">
+        <div className="on-dark absolute inset-[11px] overflow-hidden rounded-[44px] bg-[var(--mat-black)]">
           <motion.div style={{ opacity: faceDim }} className="flex h-full flex-col items-center justify-center gap-1 text-[var(--text)]">
             <span className="font-mono text-[9px] tracking-[0.3em] text-[var(--text-tertiary)]">LOUIS ZHANG</span>
             <span className="font-headline text-5xl font-semibold tabular-nums tracking-tight">{time}</span>

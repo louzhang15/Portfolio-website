@@ -1,183 +1,97 @@
 import Link from "next/link";
 
-import { ALSO_COMPETED, COMMUNITY, DRAWINGS, FOCUS, SCHOLARSHIPS, WINS, allProjects, type Recognition } from "./projectData";
-import TiltCard from "./TiltCard";
+import { ALSO_COMPETED, COMMUNITY, FOCUS, SCHOLARSHIPS, WINS, allProjects } from "./projectData";
 
-/** A photo or screenshot from the winning project. */
-function WinImage({ slug, alt }: { slug: string; alt: string }) {
+/** A photo or screenshot from the winning project, filling its tile. */
+function WinImage({ slug, image }: { slug: string; image?: string }) {
   const item = allProjects.find((p) => p.slug === slug);
-  if (!item?.image) return null;
-  const isNursie = slug === "nursie";
-  return (
-    <img
-      src={item.image}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      className={`h-full w-full ${isNursie ? "object-contain" : "object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] group-hover:scale-[1.03]"}`}
-      style={{ objectPosition: slug === "trace" ? "center top" : FOCUS[item.id] ?? "center" }}
-    />
-  );
-}
-
-/**
- * The organisation mark sits above the recognition and its details. The full card links to a case study when available.
- */
-function RecordCard({ r, money, className }: { r: Recognition; money?: boolean; className?: string }) {
-  const body = (
-    <>
-      <span
-        className="flex aspect-[16/10] shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-[var(--border-light)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.35)]"
-        style={{ backgroundColor: r.logoBg ?? "#fff" }}
-      >
-        <img src={r.logo} alt="" loading="lazy" decoding="async" className="h-[54%] w-[62%] object-contain" />
-      </span>
-      {money ? (
-        <span className="mt-5 flex items-baseline justify-between gap-4">
-          <span className="text-sm text-[var(--text-on-light-secondary)]">{r.org}</span>
-          {r.meta && <span className="shrink-0 whitespace-nowrap text-lg font-semibold tabular-nums text-[var(--text-on-light)]">{r.meta}</span>}
-        </span>
-      ) : (
-        <span className="mt-5 flex items-baseline justify-between gap-4 text-sm text-[var(--text-on-light-secondary)]">
-          <span>{r.org}</span>
-          {r.meta && <span className="shrink-0 whitespace-nowrap tabular-nums">{r.meta}</span>}
-        </span>
-      )}
-      <h4 className="mt-2 text-[1.35rem] leading-[1.15] text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">
-        {r.title}
-      </h4>
-      {r.detail && <span className="mt-2 line-clamp-5 text-[15px] leading-relaxed text-[var(--text-on-light-secondary)]">{r.detail}</span>}
-    </>
-  );
-  return <li className={className}>{r.href ? <Link href={r.href} className="group flex h-full flex-col">{body}</Link> : <div className="group flex h-full flex-col">{body}</div>}</li>;
-}
-
-/**
- * A titled grid of picture cards, all one width. Three across on a six-column grid: a short last row is centred
- * (and a lone last card on two columns too), so no row ends in an empty slot. `pair` lays two cards side by side.
- */
-function Panel({ title, items, money, pair }: { title: string; items: Recognition[]; money?: boolean; pair?: boolean }) {
-  const n = items.length;
-  const place = (i: number) => {
-    if (pair) return undefined;
-    const c = ["lg:col-span-2"];
-    if (n % 2 === 1 && i === n - 1) c.push("sm:col-span-2 sm:mx-auto sm:w-[calc(50%-0.75rem)] lg:mx-0 lg:w-auto");
-    const lastRow = n - (n % 3 || 3);
-    if (i === lastRow && n % 3 === 2) c.push("lg:col-start-2");
-    if (i === lastRow && n % 3 === 1) c.push("lg:col-start-3");
-    return c.join(" ");
-  };
-  return (
-    <div className="mt-24">
-      <h3 className="text-lg text-[var(--text-on-light)]">{title}</h3>
-      <ul className={`mt-5 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:gap-x-8 ${pair ? "" : "lg:grid-cols-6"}`}>
-        {items.map((r, i) => (
-          <RecordCard key={r.title + r.org} r={r} money={money} className={place(i)} />
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-function ProjectThumb({ slug, thumbnail }: { slug: string; thumbnail?: string }) {
-  const item = allProjects.find((p) => p.slug === slug);
-  const src = thumbnail ?? item?.image;
-  if (!src) return null;
-  const contain = item && DRAWINGS.has(item.id);
+  const src = image ?? item?.image;
+  if (!item || !src) return null;
   return (
     <img
       src={src}
       alt=""
       loading="lazy"
       decoding="async"
-      className={`h-full w-full object-contain ${thumbnail ? "bg-black" : contain ? "bg-white p-2" : ""}`}
+      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-safe:group-hover:scale-[1.03]"
+      style={{ objectPosition: slug === "trace" ? "center top" : FOCUS[item.id] ?? "center" }}
     />
   );
 }
 
-/** Static light section: no pinning, just the record. Wins lead with what was built; the rest reads as two lists. */
+type Row = { key: string; logo?: string; logoBg?: string; title: string; org: string; meta?: string; href?: string };
+
+/** One list of the record: a small mark, what it was, who gave it. `money` sets the amount as the fact that matters. */
+function Record({ title, rows, money }: { title: string; rows: Row[]; money?: boolean }) {
+  return (
+    <div>
+      <h3 className="text-2xl text-[var(--text-on-light)]">{title}</h3>
+      <ul className="mt-4">
+        {rows.map((r) => {
+          const body = (
+            <>
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--border-light)]" style={{ background: r.logoBg ?? "#ffffff" }}>
+                {r.logo && <img src={r.logo} alt="" width={48} height={48} loading="lazy" decoding="async" className="h-full w-full object-contain p-1" />}
+              </span>
+              <span className="min-w-0 flex-1">
+                {money && r.meta && <span className="wide block text-2xl leading-8 tabular-nums text-[var(--text-on-light)]">{r.meta}</span>}
+                <span className="block text-base font-semibold leading-6 text-[var(--text-on-light)] group-hover:underline">{r.title}</span>
+                <span className="block text-sm text-[var(--text-on-light-secondary)]">{[r.org, money ? "" : r.meta].filter(Boolean).join(", ")}</span>
+              </span>
+            </>
+          );
+          return (
+            <li key={r.key} className="border-t border-[var(--border-light)]">
+              {r.href ? (
+                <Link href={r.href} className="group flex items-start gap-4 py-4">
+                  {body}
+                </Link>
+              ) : (
+                <div className="flex items-start gap-4 py-4">{body}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+/** Static chapter: the three wins as an edge-to-edge wall with the prize on glass, then the rest of the record as lists. */
 export default function WinsChapter({ id }: { id: string }) {
   return (
-    <section id={id} data-theme="light" className="white px-6 md:px-10 xl:px-16 pb-28 pt-28">
-      <div className="mx-auto max-w-[1352px]">
-        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-          <h2 className="reveal-heading max-w-3xl text-[clamp(2.25rem,4.5vw,3.75rem)]">
-<span className="block">Three hackathon wins.</span>
-</h2>
-          <p className="max-w-[26rem] text-[1.0625rem] leading-[1.55] text-[var(--text-on-light-secondary)]">
-            Each project was built over a hackathon weekend and has a full case study.
-          </p>
-        </div>
+    <section id={id} data-theme="light" className="white pb-16 pt-16 md:pb-24 md:pt-24">
+      <div className="mx-auto flex max-w-[1480px] flex-wrap items-end justify-between gap-x-8 gap-y-4 px-6 md:px-10 xl:px-16">
+        <h2 className="reveal-heading text-title">
+          <span className="block">Three hackathon wins.</span>
+        </h2>
+        <p className="max-w-[26rem] text-base text-[var(--text-on-light-secondary)]">Each project was built over a hackathon weekend and has a full case study.</p>
+      </div>
 
-        {/* the project photo is the card: no boxes, the image and the type carry it */}
-        <ol className="mt-12 grid gap-x-6 gap-y-12 md:grid-cols-3 lg:gap-x-8">
-          {WINS.map((w) => (
-            <li key={w.event}>
-              <Link href={`/portfolio/${w.slug}`} className="group flex h-full flex-col">
-                <TiltCard maxDeg={3.5} className="aspect-[3/2] shrink-0 overflow-hidden rounded-[18px] bg-[var(--mat-ink)] shadow-[0_24px_48px_-30px_rgba(0,0,0,0.45)]">
-                  <WinImage slug={w.slug} alt={w.project} />
-                </TiltCard>
-                <span className="mt-5 flex items-baseline justify-between gap-4 text-sm text-[var(--text-on-light-secondary)]">
-                  <span>{w.event}</span>
-                  <span className="shrink-0 tabular-nums">{w.date}</span>
+      <ol className="relative z-[36] mt-8 grid md:mt-12 md:grid-cols-3">
+        {WINS.map((w) => (
+          <li key={w.event}>
+            <Link href={`/portfolio/${w.slug}`} className="group relative flex aspect-[4/5] max-h-[72svh] w-full flex-col justify-end overflow-hidden bg-[var(--mat-ink)] p-4 focus-visible:-outline-offset-4">
+              <WinImage slug={w.slug} image={w.image} />
+              <span className="glass relative block p-4 text-sm text-[var(--text)] lg:p-6">
+                <span role="heading" aria-level={3} className="wide block text-2xl leading-8">
+                  {w.prize}
                 </span>
-                <h3 className="mt-2 text-[1.6rem] leading-[1.12] text-[var(--text-on-light)]">{w.prize}</h3>
-                {w.sponsor && <span className="mt-1.5 text-sm text-[var(--text-on-light-secondary)]">{w.sponsor}</span>}
-                <span aria-hidden className="min-h-4 flex-1" />
-                <span className="mt-4 flex items-baseline justify-between gap-4 border-t border-[var(--border-light)] pt-3.5 text-[15px]">
-                  <span className="font-medium text-[var(--text-on-light)]">{w.project}</span>
-                  <span className="whitespace-nowrap text-[var(--accent-on-light)]">
-                    Case study
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
+                <span className="mt-2 block text-base font-semibold group-hover:underline">{w.project}</span>
+                <span className="block">{[w.event, w.sponsor, w.date].filter(Boolean).join(", ")}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
 
-        {/* the other hackathon builds: the project's own image leads, the event's logo sits beside the name */}
-        <div className="mt-24">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-2">
-            <h3 className="text-lg text-[var(--text-on-light)]">Also built at hackathons</h3>
-            <p className="text-sm text-[var(--text-on-light-secondary)]">Each one has a full case study.</p>
-          </div>
-          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-5">
-            {ALSO_COMPETED.map((c) => (
-              <li key={c.event}>
-                <Link href={`/portfolio/${c.slug}`} className="group block">
-                  <span className="relative block aspect-[16/10] overflow-hidden rounded-[16px] bg-[var(--mat-ink)] shadow-[0_18px_36px_-26px_rgba(0,0,0,0.5)]">
-                    <ProjectThumb slug={c.slug} thumbnail={c.thumbnail} />
-                  </span>
-                  <span className="mt-3 flex items-start gap-2.5 sm:mt-4 sm:items-center sm:gap-3">
-                    <span
-                      className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-[var(--border-light)] sm:h-12 sm:w-12"
-                      style={{ background: c.logoBg ?? "#ffffff" }}
-                    >
-                      {c.logo ? (
-                        <img src={c.logo} alt="" width={44} height={44} loading="lazy" decoding="async" className={`h-full w-full ${c.bleed ? "object-cover" : "object-contain p-1"}`} />
-                      ) : (
-                        <span aria-hidden className="text-base font-semibold text-[var(--text-on-light)]">
-                          {c.event.charAt(0)}
-                        </span>
-                      )}
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block text-[16px] font-semibold leading-snug text-[var(--text-on-light)] transition-colors group-hover:text-[var(--accent-on-light)]">
-                        {c.project}
-                      </span>
-                      <span className="block text-sm text-[var(--text-on-light-secondary)]">{c.event}</span>
-                      <span className="block text-sm tabular-nums text-[var(--text-on-light-secondary)]">{c.date}</span>
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* the rest of the record, as picture cards like the wins */}
-        <Panel title="Beyond the hackathons" items={COMMUNITY} />
-        <Panel title="Scholarships" items={SCHOLARSHIPS} money pair />
+      <div className="mx-auto mt-16 grid max-w-[1480px] gap-x-8 gap-y-16 px-6 md:mt-24 md:grid-cols-2 md:px-10 lg:grid-cols-3 lg:gap-x-16 xl:px-16">
+        <Record
+          title="Also built at hackathons"
+          rows={ALSO_COMPETED.map((c) => ({ key: c.event, logo: c.logo, logoBg: c.logoBg, title: c.project, org: c.event, meta: c.date, href: `/portfolio/${c.slug}` }))}
+        />
+        <Record title="Beyond the hackathons" rows={COMMUNITY.map((r) => ({ ...r, key: r.title + r.org }))} />
+        <Record title="Scholarships" money rows={SCHOLARSHIPS.map((r) => ({ ...r, key: r.title }))} />
       </div>
     </section>
   );

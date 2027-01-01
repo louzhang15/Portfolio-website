@@ -134,16 +134,16 @@ export default function Loader({ static: isStatic }: { static: boolean }) {
                 />
                 <path d="M4 20 L4 26 L66 44 L128 26 L128 20" fill="none" stroke="#1d1d1f" strokeWidth="1.25" strokeLinejoin="round" opacity="0.55" />
               </svg>
-              <span className="ml-3 w-16 font-mono text-[11px] text-[var(--text-tertiary)]">{name}</span>
+              <span className="ml-4 w-16 font-mono text-sm text-[var(--text-tertiary)]">{name}</span>
             </div>
           );
         })}
       </div>
 
-      <p className="mt-6 text-[15px] font-semibold tracking-tight text-[var(--text)]" style={{ fontStretch: "118%" }}>
+      <p className="mt-6 text-base font-semibold tracking-tight text-[var(--text)]" style={{ fontStretch: "118%" }}>
         Louis Zhang
       </p>
-      <p role="status" className="mt-1 h-5 font-mono text-[12px] text-[var(--text-tertiary)]">
+      <p role="status" className="mt-1 h-5 font-mono text-sm text-[var(--text-tertiary)]">
         {STATUS[status]}…
       </p>
 
@@ -153,7 +153,7 @@ export default function Loader({ static: isStatic }: { static: boolean }) {
           style={{ width: `${Math.round(progress * 100)}%` }}
         />
       </div>
-      <p className="mt-2 font-mono text-[11px] tabular-nums text-[var(--text-tertiary)]">{Math.round(progress * 100)}%</p>
+      <p className="mt-2 font-mono text-sm tabular-nums text-[var(--text-tertiary)]">{Math.round(progress * 100)}%</p>
 
       {/* without JS nothing would ever lift the screen */}
       <noscript>
@@ -162,7 +162,7 @@ export default function Loader({ static: isStatic }: { static: boolean }) {
       <button
         type="button"
         onClick={() => setPhase("leaving")}
-        className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] min-h-[44px] px-4 text-[13px] text-[var(--text-tertiary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline"
+        className="absolute bottom-[max(24px,env(safe-area-inset-bottom))] min-h-[44px] px-4 text-sm text-[var(--text-tertiary)] underline-offset-4 transition-colors hover:text-[var(--text)] hover:underline"
       >
         Skip
       </button>

@@ -30,8 +30,8 @@ const SHEETS: { front: number | "cover"; back: number }[] = [
 ];
 export const SPREADS = Math.ceil(fullPortfolioPages.length / 2);
 
-/** A sheet's front faces up on spread `index`, its back on `index + 1`; mount pages one spread either side. */
-const near = (shownOn: number, spread: number) => Math.abs(shownOn - spread) <= 1;
+/** A sheet's front faces up on spread `index`, its back on `index + 1`; mount pages one spread back and two ahead, so a fast scroll never lands on blank paper. */
+const near = (shownOn: number, spread: number) => shownOn >= spread - 1 && shownOn <= spread + 2;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
@@ -96,7 +96,6 @@ function Page({
           srcSet={pageSrcSet(page)}
           sizes={sizes}
           alt={`Portfolio page ${page + 1}${title ? `: ${title}` : ""}`}
-          loading="lazy"
           decoding="async"
           className="h-full w-full object-contain"
           draggable={false}

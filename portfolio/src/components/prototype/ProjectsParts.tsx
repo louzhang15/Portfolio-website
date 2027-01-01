@@ -104,7 +104,7 @@ const SHORT: Record<string, string> = { "Hardware & robotics": "Hardware", "Soft
 
 export function Filters({ options, value, onChange }: { options: readonly Group[]; value: Filter; onChange: (f: Filter) => void }) {
   return (
-    <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] p-1 [scrollbar-width:none]">
+    <div className="flex max-w-full gap-1 overflow-x-auto rounded-[10px] border border-[var(--border-light)] bg-[var(--surface-light)] p-1 [scrollbar-width:none]">
       {(["All", ...options] as Filter[]).map((f) => {
         const on = f === value;
         return (
@@ -113,7 +113,7 @@ export function Filters({ options, value, onChange }: { options: readonly Group[
             aria-pressed={on}
             aria-label={f}
             onClick={() => onChange(f)}
-            className="min-h-11 min-w-[44px] shrink-0 whitespace-nowrap rounded-[7px] px-3.5 text-[13px] font-medium transition-colors hover:text-[var(--text-on-light)] sm:px-4"
+            className="min-h-11 min-w-[44px] shrink-0 whitespace-nowrap rounded-[7px] px-4 text-sm font-medium transition-colors hover:text-[var(--text-on-light)] sm:px-4"
             style={on ? { background: "var(--text-on-light)", color: "var(--bg-light)" } : { color: "var(--text-on-light-secondary)" }}
           >
             <span className="sm:hidden">{SHORT[f] ?? f}</span>
@@ -125,6 +125,34 @@ export function Filters({ options, value, onChange }: { options: readonly Group[
   );
 }
 
+/** The project's leading number at title size, the rest as a quiet row under it. Lists without a number stay one size. */
+function Metrics({ metrics }: { metrics: string[] }) {
+  if (!metrics.length) return null;
+  const cells = metrics.map(splitMetric);
+  const lead = cells.find((c) => c.numeric);
+  const rest = cells.filter((c) => c !== lead);
+  return (
+    <div className="tall-only mt-6 hidden sm:block">
+      {lead && (
+        <dl className="flex flex-row-reverse items-baseline justify-end gap-4">
+          <dt className="text-sm text-[var(--text-on-light-secondary)]">{lead.caption}</dt>
+          <dd className="wide whitespace-nowrap text-title leading-none tabular-nums text-[var(--text-on-light)]">{lead.value}</dd>
+        </dl>
+      )}
+      {rest.length > 0 && (
+        <dl className="xtall-only mt-4 grid grid-cols-3 gap-4 border-t border-[var(--border-light)] pt-4">
+          {rest.map((c) => (
+            <div key={c.value + c.caption} className="flex flex-col-reverse justify-end">
+              <dt className="text-sm text-[var(--text-on-light-secondary)]">{c.caption}</dt>
+              <dd className="text-base font-semibold leading-6 tabular-nums text-[var(--text-on-light)]">{c.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
 export function Detail({ item }: { item: ProjectItem }) {
   const award = awardLabel(item.subtitle);
   const external = item.links.find((l) => l.kind !== "document");
@@ -132,16 +160,13 @@ export function Detail({ item }: { item: ProjectItem }) {
   return (
     <div>
       {/* a long award label wraps: a truncated prize name read as a typo */}
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <span className="tag shrink-0">{item.group}</span>
-        {award && <span className="badge-award min-w-0">{award}</span>}
-      </div>
-      <h3 className="mt-3 text-[clamp(1.6rem,3vw,2.5rem)] text-[var(--text-on-light)]">{item.title}</h3>
-      <p className="mt-1 text-[15px] text-[var(--text-on-light-secondary)]">{context(item.subtitle)}</p>
+      {award && <span className="badge-award mb-2 inline-block">{award}</span>}
+      <h3 className="text-2xl text-[var(--text-on-light)]">{item.title}</h3>
+      <p className="mt-1 text-base text-[var(--text-on-light-secondary)]">{context(item.subtitle)}</p>
       {/* hand-written hooks are short and show whole from 640px up; generated summaries keep the clamp (2 lines on phones,
           3 on short windows, 4 on tall), with exclusive ranges so the clamp never depends on utility order */}
       <p
-        className={`phone-roomy-only mt-3 max-w-[32rem] text-[15px] leading-[1.55] text-[var(--text-on-light-secondary)] ${
+        className={`phone-roomy-only mt-4 max-w-[32rem] text-base leading-[1.55] text-[var(--text-on-light-secondary)] ${
           HOOKS[item.id]
             ? "max-sm:line-clamp-4 max-sm:[@media(max-height:760px)]:line-clamp-2"
             : "line-clamp-2 [@media(min-width:640px)_and_(max-height:859px)]:line-clamp-3 [@media(min-width:640px)_and_(min-height:860px)]:line-clamp-4"
@@ -149,29 +174,15 @@ export function Detail({ item }: { item: ProjectItem }) {
       >
         {HOOKS[item.id] ?? summary(item.details, context(item.subtitle))}
       </p>
-      {item.metrics.length > 0 && (
-        <dl className="tall-only xtall-only mt-4 hidden grid-cols-2 gap-px overflow-hidden rounded-[12px] border border-[var(--border-light)] bg-[var(--border-light)] sm:grid">
-          {item.metrics.slice(0, 4).map((m, i, shown) => {
-            const { value, caption, numeric } = splitMetric(m);
-            // an odd last cell spans the row instead of leaving an empty slot
-            const span = i === shown.length - 1 && shown.length % 2 === 1;
-            return (
-              <div key={m} className={`bg-[var(--surface-light)] px-4 py-2.5 ${span ? "col-span-2" : ""}`}>
-                <dd className={numeric ? "font-mono text-lg tabular-nums text-[var(--text-on-light)]" : "py-1 text-[15px] font-medium text-[var(--text-on-light)]"}>{value}</dd>
-                <dt className="text-xs text-[var(--text-on-light-secondary)]">{caption}</dt>
-              </div>
-            );
-          })}
-        </dl>
-      )}
+      <Metrics metrics={item.metrics.slice(0, 4)} />
       {tradeoff && (
-        <p className="tall-only mt-3 hidden max-w-[34rem] rounded-[10px] bg-[rgba(var(--accent-rgb),0.08)] px-3 py-2 text-[14px] leading-[1.5] text-[var(--text-secondary)] sm:block">
+        <p className="grand-only mt-4 hidden max-w-[34rem] text-sm leading-6 text-[var(--text-on-light-secondary)] sm:block">
           <span className="font-semibold text-[var(--text-on-light)]">Tradeoff: </span>
           {tradeoff.choice} {tradeoff.why}
         </p>
       )}
       {/* buttons stay on one row: smaller and shorter-labelled on phones */}
-      <div className="mt-4 flex flex-nowrap gap-2 sm:mt-5 sm:gap-3 [&>*]:whitespace-nowrap max-sm:[&>*]:px-4 max-sm:[&>*]:text-[14px] max-[360px]:[&>*]:px-3 max-[360px]:[&>*]:text-[13px]">
+      <div className="mt-4 flex flex-nowrap gap-2 sm:mt-6 sm:gap-4 [&>*]:whitespace-nowrap max-sm:[&>*]:px-4 max-sm:[&>*]:text-sm max-[360px]:[&>*]:px-4 max-[360px]:[&>*]:text-sm">
         {item.slug ? (
           <Link href={`/portfolio/${item.slug}`} className={btnPrimaryLight}>
             <span className="sm:hidden">Case study</span>
@@ -286,7 +297,7 @@ export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: b
     >
       {item.image && drawing ? (
         <div
-          className="flex h-full w-full items-center justify-center p-2 sm:p-3"
+          className="flex h-full w-full items-center justify-center p-2 sm:p-4"
           style={{ backgroundImage: GRID, backgroundSize: "16px 16px" }}
         >
           <img src={item.image} alt={item.title} {...load} className="max-h-full max-w-full rounded-[6px] bg-white object-contain shadow-[0_8px_24px_-12px_rgba(0,0,0,0.35)]" />
@@ -362,7 +373,7 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
             // every tile is exactly THUMB wide; the group divider sits in the gap, so it never narrows a tile
             <li key={item.id} style={{ width: THUMB }} className="relative shrink-0">
               {groupStart && i > 0 && <span aria-hidden className="absolute inset-y-0 w-px bg-[var(--border-light)]" style={{ left: -GAP / 2 - 0.5 }} />}
-              <span aria-hidden className="mb-2 hidden h-4 truncate text-[11px] leading-4 text-[var(--text-on-light-secondary)] sm:block">
+              <span aria-hidden className="mb-2 hidden h-4 truncate text-sm leading-4 text-[var(--text-on-light-secondary)] sm:block">
                 {groupStart ? item.group : ""}
               </span>
               <button
@@ -397,7 +408,7 @@ export function Rail({ list, active, onPick }: { list: ProjectItem[]; active: nu
                   )}
                 </span>
                 <span
-                  className="phone-tall-only mt-2 line-clamp-2 text-[13px] leading-[18px] transition-colors group-hover:text-[var(--text-on-light)]"
+                  className="phone-tall-only mt-2 line-clamp-2 text-sm leading-[18px] transition-colors group-hover:text-[var(--text-on-light)]"
                   style={{ color: on ? "var(--text-on-light)" : "var(--text-on-light-secondary)" }}
                 >
                   {item.title}

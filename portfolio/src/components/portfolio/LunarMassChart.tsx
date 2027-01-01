@@ -40,23 +40,23 @@ export default function LunarMassChart() {
   return (
     <figure className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--surface-light)]">
       {/* Live design-review inspector strip */}
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-[var(--border)] bg-[var(--bg-light)] px-5 py-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-[var(--border)] bg-[var(--bg-light)] px-6 py-4">
         <div className="min-w-0">
-          <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
+          <p className="font-mono text-sm uppercase tracking-[0.14em] text-[var(--text-tertiary)]">
             {current.label} · {deltaSummary(active)}
           </p>
-          <p className="mt-1 text-base font-semibold text-[var(--text)] sm:text-lg">
+          <p className="mt-1 text-base font-semibold text-[var(--text)]">
             {current.detail}
           </p>
         </div>
-        <p className="wide shrink-0 font-mono text-2xl font-medium tabular-nums text-[var(--accent-on-light)] sm:text-3xl">
+        <p className="wide shrink-0 font-mono text-2xl font-medium tabular-nums text-[var(--accent-on-light)] sm:text-title">
           {current.proposed ? "≈ " : ""}
           {current.kg} kg
         </p>
       </div>
 
       {/* Design-engineered SVG mass bar + trajectory view */}
-      <div className="px-3 pt-4 sm:px-5 sm:pt-5">
+      <div className="px-4 pt-4 sm:px-6 sm:pt-6">
         <svg
           viewBox="0 0 640 248"
           role="img"
@@ -247,7 +247,7 @@ export default function LunarMassChart() {
       <div
         role="group"
         aria-label="Design review stage selector"
-        className="grid grid-cols-2 gap-2 border-t border-[var(--border)] px-4 py-3 md:grid-cols-4 md:px-5"
+        className="grid grid-cols-2 gap-2 border-t border-[var(--border)] px-4 py-4 md:grid-cols-4 md:px-6"
       >
         {massLedger.map((row, i) => {
           const on = active === i;
@@ -257,14 +257,14 @@ export default function LunarMassChart() {
               type="button"
               aria-pressed={on}
               onClick={() => setActive(i)}
-              className={`flex min-h-11 flex-col items-start justify-center rounded-[var(--radius)] border px-3 py-2 text-left transition-colors cursor-pointer ${
+              className={`flex min-h-11 flex-col items-start justify-center rounded-[var(--radius)] border px-4 py-2 text-left transition-colors cursor-pointer ${
                 on
                   ? "border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.1)] text-[var(--text)]"
                   : "border-[var(--border)] bg-[var(--surface-light)] text-[var(--text-secondary)] hover:border-[var(--border-hover)] hover:text-[var(--text)]"
               }`}
             >
-              <span className="text-xs font-semibold">{row.label}</span>
-              <span className={`font-mono text-xs tabular-nums ${on ? "text-[var(--accent-on-light)]" : "text-[var(--text-tertiary)]"}`}>
+              <span className="text-sm font-semibold">{row.label}</span>
+              <span className={`font-mono text-sm tabular-nums ${on ? "text-[var(--accent-on-light)]" : "text-[var(--text-tertiary)]"}`}>
                 {row.proposed ? "≈ " : ""}
                 {row.kg} kg
               </span>
@@ -273,7 +273,7 @@ export default function LunarMassChart() {
         })}
       </div>
 
-      <figcaption className="border-t border-[var(--border)] bg-[var(--bg-light)] px-5 py-3 text-sm text-[var(--text-tertiary)]">
+      <figcaption className="border-t border-[var(--border)] bg-[var(--bg-light)] px-6 py-4 text-sm text-[var(--text-tertiary)]">
         Concept review slide 5, Stage 2 review slide 8, Stage 3 report abstract and table 2.
       </figcaption>
     </figure>

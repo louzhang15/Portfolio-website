@@ -17,7 +17,7 @@ function Figure({ file, width, height, alt, caption, source, className = "" }: {
       <a href={src} className="block cursor-zoom-in overflow-hidden rounded-[var(--radius-lg)] bg-[var(--bg-light)]" aria-label={`Open full-size image: ${caption}`}>
         <Image src={src} alt={alt} width={width} height={height} sizes="(min-width: 1024px) 620px, 95vw" className="h-auto max-h-[34rem] w-full object-contain" />
       </a>
-      <figcaption className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+      <figcaption className="mt-4 text-sm leading-relaxed text-[var(--text-secondary)]">
         {caption} <span className="text-[var(--text-tertiary)]">{source}</span>
       </figcaption>
     </figure>
@@ -29,12 +29,12 @@ function Chapter({ id, title, lede, grey = false, children }: {
 }) {
   return (
     <section aria-labelledby={id} className={grey ? "bg-[var(--bg-light)]" : ""}>
-      <div className="mx-auto w-full max-w-[1352px] px-5 py-16 md:px-10 md:py-24 xl:px-16">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12">
-          <h3 id={id} className="scroll-mt-28 text-balance text-[clamp(1.75rem,3.2vw,2.5rem)]">
-            <span className="mr-3 tabular-nums text-[var(--text-tertiary)]">{chapterNumber(id)}</span>{title}
+      <div className="mx-auto w-full max-w-[1480px] px-6 py-16 md:px-10 md:py-24 xl:px-16">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12">
+          <h3 id={id} className="scroll-mt-28 text-balance text-title">
+            <span className="mr-4 tabular-nums text-[var(--text-tertiary)]">{chapterNumber(id)}</span>{title}
           </h3>
-          {lede && <div className="max-w-[62ch] self-end text-[17px] leading-[1.6] text-[var(--text-secondary)]">{lede}</div>}
+          {lede && <div className="max-w-[62ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">{lede}</div>}
         </div>
         <div className="mt-10 md:mt-12">{children}</div>
       </div>
@@ -42,26 +42,26 @@ function Chapter({ id, title, lede, grey = false, children }: {
   );
 }
 
-const PROSE = "space-y-4 text-[17px] leading-[1.6] text-[var(--text-secondary)]";
+const PROSE = "space-y-4 text-base leading-[1.6] text-[var(--text-secondary)]";
 const STAT_CELL = "flex flex-col-reverse justify-end border-t border-[var(--text)] pb-2 pr-4 pt-4";
-const STAT_VALUE = "wide text-[clamp(1.75rem,3vw,2.25rem)] leading-none tabular-nums text-[var(--text)]";
+const STAT_VALUE = "wide text-title leading-none tabular-nums text-[var(--text)]";
 
 export default function LunarEngineering({ demos }: { demos: PortfolioItem["links"] }) {
   return (
     <div className="mt-16 md:mt-24">
-      <header id="lunar-engineering" className="mx-auto grid w-full max-w-[1352px] scroll-mt-20 gap-5 px-5 md:px-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12 xl:px-16">
-        <h2 className="text-balance text-[clamp(2rem,4vw,3.25rem)]">From sketch to prototype</h2>
-        <p className="max-w-[62ch] self-end text-[17px] leading-[1.6] text-[var(--text-secondary)]">
+      <header id="lunar-engineering" className="mx-auto grid w-full max-w-[1480px] scroll-mt-20 gap-6 px-6 md:px-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12 xl:px-16">
+        <h2 className="text-balance text-title">From sketch to prototype</h2>
+        <p className="max-w-[62ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">
           Eight chapters follow the project from a list of functions to a tested prototype, using our own sketches, CAD, hand calculations, and review slides.
         </p>
       </header>
 
       <nav aria-label="Lunar case study chapters" className="z-30 mt-10 border-y border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur md:sticky md:top-12">
         <ScrollX label="Chapters" fade="from-[var(--bg)]" hint={false}>
-        <ol className="mx-auto grid w-full max-w-[1352px] grid-cols-2 gap-px px-5 py-2 md:flex md:gap-1 md:px-10 xl:px-16">
+        <ol className="mx-auto grid w-full max-w-[1480px] grid-cols-2 gap-px px-6 py-2 md:flex md:gap-1 md:px-10 xl:px-16">
           {chapters.map(([id, label], i) => (
             <li key={id} className="shrink-0">
-              <a href={`#${id}`} className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-[var(--text)] underline decoration-[var(--border-hover)] underline-offset-4 hover:bg-[var(--bg-light)] md:px-3">
+              <a href={`#${id}`} className="flex min-h-11 items-center gap-2 rounded-md px-2 text-sm text-[var(--text)] underline decoration-[var(--border-hover)] underline-offset-4 hover:bg-[var(--bg-light)] md:px-4">
                 <span className="tabular-nums text-[var(--text-tertiary)]">{i + 1}</span>{label}
               </a>
             </li>
@@ -89,7 +89,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             <p>Stage 3 was billed against a course budget at simulated consulting rates: $30,937 against a $44,208 forecast. Tighter planning of the data sheets and the prototype build made the difference.</p>
             <p className="text-sm text-[var(--text-tertiary)]">Tools: CATIA V5, hand statics, Fusion 360 FEA, Gantt scheduling, NASA GEVS test planning.</p>
           </div>
-          <ul className="space-y-3 text-[17px] leading-[1.55] text-[var(--text)]">
+          <ul className="space-y-4 text-base leading-[1.55] text-[var(--text)]">
             {leadDuties.map((duty) => (
               <li key={duty} className="grid grid-cols-[1rem_minmax(0,1fr)] gap-2">
                 <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 rounded-full bg-[var(--accent-on-light)]" />
@@ -99,9 +99,9 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
           </ul>
         </div>
 
-        <figure className="mt-14">
+        <figure className="mt-16">
           <div className="relative max-md:hidden" role="img" aria-label="Project schedule from January 19 to April 15, 2025. Needs and functions until early February, ideas and concept selection until mid-March, then detailed design and fabrication until the final review on April 15.">
-            <div className="relative h-5 text-xs text-[var(--text-tertiary)]">
+            <div className="relative h-5 text-sm text-[var(--text-tertiary)]">
               {months.map((m) => (
                 <span key={m.label} className="absolute" style={{ left: `${(m.day / TIMELINE_DAYS) * 100}%` }}>{m.label}</span>
               ))}
@@ -110,7 +110,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               {phases.map((p) => (
                 <div key={p.name} className="relative h-9">
                   <div
-                    className="absolute inset-y-0 flex items-center overflow-hidden rounded-[var(--radius-sm)] bg-[var(--text)] px-3 text-sm font-medium text-[var(--bg)]"
+                    className="absolute inset-y-0 flex items-center overflow-hidden rounded-[var(--radius-sm)] bg-[var(--text)] px-4 text-sm font-medium text-[var(--bg)]"
                     style={{ left: `${(p.start / TIMELINE_DAYS) * 100}%`, width: `${((p.end - p.start) / TIMELINE_DAYS) * 100}%` }}
                   >
                     <span className="truncate">{p.name}</span>
@@ -118,7 +118,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
                 </div>
               ))}
             </div>
-            <div className="relative mt-3 h-14 border-t border-[var(--border)] text-xs text-[var(--text-secondary)]">
+            <div className="relative mt-4 h-14 border-t border-[var(--border)] text-sm text-[var(--text-secondary)]">
               {milestones.map((m, i) => (
                 <div key={m.label} className="absolute top-0 -translate-x-1/2" style={{ left: `${(m.day / TIMELINE_DAYS) * 100}%` }}>
                   <span aria-hidden className="mx-auto block h-2.5 w-px bg-[var(--text)]" />
@@ -127,8 +127,8 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               ))}
             </div>
           </div>
-          <ol className="space-y-3 md:hidden">
-            {phases.map((p) => <li key={p.name} className="rounded-[var(--radius-sm)] bg-[var(--text)] px-3 py-2 text-sm font-medium text-[var(--bg)]">{p.name}</li>)}
+          <ol className="space-y-4 md:hidden">
+            {phases.map((p) => <li key={p.name} className="rounded-[var(--radius-sm)] bg-[var(--text)] px-4 py-2 text-sm font-medium text-[var(--bg)]">{p.name}</li>)}
             {milestones.map((m) => (
               <li key={m.label} className="flex justify-between border-b border-[var(--border)] pb-2 text-sm">
                 <span className="text-[var(--text)]">{m.label}</span><span className="tabular-nums text-[var(--text-tertiary)]">{m.date}</span>
@@ -158,14 +158,14 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               <div className={`overflow-hidden rounded-[var(--radius-lg)] bg-white p-2 ${c.selected ? "ring-2 ring-[var(--text)]" : "ring-1 ring-[var(--border)]"}`}>
                 <Image src={`/media/csa/${c.file}`} alt={c.alt} width={c.width} height={c.height} sizes="(min-width: 768px) 420px, 95vw" className="aspect-[16/10] w-full object-contain" />
               </div>
-              <div className="mt-4 flex items-baseline justify-between gap-3">
-                <h4 className="text-lg font-semibold text-[var(--text)]">{c.name}{c.selected && <span className="ml-2 text-sm font-medium text-[var(--accent-on-light)]">Selected</span>}</h4>
+              <div className="mt-4 flex items-baseline justify-between gap-4">
+                <h4 className="text-base font-semibold text-[var(--text)]">{c.name}{c.selected && <span className="ml-2 text-sm font-medium text-[var(--accent-on-light)]">Selected</span>}</h4>
                 <span className="tabular-nums text-sm text-[var(--text-secondary)]">{c.score} pts</span>
               </div>
               <div aria-hidden className="mt-2 h-1.5 rounded-full bg-[var(--border)]">
                 <div className={`h-full rounded-full ${c.selected ? "bg-[var(--text)]" : "bg-[var(--text-tertiary)]"}`} style={{ width: `${(c.score / TOP_SCORE) * 100}%` }} />
               </div>
-              <p className="mt-3 text-[15px] leading-relaxed text-[var(--text-secondary)]">{c.tradeoff}</p>
+              <p className="mt-4 text-base leading-relaxed text-[var(--text-secondary)]">{c.tradeoff}</p>
             </li>
           ))}
         </ul>
@@ -179,18 +179,18 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
       >
         <LunarMassChart />
 
-        <ol className="mt-14 grid gap-8 lg:grid-cols-3 lg:gap-6">
+        <ol className="mt-16 grid gap-8 lg:grid-cols-3 lg:gap-6">
           {reviews.map((r, i) => (
             <li key={r.stage} className="flex min-w-0 flex-col">
               <a href={`/media/csa/${r.file}`} className="block cursor-zoom-in overflow-hidden rounded-[var(--radius-lg)] bg-white ring-1 ring-[var(--border)]" aria-label={`Open full-size image: ${r.stage} model`}>
-                <Image src={`/media/csa/${r.file}`} alt={r.alt} width={r.width} height={r.height} sizes="(min-width: 1024px) 420px, 95vw" className="aspect-[16/9] w-full object-contain p-3 [filter:grayscale(1)]" />
+                <Image src={`/media/csa/${r.file}`} alt={r.alt} width={r.width} height={r.height} sizes="(min-width: 1024px) 420px, 95vw" className="aspect-[16/9] w-full object-contain p-4 [filter:grayscale(1)]" />
               </a>
               <p className="mt-4 text-sm text-[var(--text-tertiary)]">Version {i + 1}, {r.date}</p>
-              <h4 className="mt-1 text-lg font-semibold text-[var(--text)]">{r.stage}</h4>
-              <ul className="mt-3 space-y-1.5 text-[15px] leading-relaxed text-[var(--text-secondary)]">
+              <h4 className="mt-1 text-base font-semibold text-[var(--text)]">{r.stage}</h4>
+              <ul className="mt-4 space-y-2 text-base leading-relaxed text-[var(--text-secondary)]">
                 {r.points.map((p) => <li key={p}>{p}</li>)}
               </ul>
-              <p className="mt-4 rounded-[10px] bg-[rgba(var(--accent-rgb),0.07)] px-3 py-2 text-[15px] leading-relaxed text-[var(--text)]">{r.next}</p>
+              <p className="mt-4 rounded-[10px] bg-[rgba(var(--accent-rgb),0.07)] px-4 py-2 text-base leading-relaxed text-[var(--text)]">{r.next}</p>
             </li>
           ))}
         </ol>
@@ -207,8 +207,8 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             <dl className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
               {railProblems.map((item) => (
                 <div key={item.q} className="py-4">
-                  <dt className="text-[17px] font-semibold text-[var(--text)]">{item.q}</dt>
-                  <dd className="mt-1 text-[17px] leading-[1.6] text-[var(--text-secondary)]">{item.a}</dd>
+                  <dt className="text-base font-semibold text-[var(--text)]">{item.q}</dt>
+                  <dd className="mt-1 text-base leading-[1.6] text-[var(--text-secondary)]">{item.a}</dd>
                 </div>
               ))}
             </dl>
@@ -241,7 +241,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
       >
         <div className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)] lg:gap-12">
           <div>
-            <table className="w-full text-left text-[15px] leading-relaxed max-md:block">
+            <table className="w-full text-left text-base leading-relaxed max-md:block">
               <thead className="text-sm text-[var(--text-tertiary)] max-md:hidden">
                 <tr className="border-b border-[var(--text)]">
                   <th scope="col" className="py-2 pr-4 font-medium">Team</th>
@@ -251,15 +251,15 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               </thead>
               <tbody className="divide-y divide-[var(--border)] max-md:block max-md:border-t max-md:border-[var(--text)]">
                 {interfaces.map((row) => (
-                  <tr key={row.team} className="align-top max-md:grid max-md:py-3">
-                    <th scope="row" className="py-3 pr-4 font-semibold text-[var(--text)] max-md:py-0.5">{row.team}</th>
-                    <td className="py-3 pr-4 text-[var(--text-secondary)] max-md:py-0.5">{row.need}</td>
-                    <td className="py-3 text-[var(--text)] max-md:py-0.5">{row.answer}</td>
+                  <tr key={row.team} className="align-top max-md:grid max-md:py-4">
+                    <th scope="row" className="py-4 pr-4 font-semibold text-[var(--text)] max-md:py-1">{row.team}</th>
+                    <td className="py-4 pr-4 text-[var(--text-secondary)] max-md:py-1">{row.need}</td>
+                    <td className="py-4 text-[var(--text)] max-md:py-1">{row.answer}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="mt-4 text-[15px] text-[var(--text-secondary)]">The wheel was the tightest of these: the rail spacing stayed adjustable, with a wheel-to-rail clearance target under 2 mm.</p>
+            <p className="mt-4 text-base text-[var(--text-secondary)]">The wheel was the tightest of these: the rail spacing stayed adjustable, with a wheel-to-rail clearance target under 2 mm.</p>
           </div>
           <Figure
                         file="wheel-rail-interface-clean.webp" width={1400} height={611}
@@ -282,31 +282,31 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               {[["25.5 N", "factored load"], ["12.8 N", "each reaction"], ["9.6 N·m", "peak moment"]].map(([value, label]) => (
                 <div key={label} className={STAT_CELL}>
                   <dt className="mt-2 text-sm text-[var(--text-tertiary)]">{label}</dt>
-                  <dd className="wide text-[clamp(1.25rem,2.4vw,1.75rem)] leading-none tabular-nums text-[var(--text)]">{value}</dd>
+                  <dd className="wide text-2xl leading-none tabular-nums text-[var(--text)]">{value}</dd>
                 </div>
               ))}
             </dl>
-            <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">10.5 kg loaded wagon × 1.62 m/s² lunar gravity × 1.5 safety factor = 25.5 N. Each support takes half, and the peak moment is <span className="whitespace-nowrap">P × L / 4</span>.</p>
-            <table className="w-full text-left text-[15px]">
-              <caption className="pb-3 text-left text-[17px] font-semibold text-[var(--text)]">Structure checks against 240 MPa yield</caption>
+            <p className="text-base leading-relaxed text-[var(--text-secondary)]">10.5 kg loaded wagon × 1.62 m/s² lunar gravity × 1.5 safety factor = 25.5 N. Each support takes half, and the peak moment is <span className="whitespace-nowrap">P × L / 4</span>.</p>
+            <table className="w-full text-left text-base">
+              <caption className="pb-4 text-left text-base font-semibold text-[var(--text)]">Structure checks against 240 MPa yield</caption>
               <thead className="text-sm text-[var(--text-tertiary)]">
                 <tr className="border-b border-[var(--text)]">
-                  <th scope="col" className="py-2 pr-3 font-medium">Case, 1.5 factor on load</th>
-                  <th scope="col" className="py-2 pr-3 text-right font-medium">Stress</th>
+                  <th scope="col" className="py-2 pr-4 font-medium">Case, 1.5 factor on load</th>
+                  <th scope="col" className="py-2 pr-4 text-right font-medium">Stress</th>
                   <th scope="col" className="py-2 text-right font-medium">Of yield</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)]">
                 {checks.map(([name, value, share]) => (
                   <tr key={name}>
-                    <th scope="row" className="py-2.5 pr-3 font-normal text-[var(--text-secondary)]">{name}</th>
-                    <td className="whitespace-nowrap py-2.5 pr-3 text-right tabular-nums text-[var(--text)]">{value}</td>
-                    <td className="whitespace-nowrap py-2.5 text-right tabular-nums text-[var(--text)]">{share}</td>
+                    <th scope="row" className="py-2 pr-4 font-normal text-[var(--text-secondary)]">{name}</th>
+                    <td className="whitespace-nowrap py-2 pr-4 text-right tabular-nums text-[var(--text)]">{value}</td>
+                    <td className="whitespace-nowrap py-2 text-right tabular-nums text-[var(--text)]">{share}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="text-[15px] leading-relaxed text-[var(--text-secondary)]">Leg stress on the Moon: 185 kg × 1.62 m/s² × 1.5, shared by six legs of 1,400 mm² each. Every case sits far below yield, so strength did not drive the leg size. Chapter 8 covers what should have.</p>
+            <p className="text-base leading-relaxed text-[var(--text-secondary)]">Leg stress on the Moon: 185 kg × 1.62 m/s² × 1.5, shared by six legs of 1,400 mm² each. Every case sits far below yield, so strength did not drive the leg size. Chapter 8 covers what should have.</p>
             <p className="text-sm text-[var(--text-tertiary)]">Stresses from the Stage 3 report, annex J table 17 and abstract. Yield shares computed here.</p>
           </div>
           <Figure
@@ -335,7 +335,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               {[["3 / 3", "wagon trials passed"], ["1.90 mm", "largest wheel clearance, target < 2 mm"], ["6.0 kg", "held 5 min on the wood mock-up rails"]].map(([value, label]) => (
                 <div key={label} className={STAT_CELL}>
                   <dt className="mt-2 text-sm text-[var(--text-tertiary)]">{label}</dt>
-                  <dd className="wide text-[clamp(1.25rem,2.4vw,1.75rem)] leading-none tabular-nums text-[var(--text)]">{value}</dd>
+                  <dd className="wide text-2xl leading-none tabular-nums text-[var(--text)]">{value}</dd>
                 </div>
               ))}
             </dl>
@@ -343,7 +343,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
               <p>Clearance measured 1.85 to 1.90 mm across three wagon runs, and the wagon advanced every time. A separate continuity check confirmed the rails could carry power to the wagon.</p>
               <p>The wooden rails held four loads from 4.8 to 6.0 kg for five minutes each with no visible deformation. The lunar limit load is 17.0 N (10.5 kg × 1.62 m/s²), so the GEVS test load is 21.3 N. The 6 kg step put 59 N on a scale model made of wood, so it is not a direct comparison with the aluminium design. We did not measure deflection, so the test shows the mock-up held. It does not prove the beam model.</p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-4">
               {demos.map((demo) => (
                 <a key={demo.href} href={demo.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border)] px-4 text-sm font-semibold text-[var(--text)] hover:bg-[var(--bg-light)]">
                   {demo.label} <ArrowUpRight className="h-4 w-4" aria-hidden />
@@ -368,16 +368,16 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
             { title: "What I would catch now", rows: myFlags, source: "My review of the Stage 3 calculations, 2026." },
           ].map((list) => (
             <div key={list.title}>
-              <h4 className="text-xl font-semibold text-[var(--text)]">{list.title}</h4>
+              <h4 className="text-2xl font-semibold text-[var(--text)]">{list.title}</h4>
               <dl className="mt-4 divide-y divide-[var(--border)] border-y border-[var(--text)]">
                 {list.rows.map(([issue, fix]) => (
                   <div key={issue} className="py-4">
-                    <dt className="text-[15px] leading-relaxed text-[var(--text-secondary)]">{issue}</dt>
-                    <dd className="mt-1.5 text-[15px] font-medium leading-relaxed text-[var(--text)]">{fix}</dd>
+                    <dt className="text-base leading-relaxed text-[var(--text-secondary)]">{issue}</dt>
+                    <dd className="mt-2 text-base font-medium leading-relaxed text-[var(--text)]">{fix}</dd>
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-sm text-[var(--text-tertiary)]">{list.source}</p>
+              <p className="mt-4 text-sm text-[var(--text-tertiary)]">{list.source}</p>
             </div>
           ))}
         </div>

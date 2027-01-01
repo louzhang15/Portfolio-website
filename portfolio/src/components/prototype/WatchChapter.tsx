@@ -1,14 +1,11 @@
 "use client";
 
-import { motion, useMotionValue, useTransform } from "framer-motion";
-import DeviceSkeleton from "./DeviceSkeleton";
+import { motion, useMotionValue } from "framer-motion";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRef } from "react";
+import DeviceSkeleton from "./DeviceSkeleton";
 import { useMap, type Motion } from "./devices";
-import MagneticPull from "./MagneticPull";
-import { LUNAR_PROJECT_HREF } from "./projectData";
-import { AVAILABILITY, BeatCopy, DeviceStage, HeroBlueprint, btnGhostDark, btnPrimaryLight, withPads, useSmoothProgress, holdStops, stopsAttr, type Hold } from "./stage";
+import { BeatCopy, HERO_BODY, HeroActions, HeroBlueprint, HeroName, HeroShelf, useHiddenBelow, useSmoothProgress, holdStops, stopsAttr, type Beat, type Hold } from "./stage";
 
 const Watch3D = dynamic(() => import("./three/Watch3D"), { ssr: false });
 
@@ -26,36 +23,16 @@ const HOLDS: Hold[] = [
 ];
 const STOPS = stopsAttr([0, ...holdStops(HOLDS)]);
 
-const beats = withPads([
-  {
-    start: 0,
-    end: 0.37,
-    title: "Louis Zhang",
-    body: "Mechanical engineering student at Polytechnique Montréal. I design hardware and write the software that runs on it.",
-    logos: true,
-    note: "Hackathon winner at HackHarvard 2026, ConUHacks X and RoboHacks 2025.",
-    status: AVAILABILITY,
-    actions: (
-      <>
-        <MagneticPull>
-          <Link className={btnPrimaryLight} href={LUNAR_PROJECT_HREF}>
-            Lunar case study
-          </Link>
-        </MagneticPull>
-        <a className={btnGhostDark} href="#chapter-deck">
-          Portfolio book
-        </a>
-      </>
-    ),
-  },
-  {
-    start: 0.41,
-    end: 1,
-    title: "Every product is an assembly.",
-    body: "Band, sensors, cell, board, case, glass: each layer is its own engineering problem.",
-    note: "Next: the portfolio book, with every project in full.",
-  },
-]);
+/** The hero copy and its glass shelf leave together, just before the teardown's own copy arrives. */
+const HERO_OUT = [0.35, 0.39];
+const TEARDOWN: Beat = {
+  start: 0.42,
+  end: 1,
+  pad: 0.03,
+  title: "Every product is an assembly.",
+  body: "Band, sensors, cell, board, case, glass: each layer is its own engineering problem.",
+  note: "Next: where I've worked.",
+};
 
 export default function WatchChapter({ id }: { id: string }) {
   const ref = useRef<HTMLElement>(null);
@@ -66,33 +43,51 @@ export default function WatchChapter({ id }: { id: string }) {
   const m: Motion = { spread: useMap(p, T.spread, [0, 1]), fade: one, tilt, dive: zero };
   const notif = useMap(p, T.notif, [0, 1, 1, 0]);
   const hero = useMap(p, T.hero, [1.12, 1]);
-  const shadow = useTransform(tilt, (t) => 0.55 - t * 0.3);
-  const cue = useMap(p, [0, 0.05], [1, 0]);
+  const shadow = useMap(tilt, [0, 1], [0.5, 0.2]);
+  const copy = useMap(p, HERO_OUT, [1, 0]);
+  const shelfY = useMap(p, HERO_OUT, [0, 48]);
+  const gone = useHiddenBelow(copy);
 
   return (
     <section ref={ref} id={id} data-theme="light" data-stops={STOPS} className="white relative h-[240svh]">
-      <DeviceStage
-        shadow={shadow}
-        backdrop={<HeroBlueprint progress={p} />}
-        overlay={
-          <motion.div
-            style={{ opacity: cue }}
-            className="pointer-events-none absolute inset-x-0 bottom-6 hidden flex-col items-center gap-2 text-xs text-[var(--text-tertiary)] lg:flex"
-          >
-            Scroll to take it apart
-            <span className="h-8 w-px bg-gradient-to-b from-[var(--text-tertiary)] to-transparent" />
+      <div className="sticky top-0 h-[100svh] overflow-hidden">
+        <div aria-hidden className="scene absolute inset-0" />
+        <HeroBlueprint progress={p} />
+        <div aria-hidden className="hero-region pointer-events-none absolute">
+          <motion.div className="hero-cast" style={{ opacity: shadow }} />
+          <DeviceSkeleton kind="watch" />
+        </div>
+        {/* the canvas is the whole screen, so the watch is never boxed in and its band runs off the frame */}
+        <div className="absolute inset-0">
+          <Watch3D m={m} notif={notif} hero={hero} />
+        </div>
+        {/* phones: the band sinks into the wall before it reaches the copy */}
+        <motion.div aria-hidden style={{ opacity: copy }} className="hero-scrim pointer-events-none absolute inset-0 md:hidden" />
+
+        <motion.div
+          style={{ opacity: copy }}
+          aria-hidden={gone || undefined}
+          inert={gone}
+          className="hero-layout absolute inset-0 mx-auto flex max-w-[1480px] flex-col justify-end gap-6 px-6 pb-6 pt-16 md:px-10 md:pb-10 xl:px-16"
+        >
+          <div className="hero-copy flex flex-col justify-center md:w-[42%] md:flex-1">
+            <HeroName text="Louis Zhang" />
+            <p className="hero-body mt-4 max-w-[28rem] text-base text-[var(--text)] md:mt-6">{HERO_BODY}</p>
+            <div className="mt-4 flex flex-wrap gap-2 sm:gap-4 md:mt-8">
+              <HeroActions />
+            </div>
+          </div>
+          <motion.div style={{ y: shelfY }}>
+            <HeroShelf />
           </motion.div>
-        }
-        copy={beats.map((b, i) => (
-          <BeatCopy key={b.title} progress={p} beat={b} hero={i === 0} />
-        ))}
-        device={
-          <>
-            <DeviceSkeleton kind="watch" />
-            <Watch3D m={m} notif={notif} hero={hero} />
-          </>
-        }
-      />
+        </motion.div>
+
+        <div className="pointer-events-none absolute inset-0 mx-auto max-w-[1480px] px-6 md:px-10 xl:px-16">
+          <div className="relative h-full max-md:mt-[56svh] max-md:h-[40svh] md:w-[40%]">
+            <BeatCopy progress={p} beat={TEARDOWN} />
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
