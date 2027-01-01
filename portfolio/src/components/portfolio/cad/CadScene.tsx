@@ -41,18 +41,22 @@ function frameCamera(camera: THREE.Camera, controls: OrbitControlsImpl | null, s
 
 function Model({
   model,
+  url,
+  onReady,
   explode,
   active,
   onHover,
   onPick,
 }: {
   model: CadModel;
+  url: string;
+  onReady: () => void;
   explode: number;
   active: string | null;
   onHover: (group: string | null) => void;
   onPick: (group: string | null) => void;
 }) {
-  const { scene } = useGLTF(model.src, false, false);
+  const { scene } = useGLTF(url, false, false);
   const invalidate = useThree((s) => s.invalidate);
 
   // one clone per mount, own materials so highlighting one part never tints a shared material
@@ -81,6 +85,12 @@ function Model({
     applyState(parts, explode, active);
     invalidate();
   }, [parts, explode, active, invalidate]);
+
+  // the loading cover lifts one frame after the parts are in the scene
+  useEffect(() => {
+    const id = requestAnimationFrame(onReady);
+    return () => cancelAnimationFrame(id);
+  }, [root, onReady]);
 
   const groupAt = (e: ThreeEvent<PointerEvent | MouseEvent>) => groupOf(model, e.object.name);
 
@@ -116,6 +126,8 @@ function Rig({ size, resetKey }: { size: number; resetKey: number }) {
 
 export default function CadScene({
   model,
+  url,
+  onReady,
   explode,
   active,
   resetKey,
@@ -123,6 +135,9 @@ export default function CadScene({
   onPick,
 }: {
   model: CadModel;
+  /** the downloaded file; see loadModel */
+  url: string;
+  onReady: () => void;
   explode: number;
   active: string | null;
   resetKey: number;
@@ -144,7 +159,7 @@ export default function CadScene({
       <hemisphereLight args={["#ffffff", "#b9b4aa", 1.3]} />
       <directionalLight position={[3, 5, 4]} intensity={1.7} />
       <directionalLight position={[-4, 2, -3]} intensity={0.7} />
-      <Model model={model} explode={explode} active={active} onHover={onHover} onPick={onPick} />
+      <Model model={model} url={url} onReady={onReady} explode={explode} active={active} onHover={onHover} onPick={onPick} />
       <Rig size={size} resetKey={resetKey} />
     </Canvas>
   );

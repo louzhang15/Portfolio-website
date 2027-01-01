@@ -1018,3 +1018,37 @@ dialog.cmd-dialog[open] {
 .landing-panel--game:hover {
   animation: panelGlow 2.5s ease-in-out infinite;
 }
+
+/* ---- tap and loading feedback (components/FeedbackLayer.tsx) ---- */
+.route-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 95;
+  height: 3px;
+  background: #d4842f;
+  transform-origin: left;
+  animation: route-bar 8s cubic-bezier(0.1, 0.7, 0.2, 1) 120ms both;
+}
+@keyframes route-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.92); }
+}
+.tap-note {
+  inset: auto auto max(24px, env(safe-area-inset-bottom)) 50%;
+  margin: 0;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  translate: -50% 0;
+  border: 0;
+  border-radius: 10px;
+  background: #1d1d1f;
+  padding: 12px 16px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+img[data-loading] { background: #e6e6ea; }
+@media (prefers-reduced-motion: reduce) {
+  .route-bar { animation: none; transform: scaleX(0.5); }
+}

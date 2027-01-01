@@ -1,13 +1,13 @@
 "use client";
 
 import { useMotionValue, useTransform } from "framer-motion";
-import DeviceSkeleton from "./DeviceSkeleton";
+import DeviceSkeleton, { or2D } from "./DeviceSkeleton";
 import dynamic from "next/dynamic";
 import { useRef } from "react";
 import { useMap, type Motion } from "./devices";
 import { BeatCopy, DeviceStage, withPads, type Beat, type Hold, useSmoothProgress, holdStops, stopsAttr } from "./stage";
 
-const Phone3D = dynamic(() => import("./three/Phone3D"), { ssr: false });
+const Phone3D = dynamic(() => import("./three/Phone3D").catch(or2D), { ssr: false });
 
 /** Shares of this chapter's own scroll track. The app icons key off `home` (devices.tsx AppIcon starts at .935). */
 const T = {

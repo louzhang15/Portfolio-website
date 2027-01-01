@@ -27,22 +27,17 @@ function pageFrom(hash: string) {
   return n >= 1 && n <= fullPortfolioPageTitles.length ? n : 1;
 }
 
-// iOS Safari and Android Chrome draw only the first page (or nothing) of a PDF in an iframe; touch devices get page images
-const framesPdf = () => navigator.pdfViewerEnabled && matchMedia("(hover: hover) and (pointer: fine)").matches;
-
 /**
+ * Shows the pages as pictures: the browser's own PDF viewer stays empty until all 9.7 MB have arrived, and phones draw
+ * only the first page in a frame. The file itself is one link away.
+ *
  * Mounted once in the root layout. A plain left click on a link to the portfolio PDF opens it here;
  * the link keeps its href, so middle-click, ctrl-click and no-JS open the file itself. Download links pass through.
  */
 export default function PdfOverlay() {
   const [page, setPage] = useState<number | null>(null);
-  const [frame, setFrame] = useState(true);
 
   useEffect(() => {
-    const open = (n: number) => {
-      setFrame(framesPdf());
-      setPage(n);
-    };
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
@@ -50,9 +45,9 @@ export default function PdfOverlay() {
       const url = new URL(a.href);
       if (url.origin !== location.origin || !PDF_PATHS.has(url.pathname)) return;
       e.preventDefault();
-      open(pageFrom(url.hash));
+      setPage(pageFrom(url.hash));
     };
-    const onOpen = (e: Event) => open(pageFrom(`page=${(e as CustomEvent<number>).detail}`));
+    const onOpen = (e: Event) => setPage(pageFrom(`page=${(e as CustomEvent<number>).detail}`));
     document.addEventListener("click", onClick);
     window.addEventListener(OPEN_EVENT, onOpen);
     return () => {
@@ -67,9 +62,12 @@ export default function PdfOverlay() {
   const list = useRef<HTMLOListElement>(null);
   useEffect(() => {
     const ol = list.current;
-    const li = page !== null && !frame ? document.getElementById(`pdf-page-${page}`) : null;
-    if (ol && li) ol.scrollTop = li.offsetTop - 12;
-  }, [page, frame]);
+    const li = page !== null ? document.getElementById(`pdf-page-${page}`) : null;
+    if (!ol || !li) return;
+    if (page !== 1) ol.scrollTop = li.offsetTop - 12;
+    // arrow and page keys scroll the pages at once
+    ol.focus({ preventScroll: true });
+  }, [page]);
 
   return (
     <Overlay
@@ -88,10 +86,15 @@ export default function PdfOverlay() {
       }
     >
       {page !== null &&
-        (frame ? (
-          <iframe src={`${PDF}#page=${page}&view=Fit`} title={fullPortfolioDocument.label} className="block h-full w-full border-0 bg-white" />
-        ) : (
+        (
           <ol ref={list} tabIndex={0} aria-label="Portfolio pages" className="relative h-full overflow-y-auto overscroll-contain bg-[#2a2a2e] px-2 py-3 [-webkit-overflow-scrolling:touch]">
+            <li className="mx-auto mb-4 max-w-[900px] text-base text-white">
+              These pages are pictures, so they open at once.{" "}
+              <a href={PDF} target="_blank" rel="noopener noreferrer" className="inline-block py-2 underline underline-offset-4">
+                Open the PDF file (9.7 MB)
+              </a>{" "}
+              to search or select text.
+            </li>
             {fullPortfolioPageTitles.map((t, i) => (
               <li key={t} id={`pdf-page-${i + 1}`} className="mx-auto mb-4 max-w-[900px]">
                 <p className="mb-1.5 font-mono text-xs text-white/70">
@@ -106,12 +109,12 @@ export default function PdfOverlay() {
                   alt={`Portfolio page ${i + 1}: ${t}`}
                   loading={i + 1 === page ? "eager" : "lazy"}
                   decoding="async"
-                  className="block h-auto w-full rounded-md bg-white"
+                  className="block h-auto w-full rounded-md bg-[#d9d9de]"
                 />
               </li>
             ))}
           </ol>
-        ))}
+        )}
     </Overlay>
   );
 }

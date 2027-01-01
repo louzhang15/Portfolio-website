@@ -3,8 +3,8 @@
  * (quantized with glTF-Transform, no decoder needed). Parts are matched to groups by mesh name prefix.
  */
 export type CadGroup = { key: string; label: string; match: string[] };
-/** size: the model's bounding-box diagonal in metres, used to frame the camera */
-export type CadModel = { key: string; label: string; src: string; size: number; groups: CadGroup[] };
+/** bytes: file size, for the download percentage. size: the model's bounding-box diagonal in metres, used to frame the camera */
+export type CadModel = { key: string; label: string; src: string; bytes: number; size: number; groups: CadGroup[] };
 export type CadSet = { title: string; intro: string; fallback: string; models: CadModel[] };
 
 export const CAD_SETS: Record<string, CadSet> = {
@@ -17,6 +17,7 @@ export const CAD_SETS: Record<string, CadSet> = {
         key: "robot",
         label: "Robot",
         src: "/media/dragon/3d/robot.glb",
+        bytes: 1812096,
         size: 0.72,
         groups: [
           { key: "body", label: "Body and hatch", match: ["body_", "hatch_"] },
@@ -33,6 +34,7 @@ export const CAD_SETS: Record<string, CadSet> = {
         key: "remote",
         label: "Remote",
         src: "/media/dragon/3d/remote.glb",
+        bytes: 1289272,
         size: 0.34,
         groups: [
           { key: "base", label: "Base", match: ["remote_base"] },

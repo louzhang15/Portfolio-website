@@ -28,6 +28,12 @@ function useThreeReady() {
   return ready;
 }
 
+/** A device whose code fails to download must not take the page down: the page swaps to its flat layouts (see useWebGL). */
+export const or2D = () => {
+  window.dispatchEvent(new Event("proto:webgl-lost"));
+  return { default: () => null };
+};
+
 const SHAPES = {
   // the size and colour of the real case in .hero-region, so the 3D watch lands on its own outline
   watch: { w: "min(66cqh, 70cqw)", aspect: "0.83", radius: "24% / 20%" },

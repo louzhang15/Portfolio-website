@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { type KeyboardEvent as ReactKeyboardEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { GAME_CONTACT } from "@/data/gameContact";
 import type { Stop, WorldData } from "./driveData";
+import { routeStart } from "@/components/FeedbackLayer";
+import { useSteppedProgress } from "@/components/useSteppedProgress";
 import DriveList from "./DriveList";
 import { type Atmosphere, car, driveStore, hydrateDriveSession, input, saveDriveSession } from "./driveStore";
 import MapOverlay from "./MapOverlay";
@@ -13,7 +15,8 @@ import Minimap from "./Minimap";
 import TouchStick from "./TouchStick";
 
 /* the 3D chunk (three + R3F + the world) only loads when the visitor actually drives */
-const DriveScene = dynamic(() => import("./DriveScene"), { ssr: false, loading: () => null });
+const sceneCode = () => import("./DriveScene");
+const DriveScene = dynamic(sceneCode, { ssr: false, loading: () => null });
 
 type Caps = "unknown" | "drive" | "reduced" | "nogl";
 
@@ -238,6 +241,9 @@ export default function DriveGame({ world }: { world: WorldData }) {
   const [lost, setLost] = useState(false);
   const [doneDismissed, setDoneDismissed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [slow, setSlow] = useState(false);
   const router = useRouter();
 
   // Restore visited stops, parked position, lighting, and strikes across case-study round-trips
@@ -263,7 +269,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
   const shown = world.stops.find((s) => s.id === (nearbyId ?? lastNearbyId)) ?? null;
   const featured = world.stops.find((s) => s.featureImage && s.href);
 
-  const mode = lost || caps === "nogl" ? "list" : (choice ?? (caps === "unknown" ? "pending" : "drive"));
+  const mode = lost || failed || caps === "nogl" ? "list" : (choice ?? (caps === "unknown" ? "pending" : "drive"));
   const [mapOpen, setMapOpen] = useState(false);
   const [welcomeClosed, setWelcomeClosed] = useState(false);
   const toast = useSyncExternalStore(driveStore.subscribe, driveStore.getToast, () => null);
@@ -282,6 +288,7 @@ export default function DriveGame({ world }: { world: WorldData }) {
     const stop = world.stops.find((s) => s.id === id);
     if (stop?.href) {
       saveDriveSession();
+      routeStart();
       router.push(stop.href);
     }
   }, [world, router]);
@@ -318,19 +325,57 @@ export default function DriveGame({ world }: { world: WorldData }) {
     return () => window.removeEventListener("keydown", skip, true);
   }, [showWelcome]);
 
+  // the scene renders only once its code is here, so a dropped download leads to the list instead of a crashed page
+  useEffect(() => {
+    if (mode !== "drive") return;
+    let stale = false;
+    sceneCode().then(
+      () => !stale && setDownloaded(true),
+      () => !stale && setFailed(true),
+    );
+    const t = window.setTimeout(() => setSlow(true), 5000);
+    return () => {
+      stale = true;
+      window.clearTimeout(t);
+    };
+  }, [mode]);
+  const percent = useSteppedProgress(downloaded ? 0.6 : 0, downloaded ? 0.97 : 0.58, mode === "drive" && !ready);
+
   useEffect(() => {
     if (mode !== "drive") return;
     for (const s of world.stops) if (s.href) router.prefetch(s.href);
   }, [mode, world, router]);
 
   if (mode === "list") {
-    return <DriveList world={world} onDrive={caps !== "nogl" && !lost ? () => setChoice("drive") : undefined} />;
+    const notice = failed
+      ? "The 3D world did not download. Check your connection, then tap Drive instead."
+      : lost
+        ? "The graphics card stopped the 3D world. Reload the page to drive again. Every stop is listed here."
+        : caps === "nogl"
+          ? "3D graphics are off in this browser, so this is the list. Turn on hardware acceleration in the browser settings to drive."
+          : undefined;
+    return (
+      <DriveList
+        world={world}
+        notice={notice}
+        onDrive={
+          caps !== "nogl" && !lost
+            ? () => {
+                setFailed(false);
+                setReady(false);
+                setSlow(false);
+                setChoice("drive");
+              }
+            : undefined
+        }
+      />
+    );
   }
 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#e7ecdf] text-[#1d2321] select-none [-webkit-tap-highlight-color:transparent] [&_:is(a,button):focus-visible]:outline-[#1d2321] [&_:is(a,button)]:touch-manipulation">
       <h1 className="sr-only">Louis Zhang: drive around the portfolio</h1>
-      {mode === "drive" && (
+      {mode === "drive" && downloaded && (
         <DriveScene world={world} paused={mapOpen} onReady={() => setReady(true)} onLost={() => setLost(true)} />
       )}
       {mode === "drive" && ready && !showWelcome && !mapOpen && <TouchStick />}
@@ -563,15 +608,25 @@ export default function DriveGame({ world }: { world: WorldData }) {
         className={`absolute inset-0 z-30 grid place-items-center bg-[#e7ecdf] transition-opacity duration-500 ${ready ? "pointer-events-none opacity-0" : "opacity-100"}`}
         aria-hidden={ready}
       >
-        <div className={`w-48 text-center ${ready ? "invisible" : ""}`}>
+        <div className={`w-64 text-center ${ready ? "invisible" : ""}`}>
           <p className="font-label text-lg font-bold">Louis Zhang</p>
-          <p className="mt-1 text-xs text-[#5b625e]">Warming up the engine…</p>
-          <div className="mt-4 h-px w-full overflow-hidden bg-[#1d2321]/15">
-            <div className="h-full w-1/3 animate-[drive-load_1.1s_ease-in-out_infinite] bg-[#1d2321]" />
+          <p className="mt-1 flex justify-between gap-4 text-sm text-[#5b625e]">
+            <span role="status">{downloaded ? "Building the roads" : "Downloading the 3D world"}</span>
+            <span className="tabular-nums">{percent}%</span>
+          </p>
+          <div className="mt-3 h-1 w-full overflow-hidden rounded-[2px] bg-[#1d2321]/15">
+            <div className="h-full origin-left bg-[#1d2321] transition-transform duration-150" style={{ transform: `scaleX(${percent / 100})` }} />
+          </div>
+          {/* the space is always held, so the bar does not jump when the button arrives */}
+          <div className={slow ? "mt-6" : "invisible mt-6"}>
+            <p className="text-sm text-[#5b625e]">This is slower than usual.</p>
+            <button type="button" onClick={() => setChoice("list")} className={`${control} mt-2 min-h-11 px-4 text-sm`}>
+              Browse as a list
+            </button>
           </div>
         </div>
       </div>
-      <style>{`@keyframes drive-load{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}@keyframes drive-area{0%{opacity:0;transform:translateY(-6px);letter-spacing:.3em}100%{opacity:1;transform:none}}@keyframes drive-toast{0%{opacity:0;transform:scale(.82)}12%{opacity:1;transform:scale(1.04)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}@keyframes drive-pop{0%{transform:scale(1)}30%{transform:scale(1.35);color:#c9971c}100%{transform:scale(1)}}`}</style>
+      <style>{`@keyframes drive-area{0%{opacity:0;transform:translateY(-6px);letter-spacing:.3em}100%{opacity:1;transform:none}}@keyframes drive-toast{0%{opacity:0;transform:scale(.82)}12%{opacity:1;transform:scale(1.04)}25%{transform:scale(1)}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}@keyframes drive-pop{0%{transform:scale(1)}30%{transform:scale(1.35);color:#c9971c}100%{transform:scale(1)}}`}</style>
     </main>
   );
 }

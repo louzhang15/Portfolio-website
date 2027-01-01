@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
-import DeviceSkeleton from "./DeviceSkeleton";
+import DeviceSkeleton, { or2D } from "./DeviceSkeleton";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -9,7 +9,7 @@ import { internships, type PortfolioItem } from "@/lib/portfolio";
 import { useMap } from "./devices";
 import { useWebGL, useSmoothProgress, type Hold, useReducedMotionSafe, holdStops, stopsAttr } from "./stage";
 
-const Laptop3D = dynamic(() => import("./three/Laptop3D"), { ssr: false });
+const Laptop3D = dynamic(() => import("./three/Laptop3D").catch(or2D), { ssr: false });
 
 /** Most recent first (internships are already sorted that way). */
 const jobs = internships.filter((i) => i.status === "active");

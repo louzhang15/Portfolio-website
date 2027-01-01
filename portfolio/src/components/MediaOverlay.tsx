@@ -155,6 +155,7 @@ export function youTubeVideo(
  * the link keeps its href, so middle-click, ctrl-click and no-JS still go to YouTube.
  */
 export default function VideoOverlay() {
+  const [wait, setWait] = useState<"loading" | "slow" | "shown">("loading");
   const [video, setVideo] = useState<{
     id: string;
     short: boolean;
@@ -181,6 +182,7 @@ export default function VideoOverlay() {
       const v = youTubeVideo(a.href);
       if (!v) return;
       e.preventDefault();
+      setWait("loading");
       setVideo({
         ...v,
         href: a.href,
@@ -195,6 +197,12 @@ export default function VideoOverlay() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
+  useEffect(() => {
+    if (!video || wait !== "loading") return;
+    const t = window.setTimeout(() => setWait("slow"), 8000);
+    return () => window.clearTimeout(t);
+  }, [video, wait]);
+
   return (
     <Overlay
       open={video !== null}
@@ -204,14 +212,22 @@ export default function VideoOverlay() {
       size={video?.short ? "short" : "video"}
     >
       {video && (
+        <div className="relative">
+          {wait !== "shown" && (
+            <p role="status" className="absolute inset-0 grid place-items-center p-6 text-center text-base text-white">
+              {wait === "loading" ? "Loading the video from YouTube" : "YouTube is not answering. This network may block it. The link below opens the video on YouTube."}
+            </p>
+          )}
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`}
           title={video.title}
           loading="lazy"
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
           allowFullScreen
-          className={`block w-full border-0 ${video.short ? "aspect-[9/16]" : "aspect-video"}`}
+          onLoad={() => setWait("shown")}
+          className={`relative block w-full border-0 ${video.short ? "aspect-[9/16]" : "aspect-video"}`}
         />
+        </div>
       )}
     </Overlay>
   );

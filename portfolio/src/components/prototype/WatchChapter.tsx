@@ -3,11 +3,11 @@
 import { motion, useMotionValue } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useRef } from "react";
-import DeviceSkeleton from "./DeviceSkeleton";
+import DeviceSkeleton, { or2D } from "./DeviceSkeleton";
 import { useMap, type Motion } from "./devices";
 import { BeatCopy, HERO_BODY, HeroActions, HeroBlueprint, HeroName, HeroShelf, useHiddenBelow, useSmoothProgress, holdStops, stopsAttr, type Beat, type Hold } from "./stage";
 
-const Watch3D = dynamic(() => import("./three/Watch3D"), { ssr: false });
+const Watch3D = dynamic(() => import("./three/Watch3D").catch(or2D), { ssr: false });
 
 /** Shares of this chapter's own scroll track. */
 const T = {

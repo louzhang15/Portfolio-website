@@ -3,6 +3,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Archivo, JetBrains_Mono } from "next/font/google";
 import ClickSparks from "@/components/ClickSparks";
+import FeedbackLayer from "@/components/FeedbackLayer";
 import CommandPalette from "@/components/CommandPalette";
 import VideoOverlay from "@/components/MediaOverlay";
 import PdfOverlay from "@/components/PdfOverlay";
@@ -66,6 +67,7 @@ export default function RootLayout({
         <PdfOverlay />
         <ClickSparks />
         <CommandPalette />
+        <FeedbackLayer />
         <Analytics />
         <SpeedInsights />
       </body>

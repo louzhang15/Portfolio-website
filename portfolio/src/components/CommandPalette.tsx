@@ -15,6 +15,7 @@ import {
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { internships } from "@/lib/portfolio";
+import { routeStart } from "@/components/FeedbackLayer";
 import { openPortfolioPdf } from "@/components/PdfOverlay";
 import { allProjects } from "./prototype/projectData";
 import { CONTACT } from "./prototype/stage";
@@ -234,6 +235,7 @@ export default function CommandPalette() {
     if (item.kind === "pdf") {
       openPortfolioPdf(1);
     } else if (item.href) {
+      if (item.href !== location.pathname) routeStart();
       router.push(item.href);
     }
   }, [router]);

@@ -326,3 +326,10 @@ a, button, [role="button"] { transition: color .2s, background-color .2s, border
   .filter-tabs { overflow-x: auto; scrollbar-width: none; }
 }
 ```
+
+## Waiting and feedback
+
+- Every tap answers at once: a bar while a page loads, a short note for downloads and email links (`FeedbackLayer`), "Copied" on copy.
+- Nothing waits behind an empty frame: show the shape or a picture of what is coming. Anything over about a second shows a percentage.
+- 3D code renders only after its download succeeds, so a dropped connection shows a message and "Try again", never a crashed page.
+- A failure message says what happened and what to do next. Never "something went wrong".

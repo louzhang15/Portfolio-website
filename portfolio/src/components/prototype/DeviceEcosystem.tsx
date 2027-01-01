@@ -292,13 +292,16 @@ function CopyEmailButton() {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const report = (button: HTMLButtonElement, ok: boolean) => {
+    const report = (button: HTMLButtonElement, ok: boolean, target: Element) => {
       const tip = tipRef.current;
       if (!tip) return;
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       button.removeAttribute("data-copied");
       button.removeAttribute("data-failed");
-      let message = ok ? "Copied" : "Copy failed";
+      // blocked clipboard: select the address, so the keyboard or the phone's own menu can copy it
+      if (!ok) getSelection()?.selectAllChildren(target);
+      const keys = matchMedia("(pointer: coarse)").matches ? "hold it to copy" : /Mac/.test(navigator.platform) ? "press ⌘C" : "press Ctrl C";
+      let message = ok ? "Copied" : `Copying is blocked. Address selected: ${keys}`;
       if (message === lastCopyMessage) message += "\u00A0";
       lastCopyMessage = message;
       tip.textContent = "";
@@ -314,17 +317,17 @@ function CopyEmailButton() {
         setCopied(false);
         tip.textContent = "";
         timerRef.current = null;
-      }, 2000);
+      }, ok ? 2000 : 8000);
     };
 
     const runCopy = async (button: HTMLButtonElement, target: Element | null) => {
       const text = target?.textContent?.trim();
-      if (!text) return;
+      if (!target || !text) return;
       try {
         await navigator.clipboard.writeText(text);
-        report(button, true);
+        report(button, true, target);
       } catch {
-        report(button, false);
+        report(button, false, target);
       }
     };
 
@@ -363,7 +366,7 @@ function CopyEmailButton() {
         ref={btnRef}
         type="button"
         {...({ command: "--copy", commandfor: "contact-email-value" } as Record<string, string>)}
-        className="copy-button inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
+        className="copy-button inline-flex shrink-0 min-h-11 min-w-11 items-center justify-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
       >
         {copied ? (
           <Check aria-hidden="true" className="h-3.5 w-3.5 text-[var(--accent-on-light)]" />

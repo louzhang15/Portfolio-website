@@ -53,7 +53,7 @@ function Row({ stop }: { stop: Stop }) {
 }
 
 /** the same world as a plain list: for reduced motion, no WebGL, or anyone who prefers reading */
-export default function DriveList({ world, onDrive }: { world: WorldData; onDrive?: () => void }) {
+export default function DriveList({ world, onDrive, notice }: { world: WorldData; onDrive?: () => void; notice?: string }) {
   const contact = world.stops.find((s) => s.kind === "contact");
   const featured = world.stops.find((s) => s.featureImage && s.href);
   return (
@@ -73,6 +73,11 @@ export default function DriveList({ world, onDrive }: { world: WorldData; onDriv
             </button>
           )}
         </div>
+        {notice && (
+          <p role="alert" className="mt-4 rounded-[6px] border border-[#1d2321]/20 bg-[#fbfaf6] px-4 py-3 text-base">
+            {notice}
+          </p>
+        )}
         <h1 className="mt-8 font-label text-4xl font-bold tracking-tight sm:text-5xl">Louis Zhang</h1>
         <p className="mt-2 text-[#5b625e]">Mechanical engineering, Polytechnique Montréal</p>
         {contact && <p className="mt-1 font-semibold text-[#a43e21]">{contact.line}</p>}
