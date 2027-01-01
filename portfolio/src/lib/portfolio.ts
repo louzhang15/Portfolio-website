@@ -166,7 +166,7 @@ const mediaById: Record<
     image: "/media/nursie/deep/dashboard-alert.webp",
     gallery: ["/media/nursie/mmwave-radar.webp", "/media/nursie/door-node.webp", "/media/nursie/vibration-node.webp"],
     documents: [portfolioSection("Nursie, AI nurse assistant")],
-    metrics: ["No cameras", "8.4 cm radar range resolution", "0.3 s detector trigger, scripted test", "Best Use of ElevenLabs"],
+    metrics: ["0.3 s detector trigger, scripted test", "No cameras", "8.4 cm radar range resolution", "Best Use of ElevenLabs"],
     accent: "#7b4fd6",
     emoji: "Care",
   },

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMotionValueEvent, useTransform } from "framer-motion";
+import { useInView, useMotionValueEvent, useTransform } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { fullPortfolioDocument, fullPortfolioPages, fullPortfolioPageTitles as PAGE_TITLES, portfolioPageCaseStudy, portfolioPdfPage } from "@/lib/portfolio";
@@ -168,6 +168,8 @@ function caption(visible: number[]) {
 
 function PinnedDeck({ id }: { id: string }) {
   const ref = useRef<HTMLElement>(null);
+  // the scans wait until the book is two screens away: lazy loading cannot see pages turned in 3D
+  const load = useInView(ref, { once: true, margin: "200% 0px" });
   const p = useSmoothProgress(ref);
   const flip = useTransform(p, flipAt);
   const intro = useTransform(p, (v) => clamp01(v / PAGES[0]));
@@ -245,7 +247,7 @@ function PinnedDeck({ id }: { id: string }) {
               onClick={readAt}
               title="Click a page to read it"
             >
-              <BookDeck flip={flip} intro={intro} spread={spread} titles={PAGE_TITLES} scale={book.scale} />
+              <BookDeck flip={flip} intro={intro} spread={spread} titles={PAGE_TITLES} scale={book.scale} load={load} />
             </div>
           </div>
         </div>

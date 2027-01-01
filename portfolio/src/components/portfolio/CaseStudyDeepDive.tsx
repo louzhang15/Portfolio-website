@@ -65,7 +65,7 @@ export function DeepDive({ id, anchor }: { id: string; anchor?: string }) {
             const figs = p.figures ?? [];
             return (
             <article key={p.kicker} className={`grid gap-10 lg:gap-16 ${figs.length ? "lg:grid-cols-2" : ""}`}>
-              <div className={i % 2 && figs.length ? "lg:order-2 max-w-[68ch]" : "max-w-[68ch]"}>
+              <div className={i % 2 && figs.length ? "lg:order-2 max-w-[60ch]" : "max-w-[60ch]"}>
                 <h3 className="text-title leading-[1.1] text-[var(--text)]">{p.title}</h3>
                 <p className="mt-2 text-base font-medium text-[var(--accent-on-light)]">{p.kicker}</p>
                 <ul className="mt-6 space-y-4 text-base leading-relaxed text-[var(--text-secondary)]">

@@ -46,6 +46,8 @@ export default function WatchChapter({ id }: { id: string }) {
   const shadow = useMap(tilt, [0, 1], [0.5, 0.2]);
   const copy = useMap(p, HERO_OUT, [1, 0]);
   const shelfY = useMap(p, HERO_OUT, [0, 48]);
+  // phones: the scrim outlasts the hero, until the band has swung clear of the teardown headline
+  const scrim = useMap(p, [0.56, 0.66], [1, 0]);
   const gone = useHiddenBelow(copy);
 
   return (
@@ -62,13 +64,13 @@ export default function WatchChapter({ id }: { id: string }) {
           <Watch3D m={m} notif={notif} hero={hero} />
         </div>
         {/* phones: the band sinks into the wall before it reaches the copy */}
-        <motion.div aria-hidden style={{ opacity: copy }} className="hero-scrim pointer-events-none absolute inset-0 md:hidden" />
+        <motion.div aria-hidden style={{ opacity: scrim }} className="hero-scrim pointer-events-none absolute inset-0 md:hidden" />
 
         <motion.div
           style={{ opacity: copy }}
           aria-hidden={gone || undefined}
           inert={gone}
-          className="hero-layout absolute inset-0 mx-auto flex max-w-[1480px] flex-col justify-end gap-6 px-6 pb-6 pt-16 md:px-10 md:pb-10 xl:px-16"
+          className="hero-layout absolute inset-0 mx-auto flex max-w-[1480px] flex-col justify-end gap-4 px-6 pb-4 md:gap-6 pt-16 md:px-10 md:pb-10 xl:px-16"
         >
           <div className="hero-copy flex flex-col justify-center md:w-[42%] md:flex-1">
             <HeroName text="Louis Zhang" />

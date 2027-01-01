@@ -285,6 +285,13 @@ export function drawPhone(
 
 const company = (job: PortfolioItem) => job.title.split(" ")[0];
 
+/** One fact per role, large on the laptop. */
+const FACT: Record<string, string> = {
+  "I-1": "LFP cells for Megapack",
+  "I-2": "Ship compartments in SolidWorks",
+  "I-4": "Water quality and map data",
+};
+
 export function drawLaptop(
   ctx: CanvasRenderingContext2D,
   s: { screen: number; track: number },
@@ -385,15 +392,24 @@ export function drawLaptop(
       : /montreal/i.test(job.image)
       ? "#ff0000"
       : t["--surface-light"];
-    // the role itself is set beside the laptop: the window carries the employer's mark, edge to edge
-    drawLogoTile(ctx, logo, 0, 68, WW, WH - 68, tileBg);
+    // the role is set beside the laptop: the window carries the employer's mark and one fact about the work
+    const fact = FACT[job.id];
+    drawLogoTile(ctx, logo, 0, 68, WW, WH - 68, tileBg, fact ? 150 : 0);
+    if (fact) {
+      rr(ctx, 0, WH - 150, WW, 150, [0, 0, 22, 22]);
+      ctx.fillStyle = t["--mat-ink"];
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      fitFont(ctx, fact, WW - 96, 600, 66, DISPLAY, 40);
+      ctx.fillText(fact, 48, WH - 52);
+    }
     ctx.restore();
   }
   ctx.globalAlpha = 1;
 }
 
-/** A window's body: the logo's own ground with the logo fitted inside it. */
-function drawLogoTile(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | undefined, x: number, y: number, w: number, h: number, fill: string) {
+/** A window's body: the logo's own ground with the logo fitted inside it, above `foot` pixels kept for a caption. */
+function drawLogoTile(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | undefined, x: number, y: number, w: number, h: number, fill: string, foot = 0) {
   rr(ctx, x, y, w, h, [0, 0, 22, 22]);
   ctx.fillStyle = fill;
   ctx.fill();
@@ -401,10 +417,10 @@ function drawLogoTile(ctx: CanvasRenderingContext2D, logo: HTMLImageElement | un
   ctx.save();
   rr(ctx, x, y, w, h, [0, 0, 22, 22]);
   ctx.clip();
-  const r = Math.min(w / logo.naturalWidth, h / logo.naturalHeight);
+  const r = Math.min(w / logo.naturalWidth, (h - foot) / logo.naturalHeight);
   const lw = logo.naturalWidth * r;
   const lh = logo.naturalHeight * r;
-  ctx.drawImage(logo, x + (w - lw) / 2, y + (h - lh) / 2, lw, lh);
+  ctx.drawImage(logo, x + (w - lw) / 2, y + (h - foot - lh) / 2, lw, lh);
   ctx.restore();
 }
 

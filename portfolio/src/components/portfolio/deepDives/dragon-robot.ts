@@ -14,7 +14,7 @@ const D = "/media/dragon/deep/";
 const dive: TechDive = {
   heading: "From six concepts to a tested prototype",
   intro:
-    "An interactive robotic dragon for children receiving palliative care, designed with Le Phare Enfants et Familles, a pediatric palliative care home in Montréal. The finished robot and its remote are donated to Le Phare for the children to play with. On a 122 × 183 cm track, the robot stops in circle 1 and releases at least one whole bubble from its mouth. It drives to circle 2, turns its whole body to face the child and flaps both wings 3 times. A bonus run drops a ping-pong egg in circle 3. Limits: 1.5 kg, $400 and 120 s. Six students built it from August to December 2026 and handed it over with a user spec booklet for the care home's staff.",
+    "On a 122 × 183 cm track, the robot stops in circle 1 and releases at least one whole bubble from its mouth. It drives to circle 2, turns its whole body to face the child and flaps both wings 3 times. A bonus run drops a ping-pong egg in circle 3. Limits: 1.5 kg, $400 and 120 s. Six students built it from August to December 2026 and handed it over with a user spec booklet for the care home's staff.",
   architecture: {
     flow:
       "A child presses one of 5 arcade buttons on the course remote. The radio dongle on the robot pulls the matching ESP32 pin to 0 V. A 5 ms loop reads the buttons, ramps the wheel speeds and steps the servos toward their targets. Drive and one mechanism can run at the same time, because no step blocks. Two 3.7 V LiPo cells feed three XL6009 converters: 9 V for the motor drivers, 5.5 V for the servos and 5 V for the ESP32 and the dongle. If the radio link drops, every pin reads released and the wheels stop.",

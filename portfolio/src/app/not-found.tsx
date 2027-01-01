@@ -4,7 +4,7 @@ import "@/components/prototype/prototype.css";
 /* Copies of btnPrimaryLight / btnGhostLight from components/prototype/stage.tsx: that module is "use client",
    so a server component cannot import its string constants as values. Keep these in sync. */
 const btn =
-  "inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-base font-medium transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98]";
+  "inline-flex min-h-[44px] items-center gap-2 rounded-[10px] px-6 text-base font-medium transition-[transform,background-color,border-color] duration-200 hover:-translate-y-px active:translate-y-0 active:scale-[0.98]";
 const btnPrimaryLight = `${btn} bg-[var(--text-on-light)] text-[var(--bg-light)] hover:bg-[var(--mat-graphite)]`;
 const btnGhostLight = `${btn} border border-[var(--border-light)] text-[var(--text-on-light)] hover:border-[var(--border-light-hover)] hover:bg-[var(--surface-light)]`;
 

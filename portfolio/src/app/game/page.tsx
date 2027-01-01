@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import GameFonts from "@/components/GameFonts";
 import DriveGame from "@/components/drive/DriveGame";
 import { buildWorld } from "@/components/drive/driveData";
 
@@ -27,5 +28,10 @@ export const metadata: Metadata = {
 const world = buildWorld();
 
 export default function GamePage() {
-  return <DriveGame world={world} />;
+  return (
+    <>
+      <GameFonts />
+      <DriveGame world={world} />
+    </>
+  );
 }

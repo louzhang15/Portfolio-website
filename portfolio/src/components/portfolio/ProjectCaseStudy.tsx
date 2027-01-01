@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import type { PortfolioItem } from "@/lib/portfolio";
 import { CONTACT, OpenTo, SOCIAL } from "@/components/prototype/stage";
-import { DRAWINGS, FOCUS, photoFor } from "@/components/prototype/projectData";
+import { DRAWINGS, FOCUS, allProjects, photoFor, splitMetric } from "@/components/prototype/projectData";
 import LunarEngineering from "./LunarEngineering";
 import "@/components/prototype/prototype.css";
 import { DeepDive, Tradeoffs } from "./CaseStudyDeepDive";
@@ -61,8 +61,11 @@ function parseDetails(details: string): Block[] {
 
 function Details({ text }: { text: string }) {
   const blocks = parseDetails(text);
+  // the first sentence is the summary; the rest of a long first paragraph reads at body size
+  const [opening, ...others] = blocks[0]?.kind === "p" ? blocks[0].text.split(/(?<=[.!?])\s+(?=[A-Z])/) : [];
+  const rest = others.join(" ");
   return (
-    <div className="max-w-[68ch] text-pretty text-base leading-[1.65] text-[var(--text-secondary)]">
+    <div className="max-w-[60ch] text-pretty text-base leading-[1.65] text-[var(--text-secondary)]">
       {blocks.map((b, i) => {
         if (b.kind === "h")
           return (
@@ -82,9 +85,10 @@ function Details({ text }: { text: string }) {
             </ul>
           );
         return (
-          <p key={i} className={i === 0 ? "text-2xl leading-[1.6] text-[var(--text)]" : "my-6"}>
-            {b.text}
-          </p>
+          <Fragment key={i}>
+            {i === 0 && <p className="text-2xl leading-[1.4] text-[var(--text)]">{opening}</p>}
+            {(i > 0 || rest) && <p className="my-6">{i > 0 ? b.text : rest}</p>}
+          </Fragment>
         );
       })}
     </div>
@@ -97,25 +101,33 @@ function LinkIcon({ kind }: { kind?: string }) {
 }
 
 const BTN =
-  "group inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border px-6 text-base font-medium transition-[transform,background-color,border-color,box-shadow] duration-200 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0";
+  "group inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border px-6 py-2 text-base font-medium transition-[transform,background-color,border-color,box-shadow] duration-200 motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0";
 const BTN_PRIMARY = `${BTN} border-black/30 bg-[var(--text)] text-[var(--bg)] hover:bg-black`;
 const BTN_GHOST = `${BTN} border-[var(--border-hover)] bg-[rgba(var(--bg-rgb),.72)] text-[var(--text)] hover:border-[var(--text-tertiary)] hover:bg-[var(--bg)]`;
 
-function TopBar({ title }: { title: string }) {
+/** Back to the homepage chapter this page belongs to. */
+const backTo = (item: PortfolioItem) => {
+  const group = allProjects.find((p) => p.id === item.id)?.group;
+  if (!group) return { href: "/#chapter-experience", label: "All roles" };
+  return { href: group === "Hardware & robotics" ? "/#chapter-projects" : "/#chapter-software", label: "All projects" };
+};
+
+function TopBar({ item }: { item: PortfolioItem }) {
+  const back = backTo(item);
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border)] bg-[rgba(var(--bg-rgb),.95)] bg-linear-to-b from-white/45 to-transparent shadow-[0_1px_4px_rgba(0,0,0,.04)] backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto grid h-12 max-w-[1480px] grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 md:px-10 xl:px-16">
         <Link
-          href="/#chapter-projects"
+          href={back.href}
           className="group inline-flex min-h-[44px] items-center gap-2 justify-self-start whitespace-nowrap text-sm text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]"
         >
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform duration-200 motion-safe:group-hover:-translate-x-0.5" />
-          All projects
+          {back.label}
         </Link>
         <Link href="/" className="wide inline-flex min-h-[44px] items-center whitespace-nowrap text-base tracking-tight text-[var(--text)]">
           Louis Zhang
         </Link>
-        <span className="hidden max-w-[220px] truncate justify-self-end text-sm text-[var(--text-tertiary)] md:block">{title}</span>
+        <span className="hidden max-w-[220px] truncate justify-self-end text-sm text-[var(--text-tertiary)] md:block">{item.title}</span>
       </div>
     </header>
   );
@@ -150,7 +162,7 @@ function Hero({ item, logo, photo, hasHardwareDetails }: { item: PortfolioItem; 
       </h1>
       {isLunar ? (
         <>
-          <p className="mt-4 max-w-[68ch] text-base text-[var(--text)]">
+          <p className="mt-4 max-w-[60ch] text-base text-[var(--text)]">
             A 3 m telescoping tube links a lunar greenhouse to a habitat. A wagon on rails inside carries fresh produce through it. I led the seven-student team that designed the tube’s structure and fitted in parts from four partner teams.
           </p>
           <dl className="mt-4 grid max-w-3xl grid-cols-2 gap-x-8 gap-y-4 text-sm max-sm:hidden sm:grid-cols-4">
@@ -163,8 +175,8 @@ function Hero({ item, logo, photo, hasHardwareDetails }: { item: PortfolioItem; 
           </dl>
         </>
       ) : (
-        <ul className="mt-4 flex max-w-3xl flex-col gap-y-1 text-base leading-[1.5] text-[var(--text-secondary)] sm:flex-row sm:flex-wrap sm:gap-x-8">
-          {meta.map((m) => (
+        <ul className="mt-4 flex max-w-3xl flex-wrap gap-x-4 gap-y-1 text-base leading-[1.5] text-[var(--text-secondary)] sm:gap-x-8">
+          {meta.filter((m) => !lead || !m.includes(lead.value)).map((m) => (
             <li key={m}>
               {m}
             </li>
@@ -211,7 +223,8 @@ function Hero({ item, logo, photo, hasHardwareDetails }: { item: PortfolioItem; 
         height={900}
         fetchPriority="high"
         decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
+        // Nursie's photo is portrait: on phones it is raised so the radar board clears the glass
+        className={`absolute inset-x-0 w-full object-cover ${item.id === "P-5" ? "max-md:-top-[35%] max-md:h-[135%] md:top-0 md:h-full" : "top-0 h-full"}`}
         style={{ objectPosition: FOCUS[item.id] }}
       />
       <div className="glass relative mx-auto grid w-full max-w-[1352px] gap-6 p-6 md:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-16">
@@ -227,13 +240,7 @@ function Hero({ item, logo, photo, hasHardwareDetails }: { item: PortfolioItem; 
   );
 }
 
-/** A metric split into its number and what it measures; a phrase like "No cameras" stays whole. */
-const metricCells = (item: PortfolioItem) =>
-  item.metrics.slice(0, 4).map((m) => {
-    // a unit or ordinal word stays with its number ("8.4 cm", "24 hour", "1st place")
-    const u = /^(\S*\d\S*(?: (?:mm|cm|m|km|s|ms|h|hour|hours|kg|g|N|kN|MPa|Hz|kHz|V|W|place)\b)?),? (.+)$/.exec(m);
-    return u ? { value: u[1], caption: u[2] } : { value: m, caption: "" };
-  });
+const metricCells = (item: PortfolioItem) => item.metrics.slice(0, 4).map(splitMetric);
 
 /** The measured results. Under a photo hero the lead number is already on the glass, so only the others show. */
 function Specs({ item, led }: { item: PortfolioItem; led: boolean }) {
@@ -374,7 +381,8 @@ function Related({ item, related: all }: { item: PortfolioItem; related: Portfol
   );
 }
 
-function Footer() {
+function Footer({ item }: { item: PortfolioItem }) {
+  const back = backTo(item);
   return (
     <footer className="border-t border-[var(--border)]">
       <div className={`${WRAP} flex flex-col gap-8 py-16 md:flex-row md:items-end md:justify-between`}>
@@ -403,8 +411,8 @@ function Footer() {
               </a>
             ))}
           </div>
-          <Link href="/#chapter-projects" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
-            All projects
+          <Link href={back.href} className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text)]">
+            {back.label}
           </Link>
         </div>
       </div>
@@ -428,7 +436,7 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
 
   return (
     <main className="proto min-h-screen overflow-x-clip">
-      <TopBar title={item.title} />
+      <TopBar item={item} />
       <Hero item={item} logo={heroIsLogo ? heroSrc : null} photo={photo} hasHardwareDetails={hasHardwareDetails} />
 
       {heroSrc && !photo && !heroIsPage && !heroIsLogo && (
@@ -450,9 +458,11 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
       {isLunar && <LunarEngineering demos={item.links} />}
 
       {!isLunar && (
-      <section className={`${WRAP} mt-20 grid gap-12 md:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+      <section className={`${WRAP} mt-20 grid gap-8 md:mt-28 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16`}>
+        <aside className="max-lg:contents lg:sticky lg:top-24 lg:self-start">
           <h2 className="text-balance text-title">Overview</h2>
+          {/* phones and tablets read the story first, then the tools and documents */}
+          <div className="max-lg:order-1">
           {item.skills.length > 0 && (
             <>
               <h3 className="mt-10 text-base font-medium [font-stretch:100%] text-[var(--text-tertiary)]">Tools and skills</h3>
@@ -486,6 +496,7 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
               </ul>
             </>
           )}
+          </div>
         </aside>
         <Details text={item.details} />
       </section>
@@ -505,7 +516,7 @@ export default function ProjectCaseStudy({ item, related }: { item: PortfolioIte
       )}
       {isLunar && techDiveFor(item.id) && <TechTimeline dive={techDiveFor(item.id)!} collapsed="Full engineering record: stages, calculations and drawings" />}
       <Related item={item} related={related} />
-      <Footer />
+      <Footer item={item} />
     </main>
   );
 }

@@ -99,8 +99,8 @@ const dive: TechDive = {
         "The canvas sources NFC chips and medical-grade silicone from Tier-1 manufacturers.",
       ],
       media: [
-        { src: `${M}cutaway.webp`, caption: "Section view: inductive copper coil, passive NFC chip, translucent overmolded seal (IP68), silicone outer band", kind: "render" },
-        { src: `${M}exploded.webp`, caption: "Exploded view: band, NFC chip with copper coil, overmold seal", kind: "render" },
+        { src: `${M}cutaway.webp`, caption: "Section view: inductive copper coil, passive NFC chip, translucent overmolded seal (IP68), silicone outer band", kind: "drawing" },
+        { src: `${M}exploded.webp`, caption: "Exploded view: band, NFC chip with copper coil, overmold seal", kind: "drawing" },
       ],
       iterations: [
         {
@@ -114,7 +114,7 @@ const dive: TechDive = {
           summary: "Matte grey silicone cuff, spiral coil on a board, translucent seal pressed into the window.",
           verdict: "kept",
           reason: "It is the version in the SolidWorks part, both section views and the final pitch deck.",
-          media: { src: `${M}exploded.webp`, caption: "Final exploded view", kind: "render" },
+          media: { src: `${M}exploded.webp`, caption: "Final exploded view", kind: "drawing" },
         },
       ],
     },

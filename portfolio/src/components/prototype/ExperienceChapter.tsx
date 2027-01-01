@@ -60,10 +60,10 @@ function RoleDetails({ job, logo }: { job: PortfolioItem; logo?: boolean }) {
       </div>
       <Link
         href={`/portfolio/${job.slug}`}
-        aria-label={`Read the case study: ${job.title}`}
+        aria-label={`Role details: ${job.title}`}
         className="link phone-tall-only mt-2 inline-flex min-h-11 items-center text-sm font-medium"
       >
-        Read the case study
+        Role details
       </Link>
     </>
   );

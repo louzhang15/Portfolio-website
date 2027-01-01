@@ -147,12 +147,14 @@ function Sheet({
   spread,
   titles,
   sizes,
+  load,
 }: {
   index: number;
   flip: MotionValue<number>;
   spread: number;
   titles: readonly string[];
   sizes: string;
+  load: boolean;
 }) {
   const sheet = SHEETS[index];
   const local = useTransform(flip, (f) => clamp01(f - index));
@@ -171,7 +173,7 @@ function Sheet({
         {sheet.front === "cover" ? (
           <Cover />
         ) : (
-          <Page page={sheet.front} title={titles[sheet.front]} side="right" mounted={near(index, spread)} sizes={sizes} />
+          <Page page={sheet.front} title={titles[sheet.front]} side="right" mounted={load && near(index, spread)} sizes={sizes} />
         )}
         <motion.div className="pointer-events-none absolute inset-0 bg-[var(--mat-black)]" style={{ opacity: shade }} />
       </div>
@@ -187,7 +189,7 @@ function Sheet({
           />
         )}
         <div className="absolute inset-0">
-          <Page page={sheet.back} title={titles[sheet.back]} side="left" mounted={sheet.back < fullPortfolioPages.length && near(index + 1, spread)} sizes={sizes} />
+          <Page page={sheet.back} title={titles[sheet.back]} side="left" mounted={load && sheet.back < fullPortfolioPages.length && near(index + 1, spread)} sizes={sizes} />
         </div>
         <motion.div className="pointer-events-none absolute inset-0 bg-[var(--mat-black)]" style={{ opacity: shade }} />
       </div>
@@ -239,6 +241,7 @@ export default function BookDeck({
   spread,
   titles,
   scale,
+  load,
 }: {
   flip: MotionValue<number>;
   intro: MotionValue<number>;
@@ -248,6 +251,8 @@ export default function BookDeck({
   spread: number;
   /** Page titles by page index, for alt text. */
   titles: readonly string[];
+  /** False until the reader is near: no scan downloads before that. */
+  load: boolean;
 }) {
   // closed, the cover sits centred; it slides to the spine as the book opens
   const x = useTransform(flip, (f) => (-PW / 2) * (1 - clamp01(f)));
@@ -293,7 +298,7 @@ export default function BookDeck({
           <EndPaper active={spread >= SPREADS && fullPortfolioPages.length % 2 === 1} />
         </div>
         {SHEETS.map((_, i) => (
-          <Sheet key={i} index={i} flip={flip} spread={spread} titles={titles} sizes={sizes} />
+          <Sheet key={i} index={i} flip={flip} spread={spread} titles={titles} sizes={sizes} load={load} />
         ))}
         </motion.div>
       </motion.div>

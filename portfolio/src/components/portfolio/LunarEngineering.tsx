@@ -34,7 +34,7 @@ function Chapter({ id, title, lede, grey = false, children }: {
           <h3 id={id} className="scroll-mt-28 text-balance text-title">
             <span className="mr-4 tabular-nums text-[var(--text-tertiary)]">{chapterNumber(id)}</span>{title}
           </h3>
-          {lede && <div className="max-w-[62ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">{lede}</div>}
+          {lede && <div className="max-w-[60ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">{lede}</div>}
         </div>
         <div className="mt-10 md:mt-12">{children}</div>
       </div>
@@ -42,7 +42,7 @@ function Chapter({ id, title, lede, grey = false, children }: {
   );
 }
 
-const PROSE = "space-y-4 text-base leading-[1.6] text-[var(--text-secondary)]";
+const PROSE = "max-w-[60ch] space-y-4 text-base leading-[1.6] text-[var(--text-secondary)]";
 const STAT_CELL = "flex flex-col-reverse justify-end border-t border-[var(--text)] pb-2 pr-4 pt-4";
 const STAT_VALUE = "wide text-title leading-none tabular-nums text-[var(--text)]";
 
@@ -51,7 +51,7 @@ export default function LunarEngineering({ demos }: { demos: PortfolioItem["link
     <div className="mt-16 md:mt-24">
       <header id="lunar-engineering" className="mx-auto grid w-full max-w-[1480px] scroll-mt-20 gap-6 px-6 md:px-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-12 xl:px-16">
         <h2 className="text-balance text-title">From sketch to prototype</h2>
-        <p className="max-w-[62ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">
+        <p className="max-w-[60ch] self-end text-base leading-[1.6] text-[var(--text-secondary)]">
           Eight chapters follow the project from a list of functions to a tested prototype, using our own sketches, CAD, hand calculations, and review slides.
         </p>
       </header>

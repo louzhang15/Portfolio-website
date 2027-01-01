@@ -81,7 +81,7 @@ export default function PdfOverlay() {
         <a
           href={PDF}
           download={fullPortfolioDocument.downloadName}
-          className="inline-flex h-11 items-center rounded-full bg-[var(--text,#1d1d1f)] px-4 text-[13px] font-medium text-[var(--surface,#fff)]"
+          className="inline-flex h-11 items-center rounded-[10px] bg-[var(--text,#1d1d1f)] px-4 text-sm font-medium text-[var(--surface,#fff)]"
         >
           Download PDF
         </a>

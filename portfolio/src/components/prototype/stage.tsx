@@ -131,6 +131,7 @@ export function HeroShelf() {
       </div>
       <div>
         <p className="text-sm text-[var(--text)] max-md:hidden">Availability</p>
+        <p className="text-base font-semibold leading-6 text-[var(--text)] md:hidden">{HACKATHON_WINS.length} hackathon wins</p>
         <p className="text-base font-semibold leading-6 text-[var(--text)] md:mt-2">{AVAILABILITY}</p>
       </div>
     </div>

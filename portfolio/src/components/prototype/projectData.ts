@@ -36,7 +36,17 @@ const thumbnailById: Record<string, string> = {
   "P-1": "/media/csa/prototype-overview.jpg",
   "P-3": "/media/robohacks/robot-held.jpg",
   "P-15": DRAGON_HERO,
+  "P-5": "/media/nursie/mmwave-radar.webp",
   "P-4": "/media/resq-link/cutaway.jpg", // CAD cutaway from the drawings PDF, not the generated mock-up
+};
+
+/**
+ * "1,498.5 g weighed" is value "1,498.5 g" and caption "weighed": a unit or ordinal word stays with its number.
+ * A phrase like "No cameras" stays whole, with no caption.
+ */
+export const splitMetric = (m: string) => {
+  const u = /^(\S*\d\S*(?: (?:mm|cm|m|km|s|ms|h|hour|hours|kg|g|N|kN|MPa|Hz|kHz|V|W|place)\b)?),? (.+)$/.exec(m);
+  return u ? { value: u[1], caption: u[2] } : { value: m, caption: "" };
 };
 
 /** A real photo of the project, when one exists (case study pages lead with it). */
@@ -50,6 +60,7 @@ export const photoFor = (id: string): string | undefined => thumbnailById[id];
 export const FOCUS: Record<string, string> = {
   "P-1": "50% 30%",
   "P-3": "50% 62%",
+  "P-5": "50% 60%",
   "P-9": "0% 0%",
   "P-11": "50% 50%",
 };
@@ -57,8 +68,8 @@ export const FOCUS: Record<string, string> = {
 /** Technical drawings: shown whole on white, never cropped like a photo. */
 export const DRAWINGS = new Set(["P-2", "P-4"]);
 
-/** Preserve the full frame of prototypes, screenshots, and workflow diagrams. */
-export const CONTAINED_PREVIEWS = new Set(["P-1", "P-3", "P-5", "P-9", "P-11", "P-12", "P-13", "P-14"]);
+/** Preserve the full frame of screenshots and workflow diagrams; photos run edge to edge. */
+export const CONTAINED_PREVIEWS = new Set(["P-9", "P-11", "P-12", "P-13", "P-14"]);
 
 /** Within each group: strongest engineering first, wins ahead of the rest, then newest first. */
 const order = ["P-15", "P-1", "P-5", "P-3", "P-4", "P-2", "P-14", "P-11", "P-9", "P-12", "P-13"];

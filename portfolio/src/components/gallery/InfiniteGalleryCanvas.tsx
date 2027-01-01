@@ -31,10 +31,6 @@ const MIN_ZOOM = 0.6;
 const MAX_ZOOM = 1.35;
 const ZOOM_STEP = 0.15;
 const DRAG_THRESHOLD_PX = 6;
-const MINIMAP_SCALE = 0.09;
-const MINIMAP_W = Math.round(TILE_W * MINIMAP_SCALE); // 185
-const MINIMAP_H = Math.round(TILE_H * MINIMAP_SCALE); // 95
-
 const TILE_OFFSETS: readonly number[] = [-1, 0, 1];
 
 const getInitialCamera = (vw: number) => ({
@@ -162,7 +158,7 @@ const GalleryCard = memo(function GalleryCard({
             {card.category}
           </span>
           {card.badge && (
-            <span className="truncate rounded-[6px] bg-[var(--accent)] px-2 py-0.5 text-[10px] font-semibold text-[var(--accent-ink)]">
+            <span className="truncate rounded-[6px] bg-[var(--accent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-ink)]">
               {card.badge}
             </span>
           )}
@@ -196,8 +192,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
   const stageRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
   const worldRef = useRef<HTMLDivElement>(null);
-  const minimapRef = useRef<HTMLDivElement>(null);
-  const minimapRectRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
 
   const camRef = useRef({
@@ -227,7 +221,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
   });
   const suppressClickRef = useRef(false);
   const clearSuppressTimerRef = useRef<number | null>(null);
-  const minimapDraggingRef = useRef(false);
 
   const [filter, setFilter] = useState<GalleryCategory>("All");
   const [zoomPct, setZoomPct] = useState(100);
@@ -250,15 +243,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
       const minor = 24 * cam.zoom;
       bgRef.current.style.backgroundSize = `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
       bgRef.current.style.backgroundPosition = `${tx}px ${ty}px`;
-    }
-    if (minimapRectRef.current) {
-      const viewW = Math.min(MINIMAP_W, (cam.vw / cam.zoom) * MINIMAP_SCALE);
-      const viewH = Math.min(MINIMAP_H, (cam.vh / cam.zoom) * MINIMAP_SCALE);
-      const mx = wx * MINIMAP_SCALE - viewW / 2;
-      const my = wy * MINIMAP_SCALE - viewH / 2;
-      minimapRectRef.current.style.width = `${viewW}px`;
-      minimapRectRef.current.style.height = `${viewH}px`;
-      minimapRectRef.current.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
     }
   }, []);
 
@@ -690,28 +674,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
     e.stopPropagation();
   };
 
-  const moveMinimapTo = (clientX: number, clientY: number, immediate: boolean) => {
-    const box = minimapRef.current?.getBoundingClientRect();
-    if (!box) return;
-    const tx = clamp((clientX - box.left) / box.width, 0, 1) * TILE_W;
-    const ty = clamp((clientY - box.top) / box.height, 0, 1) * TILE_H;
-    const cam = camRef.current;
-    cam.vx = 0;
-    cam.vy = 0;
-    if (immediate) {
-      cam.gliding = false;
-      cam.x = tx;
-      cam.y = ty;
-      applyCamera();
-    } else {
-      cam.targetX = tx;
-      cam.targetY = ty;
-      cam.gliding = true;
-      ensureLoop();
-    }
-    markInteracted();
-  };
-
   const handleFilterClick = (cat: GalleryCategory) => {
     setFilter(cat);
     const count = cat === "All" ? cards.length : cards.filter((c) => c.category === cat).length;
@@ -851,7 +813,7 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
                 aria-pressed={filter === cat}
                 aria-label={cat}
                 onClick={() => handleFilterClick(cat)}
-                className="inline-flex shrink-0 items-center justify-center rounded-[8px] px-3 text-[12px] font-medium text-[var(--text-secondary)] transition-colors sm:px-3.5"
+                className="inline-flex shrink-0 items-center justify-center rounded-[8px] px-3 max-[375px]:px-2 text-[12px] font-medium text-[var(--text-secondary)] transition-colors sm:px-3.5"
               >
                 {cat}
               </button>
@@ -914,64 +876,6 @@ export default function InfiniteGalleryCanvas({ cards }: { cards: GalleryCardDat
           {statusMsg}
         </p>
 
-        {/* Bottom-right interactive minimap (md+) */}
-        <div
-          ref={minimapRef}
-          aria-hidden="true"
-          onPointerDown={(e) => {
-            if (e.button !== 0) return;
-            minimapDraggingRef.current = true;
-            try {
-              e.currentTarget.setPointerCapture(e.pointerId);
-            } catch {
-              // Ignore
-            }
-            moveMinimapTo(e.clientX, e.clientY, false);
-          }}
-          onPointerMove={(e) => {
-            if (!minimapDraggingRef.current) return;
-            moveMinimapTo(e.clientX, e.clientY, true);
-          }}
-          onPointerUp={(e) => {
-            minimapDraggingRef.current = false;
-            try {
-              if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                e.currentTarget.releasePointerCapture(e.pointerId);
-              }
-            } catch {
-              // Ignore
-            }
-          }}
-          onPointerCancel={() => {
-            minimapDraggingRef.current = false;
-          }}
-          style={{ width: MINIMAP_W, height: MINIMAP_H }}
-          className="fixed bottom-4 right-5 z-30 hidden cursor-crosshair overflow-hidden rounded-[12px] border border-[var(--border-light)] bg-[rgba(var(--bg-rgb),0.9)] shadow-[0_14px_30px_-16px_rgba(0,0,0,0.28)] backdrop-blur-md md:block"
-        >
-          {cards.map((c) => {
-            const dim = filter !== "All" && c.category !== filter;
-            return (
-              <span
-                key={c.id}
-                style={{
-                  left: c.x * MINIMAP_SCALE,
-                  top: c.y * MINIMAP_SCALE,
-                  width: CARD_W * MINIMAP_SCALE,
-                  height: CARD_H * MINIMAP_SCALE,
-                }}
-                className={`pointer-events-none absolute rounded-[2px] transition-opacity duration-200 ${
-                  dim
-                    ? "bg-[var(--border-hover)] opacity-45"
-                    : "bg-[var(--mat-graphite)] opacity-75"
-                }`}
-              />
-            );
-          })}
-          <div
-            ref={minimapRectRef}
-            className="pointer-events-none absolute left-0 top-0 rounded-[3px] border-[1.5px] border-[var(--accent)] bg-[rgba(var(--accent-rgb),0.12)] will-change-transform"
-          />
-        </div>
       </div>
     </main>
   );

@@ -85,6 +85,9 @@
   font-family: var(--font-display);
   font-weight: 600;
 }
+/* no one-word last lines: headings split evenly, copy never strands its last word */
+.proto :is(h1, h2, h3, h4) { text-wrap: balance; }
+.proto :is(p, li, dd, figcaption) { text-wrap: pretty; }
 /* Width is the personality: wide-set like markings engraved on a device case */
 .proto h1 { font-stretch: 125%; line-height: 1.04; letter-spacing: -0.02em; }
 .proto h2 { font-stretch: 118%; line-height: 1.04; letter-spacing: -0.015em; }
@@ -126,12 +129,17 @@ body:has(.proto) {
 }
 
 /* Height-aware content: secondary detail only when the window is tall enough to hold it */
-.proto .more-paras > p + p { display: none; }
+/* the team is already in the line above, so short windows keep the second paragraph: the work itself */
+.proto .more-paras > p:not(:nth-child(2), :only-child) { display: none; }
 @media (min-width: 768px) and (min-height: 860px) {
-  .proto .more-paras > p + p { display: block; }
+  .proto .more-paras > p:not(:nth-child(2), :only-child) { display: block; }
+  .proto .more-paras > p:first-child { margin-top: 0; }
 }
 @media (max-height: 720px) {
   .proto .tall-only { display: none !important; }
+}
+@media (min-width: 640px) and (max-height: 720px) {
+  .proto .lead-metric { display: none; }
 }
 /* laptop-height windows (721 to 859px) keep a project's tradeoff and drop its metric grid, so the pinned stage fits */
 @media (max-height: 859px) {

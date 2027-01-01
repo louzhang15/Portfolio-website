@@ -93,6 +93,7 @@ export default function CommandPalette() {
   const [query, setQuery] = useState("");
   const [activeIdx, setActiveIdx] = useState(0);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [announce, setAnnounce] = useState("");
 
   const items = useMemo<PaletteItem[]>(() => {
@@ -123,7 +124,7 @@ export default function CommandPalette() {
     return [...QUICK_ACTIONS, ...projItems, ...internItems, ...SECTION_ITEMS];
   }, []);
 
-  const filtered = useMemo(() => {
+  const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return items;
     return items.filter(
@@ -134,6 +135,10 @@ export default function CommandPalette() {
         item.keywords.toLowerCase().includes(q)
     );
   }, [items, query]);
+
+  // nothing found: offer the two places most people are after instead of a dead end
+  const noMatch = matches.length === 0;
+  const filtered = noMatch ? items.filter((i) => i.id === "sec-hw" || i.id === "sec-contact") : matches;
 
   const safeActive = filtered.length ? Math.min(activeIdx, filtered.length - 1) : 0;
 
@@ -146,6 +151,7 @@ export default function CommandPalette() {
       setQuery("");
       setActiveIdx(0);
       setCopiedEmail(false);
+      setCopyFailed(false);
       if (!dialog.open) {
         dialog.showModal();
       }
@@ -217,7 +223,8 @@ export default function CommandPalette() {
         setCopiedEmail(true);
         setAnnounce("Email copied to clipboard");
       } catch {
-        setAnnounce("Copy failed");
+        setCopyFailed(true);
+        setAnnounce("Copy failed. The address is shown in the list.");
       }
       return;
     }
@@ -232,6 +239,11 @@ export default function CommandPalette() {
   }, [router]);
 
   const onInputKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>) => {
+    // a search field spends the first Esc on clearing itself; the button beside it says Esc closes
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dialogRef.current?.close();
+    }
     if (!filtered.length) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -284,33 +296,34 @@ export default function CommandPalette() {
             onKeyDown={onInputKeyDown}
             placeholder="Jump to a project, internship, or action..."
             aria-label="Search projects, internships, sections, and actions"
-            className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--text)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+            className="min-w-0 flex-1 bg-transparent text-base text-[var(--text)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
           />
           <button
             type="button"
             onClick={() => dialogRef.current?.close()}
             aria-label="Close quick search"
-            className="inline-flex min-h-8 items-center rounded-[6px] border border-[var(--border)] bg-[var(--bg-light)] px-2 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
+            className="inline-flex min-h-8 items-center rounded-[6px] border border-[var(--border)] bg-[var(--bg-light)] px-2 font-mono text-sm font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)]"
           >
             Esc
           </button>
         </div>
 
         <div ref={listRef} className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
-          {grouped.length === 0 ? (
-            <p className="px-3 py-10 text-center text-sm text-[var(--text-secondary)]">
-              No matches for &ldquo;{query.trim()}&rdquo;
+          {noMatch && (
+            <p className="px-3 py-4 text-base text-[var(--text-secondary)]">
+              No matches for &ldquo;{query.trim()}&rdquo;. Try one of these.
             </p>
-          ) : (
-            grouped.map(({ group, entries }) => (
+          )}
+          {grouped.map(({ group, entries }) => (
               <div key={group} className="mb-2 last:mb-0">
-                <div className="px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-tertiary)]">
+                <div className="px-3 py-1.5 text-sm font-semibold text-[var(--text-tertiary)]">
                   {group}
                 </div>
                 <ul className="space-y-0.5">
                   {entries.map(({ item, flatIdx }) => {
                     const isActive = flatIdx === safeActive;
                     const isCopied = item.id === "act-copy" && copiedEmail;
+                    const isFailed = item.id === "act-copy" && copyFailed;
                     return (
                       <li key={item.id}>
                         <button
@@ -334,14 +347,14 @@ export default function CommandPalette() {
                             <ItemIcon item={item} copied={isCopied} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[14px] font-medium text-[var(--text)]">
-                              {isCopied ? "Email copied to clipboard" : item.title}
+                            <span className="block truncate text-base font-medium text-[var(--text)]">
+                              {isCopied ? "Email copied to clipboard" : isFailed ? "Copy failed. The address is:" : item.title}
                             </span>
-                            <span className="block truncate text-[12px] text-[var(--text-secondary)]">
-                              {item.subtitle}
+                            <span className={`block truncate text-sm text-[var(--text-secondary)]`}>
+                              {isFailed ? CONTACT.email : item.subtitle}
                             </span>
                           </span>
-                          <span className="hidden shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-tertiary)] sm:inline-block">
+                          <span className="hidden shrink-0 rounded-[6px] border border-[var(--border)] bg-[var(--surface)] px-2 py-0.5 text-sm text-[var(--text-tertiary)] sm:inline-block">
                             {isCopied ? "Copied" : item.badge}
                           </span>
                           {isActive && (
@@ -356,11 +369,10 @@ export default function CommandPalette() {
                   })}
                 </ul>
               </div>
-            ))
-          )}
+            ))}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg-light)] px-4 py-2 font-mono text-[10px] text-[var(--text-tertiary)]">
+        <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--bg-light)] px-4 py-2 text-sm text-[var(--text-tertiary)]">
           <span>↑↓ navigate · Enter open</span>
           <span>⌘K / Ctrl+K toggle</span>
         </div>

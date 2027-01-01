@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import GameFonts from "@/components/GameFonts";
 import PortfolioHome from "@/components/portfolio/PortfolioHome";
 
 // The previous homepage, kept reachable; the device-ecosystem page at "/" is the canonical one.
@@ -9,5 +10,10 @@ export const metadata: Metadata = {
 };
 
 export default function ClassicHome() {
-  return <PortfolioHome />;
+  return (
+    <>
+      <GameFonts />
+      <PortfolioHome />
+    </>
+  );
 }

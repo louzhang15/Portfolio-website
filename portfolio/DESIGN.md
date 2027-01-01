@@ -104,7 +104,9 @@ inside a device screen.
 - No eyebrow label above headings. A small line sits under a heading only when it carries information (dates, layer range).
 - No single-word colour/italic accent inside headlines.
 - Measurements use mono + `tabular-nums`.
-- Body measure ≤ 70 characters.
+- Body measure: `max-w-[60ch]` at most (about 75 real characters, because `ch` is the width of a wide 0). Headings balance, paragraphs never strand their last word.
+- Case study step headings are `text-2xl`; only section headings use title size. Options, tables and calculations sit in a closed disclosure under each step.
+- Phones keep one lead number per project and show whole sentences, never a clamp.
 - **NEVER use**: Inter / Inter Tight (default family), Plus Jakarta Sans ExtraBold, Space Grotesk, emoji as icons.
 
 **Text Decoration:** none at any level. The product is the hero; type stays flat and precise.

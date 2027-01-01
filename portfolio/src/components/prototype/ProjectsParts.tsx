@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, GROUPS, HOOKS, TRADEOFFS, allProjects, type Group, type ProjectItem } from "./projectData";
+import { CONTAINED_PREVIEWS, DRAWINGS, FOCUS, GROUPS, HOOKS, TRADEOFFS, allProjects, splitMetric, type Group, type ProjectItem } from "./projectData";
 import TiltCard from "./TiltCard";
 import { btnGhostLight, btnPrimaryLight } from "./stage";
 
@@ -87,18 +87,6 @@ const dropEcho = (text: string, echo: string) => {
   return s.join(" ");
 };
 
-/**
- * "3.1m deployable tube" → value "3.1m", caption "deployable tube". Ordinals keep their noun ("1st place").
- * Phrases without a number ("Best Use of ElevenLabs") stay whole instead of splitting after the first word.
- */
-const splitMetric = (m: string) => {
-  const ordinal = m.match(/^(\d+(?:st|nd|rd|th) place),?\s*(.*)$/i);
-  if (ordinal) return { value: ordinal[1], caption: ordinal[2], numeric: true };
-  const i = m.indexOf(" ");
-  if (i > 0 && /\d/.test(m.slice(0, i))) return { value: m.slice(0, i), caption: m.slice(i + 1), numeric: true };
-  return { value: m, caption: "", numeric: false };
-};
-
 /** Phone labels, so all four tabs fit a 360px row without scrolling. */
 const SHORT: Record<string, string> = { "Hardware & robotics": "Hardware", "Software & AI": "Software", "Side projects": "Side" };
 
@@ -125,22 +113,22 @@ export function Filters({ options, value, onChange }: { options: readonly Group[
   );
 }
 
-/** The project's leading number at title size, the rest as a quiet row under it. Lists without a number stay one size. */
+/** The project's leading number at title size (phones show only this one), the rest as a quiet row under it. */
 function Metrics({ metrics }: { metrics: string[] }) {
   if (!metrics.length) return null;
   const cells = metrics.map(splitMetric);
-  const lead = cells.find((c) => c.numeric);
+  const lead = cells.find((c) => c.caption);
   const rest = cells.filter((c) => c !== lead);
   return (
-    <div className="tall-only mt-6 hidden sm:block">
+    <>
       {lead && (
-        <dl className="flex flex-row-reverse items-baseline justify-end gap-4">
+        <dl className="lead-metric mt-4 flex flex-row-reverse items-baseline justify-end gap-4 sm:mt-6">
           <dt className="text-sm text-[var(--text-on-light-secondary)]">{lead.caption}</dt>
           <dd className="wide whitespace-nowrap text-title leading-none tabular-nums text-[var(--text-on-light)]">{lead.value}</dd>
         </dl>
       )}
       {rest.length > 0 && (
-        <dl className="xtall-only mt-4 grid grid-cols-3 gap-4 border-t border-[var(--border-light)] pt-4">
+        <dl className="tall-only xtall-only mt-4 hidden grid-cols-3 gap-4 border-t border-[var(--border-light)] pt-4 sm:grid">
           {rest.map((c) => (
             <div key={c.value + c.caption} className="flex flex-col-reverse justify-end">
               <dt className="text-sm text-[var(--text-on-light-secondary)]">{c.caption}</dt>
@@ -149,7 +137,7 @@ function Metrics({ metrics }: { metrics: string[] }) {
           ))}
         </dl>
       )}
-    </div>
+    </>
   );
 }
 
@@ -157,22 +145,21 @@ export function Detail({ item }: { item: ProjectItem }) {
   const award = awardLabel(item.subtitle);
   const external = item.links.find((l) => l.kind !== "document");
   const tradeoff = TRADEOFFS[item.id]?.[0];
+  const [first, ...more] = sentences(HOOKS[item.id] ?? summary(item.details, context(item.subtitle)));
   return (
     <div>
       {/* a long award label wraps: a truncated prize name read as a typo */}
       {award && <span className="badge-award mb-2 inline-block">{award}</span>}
       <h3 className="text-2xl text-[var(--text-on-light)]">{item.title}</h3>
       <p className="mt-1 text-base text-[var(--text-on-light-secondary)]">{context(item.subtitle)}</p>
-      {/* hand-written hooks are short and show whole from 640px up; generated summaries keep the clamp (2 lines on phones,
-          3 on short windows, 4 on tall), with exclusive ranges so the clamp never depends on utility order */}
+      {/* phones show the first sentence, whole; a generated summary is clamped on larger screens, a hand-written hook is not */}
       <p
         className={`phone-roomy-only mt-4 max-w-[32rem] text-base leading-[1.55] text-[var(--text-on-light-secondary)] ${
-          HOOKS[item.id]
-            ? "max-sm:line-clamp-4 max-sm:[@media(max-height:760px)]:line-clamp-2"
-            : "line-clamp-2 [@media(min-width:640px)_and_(max-height:859px)]:line-clamp-3 [@media(min-width:640px)_and_(min-height:860px)]:line-clamp-4"
+          HOOKS[item.id] ? "" : "[@media(min-width:640px)_and_(max-height:859px)]:line-clamp-3 [@media(min-width:640px)_and_(min-height:860px)]:line-clamp-4"
         }`}
       >
-        {HOOKS[item.id] ?? summary(item.details, context(item.subtitle))}
+        {first}
+        {more.length > 0 && <span className="max-sm:hidden"> {more.join(" ")}</span>}
       </p>
       <Metrics metrics={item.metrics.slice(0, 4)} />
       {tradeoff && (
@@ -284,11 +271,11 @@ function LatexVisual() {
   );
 }
 
-/** `eager` only for the one image on screen; the static list's images load as they scroll in. */
+/** Always lazy, so nothing downloads until the chapter is near. `eager` only decodes the image on screen at once, so a step never shows an empty frame. */
 export function Showcase({ item, eager = false }: { item: ProjectItem; eager?: boolean }) {
   const drawing = DRAWINGS.has(item.id);
   const contain = CONTAINED_PREVIEWS.has(item.id);
-  const load = { loading: eager ? ("eager" as const) : ("lazy" as const), decoding: eager ? ("auto" as const) : ("async" as const) };
+  const load = { loading: "lazy" as const, decoding: eager ? ("auto" as const) : ("async" as const) };
   return (
     <TiltCard
       maxDeg={3}

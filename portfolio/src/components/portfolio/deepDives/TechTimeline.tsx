@@ -76,7 +76,7 @@ function Figure({ m, compact = false }: { m: Media; compact?: boolean }) {
   const whole = m.kind === "drawing" || m.kind === "document" || m.kind === "chart" || m.kind === "sketch";
   // code and app screenshots keep their own shape so no line is cut off; open full size to read them on a phone
   const natural = m.kind === "screenshot";
-  const aspect = natural ? "h-auto max-h-[80vh]" : m.shape === "tall" ? "aspect-[4/5]" : m.shape === "square" ? "aspect-square" : "aspect-[16/10]";
+  const aspect = natural ? "aspect-[auto_16/10] h-auto max-h-[80vh]" : m.shape === "tall" ? "aspect-[4/5]" : m.shape === "square" ? "aspect-square" : "aspect-[16/10]";
   return (
     <figure className="min-w-0">
       <a
@@ -131,7 +131,7 @@ function CalcCard({ c }: { c: Calc }) {
               </li>
             ))}
           </ol>
-          <p className="mt-4 rounded-[10px] border border-[rgba(var(--accent-rgb),0.35)] bg-[rgba(var(--accent-rgb),0.07)] px-4 py-2 text-base font-medium text-[var(--text)]">{c.result}</p>
+          <p className="mt-4 rounded-[10px] border border-[rgba(var(--accent-rgb),0.35)] bg-[rgba(var(--accent-rgb),0.07)] max-w-[60ch] px-4 py-2 text-base font-medium text-[var(--text)]">{c.result}</p>
         </div>
         {c.proof && <Figure m={c.proof} compact />}
       </div>
@@ -189,8 +189,13 @@ function DataTable({ t }: { t: Table }) {
   );
 }
 
+const count = (list: unknown[] | undefined, noun: string) => (list?.length ? `${list.length} ${noun}${list.length > 1 ? "s" : ""}` : "");
+const LIST = new Intl.ListFormat("en-GB");
+
+/** The step, its figures and its pictures show; the working behind them opens on request, so the page can be skimmed. */
 function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
   const media = s.media ?? [];
+  const work = [count(s.iterations, "design option"), count(s.tables, "table"), count(s.calcs, "worked calculation")].filter(Boolean);
   return (
     <li id={`stage-${i + 1}`} className="relative grid scroll-mt-24 gap-4 md:grid-cols-[180px_minmax(0,1fr)] md:gap-10">
       {/* the rail: a numbered dot per stage joined by one line, dates read down the left edge */}
@@ -207,10 +212,10 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
       {!last && <span aria-hidden className="absolute bottom-[-56px] left-[200px] top-6 hidden w-px bg-[var(--border-light)] md:block" />}
 
       <div className="min-w-0 pb-2">
-        <h3 className="text-title leading-[1.12] text-[var(--text)]">{s.title}</h3>
-        <p className="mt-4 max-w-[70ch] text-base leading-relaxed text-[var(--text-secondary)]">{s.summary}</p>
+        <h3 className="text-2xl text-[var(--text)]">{s.title}</h3>
+        <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">{s.summary}</p>
         {s.points && s.points.length > 0 && (
-          <ul className="mt-4 max-w-[70ch] space-y-2 text-base leading-relaxed text-[var(--text-secondary)]">
+          <ul className="mt-4 max-w-[60ch] space-y-2 text-base leading-relaxed text-[var(--text-secondary)]">
             {s.points.map((p) => (
               <li key={p} className="flex gap-4">
                 <span aria-hidden className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
@@ -239,8 +244,15 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
             ))}
           </div>
         )}
+        {work.length > 0 && (
+          <details className="group/work mt-6 border-y border-[var(--border-light)]">
+            <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-4 py-2 text-base font-medium text-[var(--text)] [&::-webkit-details-marker]:hidden">
+              {LIST.format(work)}
+              <ChevronDown aria-hidden className="h-5 w-5 shrink-0 text-[var(--accent-on-light)] transition-transform group-open/work:rotate-180" />
+            </summary>
+            <div className="pb-8">
         {s.iterations && s.iterations.length > 0 && (
-          <div className="mt-8">
+          <div className="mt-4">
             <h4 className="text-base font-semibold text-[var(--text)]">Design iterations</h4>
             <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {s.iterations.map((it) => (
@@ -261,6 +273,9 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
             ))}
           </div>
         )}
+            </div>
+          </details>
+        )}
       </div>
     </li>
   );
@@ -270,13 +285,13 @@ function StageBlock({ s, i, last }: { s: Stage; i: number; last: boolean }) {
 function ArchitectureDiagram({ a }: { a: Architecture }) {
   return (
     <section aria-labelledby="system-architecture" className="mt-16">
-      <h3 id="system-architecture" className="text-title leading-[1.12] text-[var(--text)]">System architecture</h3>
-      <p className="mt-4 max-w-[70ch] text-base leading-relaxed text-[var(--text-secondary)]">{a.flow}</p>
+      <h3 id="system-architecture" className="text-2xl text-[var(--text)]">System architecture</h3>
+      <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">{a.flow}</p>
       <ol className="mt-6">
         {a.layers.map((l, i) => (
           <li key={l.name}>
             {i > 0 && (
-              <span aria-hidden className="flex h-8 items-center justify-center text-base leading-none text-[var(--accent-on-light)] md:ml-[160px]">
+              <span aria-hidden className="flex h-8 items-center pl-4 text-base leading-none text-[var(--accent-on-light)] md:ml-[164px]">
                 ↓
               </span>
             )}
@@ -366,9 +381,9 @@ export default function TechTimeline({ dive, anchor, collapsed }: { dive: TechDi
     <section className="light mt-24 py-20 md:mt-32 md:py-28">
       <div className={WRAP}>
         <h2 id={anchor} className="scroll-mt-20 text-balance text-title">{dive.heading}</h2>
-        <p className="mt-4 max-w-[64ch] text-base leading-relaxed text-[var(--text-secondary)]">{dive.intro}</p>
+        <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">{dive.intro}</p>
         {hasOriginals && (
-          <p className="mt-4 max-w-[64ch] text-sm text-[var(--text-tertiary)]">
+          <p className="mt-4 max-w-[60ch] text-sm text-[var(--text-tertiary)]">
             Click any image for full size.
           </p>
         )}

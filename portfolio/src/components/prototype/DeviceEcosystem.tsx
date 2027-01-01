@@ -2,7 +2,7 @@
 
 import { CarFront, Check, Copy, Search } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { openCommandPalette } from "@/components/CommandPalette";
 import "./prototype.css";
 import { useLight } from "./ambient";
@@ -85,6 +85,7 @@ function useChapterPosition() {
 
 function ChapterNav() {
   const { active, light, bar } = useChapterPosition();
+  const shortcut = useShortcut();
   const atContact = active === chapters.length;
   const fg = light ? "var(--text-on-light)" : "var(--text)";
   const muted = "var(--text-secondary)"; // the bar lets dark photos through, so the lighter greys fall under 4.5:1
@@ -138,11 +139,11 @@ function ChapterNav() {
           <button
             type="button"
             onClick={openCommandPalette}
-            aria-label="Open quick search (Command K)"
+            aria-label={`Open quick search (${shortcut})`}
             className="hidden h-8 items-center gap-2 rounded-[8px] border border-[var(--border)] bg-[rgba(var(--bg-rgb),0.72)] px-2 text-sm text-[var(--text-secondary)] transition-colors hover:border-[var(--border-hover)] hover:text-[var(--text)] min-[1180px]:inline-flex"
           >
             <Search aria-hidden="true" className="h-3.5 w-3.5" />
-            <kbd className="font-mono text-sm">⌘K</kbd>
+            <kbd className="font-mono text-sm">{shortcut}</kbd>
           </button>
         </div>
         <nav aria-label="Chapters" className="hidden h-full items-stretch min-[1180px]:flex">
@@ -445,7 +446,39 @@ function ContactFooter() {
   );
 }
 
+/**
+ * Opening `/#chapter-wins`, or coming back from a case study, lands on that chapter. The browser's own jump is lost:
+ * the loader locks scrolling, and the chapters change height as they mount. So hold the target until it stays put,
+ * and let go the moment the reader scrolls, taps or types.
+ */
+function useHashLanding() {
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id || !document.getElementById(id)) return;
+    const started = performance.now();
+    let steady = 0;
+    const stop = () => {
+      window.clearInterval(timer);
+      HAND_OVER.forEach((e) => window.removeEventListener(e, stop));
+    };
+    const timer = window.setInterval(() => {
+      const before = window.scrollY;
+      document.getElementById(id)?.scrollIntoView({ behavior: "instant", block: "start" });
+      const loading = document.documentElement.style.overflow === "hidden";
+      steady = !loading && Math.abs(window.scrollY - before) < 2 ? steady + 1 : 0;
+      if (steady > 15 || performance.now() - started > 15000) stop();
+    }, 100);
+    HAND_OVER.forEach((e) => window.addEventListener(e, stop, { passive: true }));
+    return stop;
+  }, []);
+}
+const HAND_OVER = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+
+const noSubscription = () => () => {};
+const useShortcut = () => useSyncExternalStore(noSubscription, () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"), () => "Ctrl K");
+
 export default function DeviceEcosystem() {
+  useHashLanding();
   // reduced motion or no WebGL: static layouts with the CSS device drawings
   const webgl = useWebGL();
   const light = useLight();
